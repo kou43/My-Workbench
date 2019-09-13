@@ -1,0 +1,19 @@
+{% extends "sample/base.html" %}
+
+{% block title %}目次{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">目次</h4>
+
+<div>
+    <a href="{% url 'sample:get_query' %}">get_query</a><br>
+    <a href="{% url 'sample:sample_if' %}">if</a><br>
+    <a href="{% url 'sample:sample_for' %}">for</a><br>
+    <a href="{% url 'sample:form' %}">form</a><br>
+    <a href="{% url 'sample:forms_samples' %}">forms_samples</a><br>
+
+    <a href="{% url 'sample:book_list' %}" class="btn btn-primary btn-sm my-3">book</a>
+    <a href="{% url 'admin:index' %}" class="btn btn-success btn-sm my-3">admin</a>
+    <a href="{% url 'research:index' %}" class="btn btn-warning btn-sm my-3">research</a>
+</div>
+{% endblock content%}

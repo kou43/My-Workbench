@@ -1,0 +1,18 @@
+{% extends "research/base.html" %}
+
+{% block title %}操作一覧{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">操作一覧</h4>
+
+<div>
+    <a href="{% url 'research:mapping1' %}">mapping1</a><br>
+    <a href="{% url 'research:mapping2' %}">mapping2</a><br>
+    <a href="{% url 'research:mapping3' %}">mapping3</a><br>
+    <a href="{% url 'research:mapping4' %}">mapping4</a><br>
+    <a href="{% url 'research:mapping5' %}">mapping5</a><br>
+    <a href="{% url 'research:mapping6' %}">mapping6</a><br>
+
+    <a href="{% url 'sample:index' %}" class="btn btn-secondary btn-sm my-3">Back</a>
+</div>
+{% endblock content%}
