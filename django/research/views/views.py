@@ -1,56 +1,34 @@
 from django.shortcuts import render
 from django.http.response import HttpResponse
 
-from research.my_api import application
+from pptx import Presentation
 
 
 def index(request):
     return render(request, 'research/index.html')
 
 
-def start(request):
-    my_app = application.Application()
-    my_app.main()
-    return HttpResponse('Start Application!')
+def upload(request):
+    # サーバ内での処理の例 アップロードされたファイルを保存
+    try:
+        req_file = request.FILES['file']
+        destination = open('.tmp.pptx', 'wb')
+        for chunk in req_file.chunks():
+            destination.write(chunk)
+        prs = Presentation('.tmp.pptx')
 
+        # ファイルを返却
+        # response = HttpResponse(open('.tmp.pptx', 'rb').read(), content_type='ファイルのMIME type')
+        # response['Content-Disposition'] = 'attachment; filename="返却時のファイルの名称"'
 
-def mapping1(request):
-    my_app = application.Application()
-    my_app.mapping1()
-    return HttpResponse('mapping 1')
+        d = {
+            'text': prs.slides[1].shapes[1].text
+        }
 
+        return render(request, 'research/upload.html', d)
 
-def mapping2(request):
-    my_app = application.Application()
-    my_app.mapping2()
-    return HttpResponse('mapping 2')
-
-
-def mapping3(request):
-    my_app = application.Application()
-    my_app.mapping3()
-    return HttpResponse('mapping 3')
-
-
-def mapping4(request):
-    my_app = application.Application()
-    my_app.mapping4()
-    return HttpResponse('mapping 4')
-
-
-def mapping5(request):
-    my_app = application.Application()
-    my_app.mapping5()
-    return HttpResponse('mapping 5')
-
-
-def mapping6(request):
-    my_app = application.Application()
-    my_app.mapping6()
-    return HttpResponse('mapping 6')
-
-
-def sample(request):
-    return render(request, 'sample.html')
+    except(KeyError):
+        print('key error')
+        return render(request, 'research/upload.html')
 
 # Create your views here.

@@ -1,14 +1,13 @@
 from django.conf.urls import url
+from django.urls import path
 
 from research.views import views
-
+from research.views.embed_view import EmbeddingView
+from research.views.nlp_view import NlpView
 
 urlpatterns = [
-	url(r'^$', views.index, name='index'),
-	url(r'^1/$', views.mapping1, name='mapping1'),
-	url(r'^2/$', views.mapping2, name='mapping2'),
-	url(r'^3/$', views.mapping3, name='mapping3'),
-	url(r'^4/$', views.mapping4, name='mapping4'),
-	url(r'^5/$', views.mapping5, name='mapping5'),
-	url(r'^6/$', views.mapping6, name='mapping6'),
+    url(r'^$', views.index, name='index'),
+    url(r'^upload/$', views.upload, name="upload"),
+    path('embed/', EmbeddingView.as_view(), name='embed'),
+    path('nlp/', NlpView.as_view(), name='nlp'),
 ]

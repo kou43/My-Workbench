@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <title>fetch sample</title>
+</head>
+<body>
+<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input id="upload_file" type="file" name="file">
+    <input type="submit" value="送信">
+</form>
+{% if text %}
+{{ text }}
+{% endif %}
+
+<script type="text/javascript">
+            function myFetch(event) {
+                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
+                event.preventDefault();
+
+                let fd = new FormData( document.getElementById('upload_form') );
+
+                fetch("/hogeURL", {
+                    // ファイルを送信
+                    method: "POST",
+                    body: fd
+                }).then(response => response.blob())
+                .then(myBlob => {
+                    // サーバからのレスポンスが完了
+                    // サーバ処理でエラーが起きてもここに来る
+                    console.log('完了');
+
+                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード
+                    let a = document.createElement("a");
+                    a.style = "display: none";
+                    a.href = URL.createObjectURL(myBlob);
+                    a.download = 'ダウンロード用ファイル名';
+                    document.body.appendChild(a);
+                    a.click();
+                }).catch(function(error) {
+                    console.log('エラー:', error.message);
+
+                });
+            }
+
+</script>
+<a href="{% url 'research:index' %}" class="btn btn-secondary btn-sm my-3">Back</a>
+</body>
+</html>

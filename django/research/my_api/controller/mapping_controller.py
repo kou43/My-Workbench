@@ -23,6 +23,95 @@ class MappingService:
         self.morph_service = morph_service
         self.embed_service = embed_service
 
+    def make_number_map_of_similar_sentence_new(self, one_prs):
+        """
+        １つのパワーポイントにおいて複数の閾値による類似文章の数をマップする(単語の分散表現の平均を使用)
+
+        Args:
+            skill_wb: 評価基準のワークブック
+            one_prs: マッピングするパワーポイント
+
+        Returns:
+            複数の閾値によりマッピングされたワークブック
+        """
+
+        skill_wb = self.ex_service.get_skill_wb()
+
+        # スライドをsentence_listにする
+        one_prs_texts = self.pp_service.one_prs_2_sentences(one_prs)
+        sentence_list = []
+        for sentence in one_prs_texts:
+            sentence_list.append(self.morph_service.preprocess_sentence(sentence))
+
+        # シートで回す
+        sheet_names = skill_wb.sheetnames
+        for sheet_name in sheet_names:
+            ws = skill_wb[sheet_name]
+            ws.title = "結果(%s)" % sheet_name
+
+            # スキルで回す
+            for row_num in range(1, ws.max_row + 1):
+                similar_count1 = 0
+                similar_count2 = 0
+                similar_count3 = 0
+                similar_count4 = 0
+                similar_count5 = 0
+                similar_count6 = 0
+                one_skill = ws.cell(row=row_num, column=1).value
+                one_skill_vec = self.sentence_2_identified_vec(one_skill)
+                if np.allclose(one_skill_vec, np.zeros(300, dtype="float32")):
+                    continue
+
+                # スライド内のテキストボックスで回す
+                for i in range(0, len(sentence_list)):
+                    one_prs_vec = self.sentence_2_identified_vec(sentence_list[i])
+                    if np.allclose(one_prs_vec, np.zeros(300, dtype="float32")):
+                        continue
+                    similarity = 1 - spatial.distance.cosine(one_skill_vec, one_prs_vec)
+
+                    # 今まで全部elifだった・・・
+                    # if 0.95 <= similarity:
+                    #     similar_count6 += 1
+                    # elif 0.90 <= similarity:
+                    #     similar_count5 += 1
+                    # elif 0.85 <= similarity:
+                    #     similar_count4 += 1
+                    # elif 0.80 <= similarity:
+                    #     similar_count3 += 1
+                    # elif 0.75 <= similarity:
+                    #     similar_count2 += 1
+                    # elif 0.70 <= similarity:
+                    #     similar_count1 += 1
+
+                    if 0.95 <= similarity:
+                        similar_count6 += 1
+                    if 0.90 <= similarity:
+                        similar_count5 += 1
+                    if 0.85 <= similarity:
+                        similar_count4 += 1
+                    if 0.80 <= similarity:
+                        similar_count3 += 1
+                    if 0.75 <= similarity:
+                        similar_count2 += 1
+                    if 0.70 <= similarity:
+                        similar_count1 += 1
+
+                ws.cell(row=row_num, column=2).value = similar_count1
+                ws.cell(row=row_num + 1, column=2).value = 0.70
+                ws.cell(row=row_num, column=3).value = similar_count2
+                ws.cell(row=row_num + 1, column=3).value = 0.75
+                ws.cell(row=row_num, column=4).value = similar_count3
+                ws.cell(row=row_num + 1, column=4).value = 0.80
+                ws.cell(row=row_num, column=5).value = similar_count4
+                ws.cell(row=row_num + 1, column=5).value = 0.85
+                ws.cell(row=row_num, column=6).value = similar_count5
+                ws.cell(row=row_num + 1, column=6).value = 0.90
+                ws.cell(row=row_num, column=7).value = similar_count6
+                ws.cell(row=row_num + 1, column=7).value = 0.95
+
+        skill_wb.close()
+        return skill_wb
+
     def make_number_map_of_similar_sentence(self, skill_wb, one_prs):
         """
         １つのパワーポイントにおいて複数の閾値による類似文章の数をマップする(単語の分散表現の平均を使用)
