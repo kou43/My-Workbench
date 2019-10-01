@@ -16,33 +16,204 @@
 
 <ul class="nav nav-tabs">
     <li class="nav-item">
-        <a href="#result1" class="nav-link active" data-toggle="tab">結果1</a>
+        <a href="#documents_result" class="nav-link active" data-toggle="tab">documents(処理なし)</a>
     </li>
     <li class="nav-item">
-        <a href="#result2" class="nav-link" data-toggle="tab">結果2</a>
+        <a href="#texts_result" class="nav-link" data-toggle="tab">texts(処理なし)</a>
+    </li>
+    <li class="nav-item">
+        <a href="#pages_result" class="nav-link" data-toggle="tab">pages(処理なし)</a>
+    </li>
+    <li class="nav-item">
+        <a href="#preprocessed_documents_result" class="nav-link" data-toggle="tab">preprocessed_documents</a>
+    </li>
+    <li class="nav-item">
+        <a href="#preprocessed_texts_result" class="nav-link" data-toggle="tab">preprocessed_texts</a>
+    </li>
+    <li class="nav-item">
+        <a href="#preprocessed_pages_result" class="nav-link" data-toggle="tab">preprocessed_pages</a>
+    </li>
+    <li class="nav-item">
+        <a href="#gensim_result" class="nav-link" data-toggle="tab">gensim</a>
     </li>
 </ul>
 
 <div class="tab-content">
-    <div id="result1" class="tab-pane active">
+    <div id="documents_result" class="tab-pane active">
         <div class="table-responsive">
             <table class="table table-bordered">
                 <thead></thead>
                 <tbody>
                 <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>documents</td>
+                </tr>
+                <tr>
                     <td class="text-center">ファイル名</td>
                     <td>{{ title }}</td>
                 </tr>
                 <tr>
-                    <td class="text-center">本文</td>
-                    <td>{{ sentence_list }}</td>
+                    <td class="text-center">内容</td>
+                    <td>{{ documents }}</td>
                 </tr>
                 </tbody>
             </table>
         </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='documents' %}"
+           download="documents.txt">ダウンロード</a>
     </div>
-    <div id="result2" class="tab-pane">
-        hello world
+    <div id="texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>texts</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='texts' %}" download="texts.txt">ダウンロード</a>
+    </div>
+    <div id="pages_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>pages</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ pages }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="preprocessed_documents_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>preprocessed_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ preprocessed_documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='documents' %}"
+           download="documents.txt">ダウンロード</a>
+    </div>
+    <div id="preprocessed_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>preprocessed_texts</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ preprocessed_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='texts' %}" download="texts.txt">ダウンロード</a>
+    </div>
+    <div id="preprocessed_pages_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>preprocessed_pages</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ preprocessed_pages }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="gensim_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>gensim</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">dictionary</td>
+                    <td>{{ dictionary }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">corpus</td>
+                    <td>{{ corpus }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">modes</td>
+                    <td>{{ model }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">corpus_tf_idf</td>
+                    <td>{{ corpus_tf_idf }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">texts_tf_idf</td>
+                    <td>{{ texts_tf_idf }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">texts_bow</td>
+                    <td>{{ texts_bow }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
     </div>
 </div>
 {% endif %}
@@ -76,6 +247,16 @@
 
                 });
             }
+
+
+
+
+
+
+
+
+
+
 
 
 

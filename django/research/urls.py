@@ -7,7 +7,7 @@ from research.views.nlp_view import NlpView
 
 urlpatterns = [
     url(r'^$', views.index, name='index'),
-    url(r'^upload/$', views.upload, name="upload"),
     path('embed/', EmbeddingView.as_view(), name='embed'),
     path('nlp/', NlpView.as_view(), name='nlp'),
+    path('download/<str:type>/', views.download, name="download"),
 ]

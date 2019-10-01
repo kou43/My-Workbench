@@ -5,22 +5,39 @@
 {% block content %}
 <h4 class="mt-4 border-bottom">分散表現による処理</h4>
 
-<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    <input id="upload_file" type="file" name="file">
-    <input type="submit" value="送信">
-</form>
+<!--<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">-->
+<!--    {% csrf_token %}-->
+<!--    <input id="upload_file" type="file" name="file">-->
+<!--    <input type="radio" name="q1" value="はい"> はい-->
+<!--    <input type="radio" name="q1" value="いいえ"> いいえ-->
+<!--    <input type="submit" value="送信">-->
+<!--</form>-->
 {% if title %}
 {{ title }}
-{% endif %}
-
-{% if text %}
-{{ text }}
 {% endif %}
 
 {% if sentence_list %}
 {{ sentence_list }}
 {% endif %}
+
+<form method="POST" action="" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {{ form.errors.mapping_file }}
+    <label>{{ form.mapping_file.label }}</label>
+     {{ form.mapping_file }}<br>
+
+    {{ form.errors.mapping_way }}
+    <label>{{ form.mapping_way.label }}</label>
+    {% for way in form.mapping_way %}
+     {{ way }}
+    {% endfor %}<br>
+
+    <input type="submit" value="送信">
+</form>
+{{ message }}
+{{ mapping_file }}
+{{ mapping_way }}
 
 <script type="text/javascript">
             function myFetch(event) {

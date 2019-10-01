@@ -5,48 +5,83 @@ from scipy import spatial
 
 from pptx import Presentation
 
+from research.forms import EmbeddingForm
 from research.my_api.service import power_point_service
 from research.my_api.service import excel_service
 from research.my_api.service import morphology_service
+
+
 # from research.my_api.service import embedding_service
 
 
 class EmbeddingView(View):
-    sample_d = {
-        'text': 'koki'
-    }
-    pp_service = power_point_service.PowerPointService("research/my_api/data/pptx")
+    pp_service = power_point_service.PowerPointService()
     ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
                                             "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
-    morph_service = morphology_service.MorphologyService(
-        "-Ochasen -d /usr/local/lib/mecab/dic/mecab-ipadic-neologd/")
+    morph_service = morphology_service.MorphologyService()
+
     # embed_service = embedding_service.EmbeddingService('research/my_api/data/model.vec')
 
     def get(self, request):
-        return render(request, 'research/embed.html', self.sample_d)
+        embedding_form = EmbeddingForm(request.GET or None)
+        if embedding_form.is_valid():
+            message = 'データ検証に成功しました'
+        else:
+            message = 'データ検証に失敗しました'
+        d = {
+            'form': embedding_form,
+            'message': message,
+        }
+        return render(request, 'research/embed.html', d)
 
     def post(self, request):
         # サーバ内での処理の例 アップロードされたファイルを保存
-        try:
-            req_file = request.FILES['file']
-            destination = open('tmp.pptx', 'wb')
-            for chunk in req_file.chunks():
-                destination.write(chunk)
-            prs = Presentation('tmp.pptx')
+        # try:
+        #     req_file = request.FILES['file']
+        #     destination = open('tmp/tmp.pptx', 'wb')
+        #     for chunk in req_file.chunks():
+        #         destination.write(chunk)
+        #     prs = Presentation('tmp/tmp.pptx')
+        #
+        #     # ファイルを返却
+        #     # response = HttpResponse(open('.tmp.pptx', 'rb').read(), content_type='ファイルのMIME type')
+        #     # response['Content-Disposition'] = 'attachment; filename="返却時のファイルの名称"'
+        #
+        #     d = {
+        #         'text': prs.slides[1].shapes[1].text
+        #     }
+        #
+        #     return render(request, 'research/embed.html', d)
+        #
+        # except KeyError:
+        #     print('key error')
+        #     return render(request, 'research/embed.html')
 
-            # ファイルを返却
-            # response = HttpResponse(open('.tmp.pptx', 'rb').read(), content_type='ファイルのMIME type')
-            # response['Content-Disposition'] = 'attachment; filename="返却時のファイルの名称"'
+        embedding_form = EmbeddingForm(request.POST, request.FILES or None)
+        if embedding_form.is_valid():
+            message = 'データ検証に成功しました'
 
+            mapping_file = embedding_form.cleaned_data['mapping_file']
+            mapping_way = embedding_form.cleaned_data['mapping_way']
+            # destination = open('tmp/tmp.pptx', 'wb')
+            # for chunk in req_file.chunks():
+            #     destination.write(chunk)
+            # prs = Presentation('tmp/tmp.pptx')
             d = {
-                'text': prs.slides[1].shapes[1].text
+                'form': embedding_form,
+                'message': message,
+                'mapping_file': mapping_file,
+                'mapping_way': mapping_way,
             }
-
             return render(request, 'research/embed.html', d)
 
-        except KeyError:
-            print('key error')
-            return render(request, 'research/embed.html')
+        else:
+            message = 'データ検証に失敗しました'
+        d = {
+            'form': embedding_form,
+            'message': message,
+        }
+        return render(request, 'research/embed.html', d)
 
     # def make_number_map_of_similar_sentence_new(self, one_prs):
     #     """
