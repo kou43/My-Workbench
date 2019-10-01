@@ -1,5 +1,6 @@
 import gensim
 import numpy as np
+import time
 
 
 class EmbeddingService:
@@ -15,7 +16,12 @@ class EmbeddingService:
         Args:
             model_path (str): ベクトルモデルのパス
         """
-        self.model = gensim.models.KeyedVectors.load_word2vec_format(model_path, binary=False)
+        t1 = time.time()
+        self.model = gensim.models.KeyedVectors.load_word2vec_format(model_path, binary=True)
+        t2 = time.time()
+        # 経過時間を表示
+        elapsed_time = t2 - t1
+        print(f"経過時間：{elapsed_time}")
 
     def show_word_vec(self, word):
         """

@@ -2,47 +2,8 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="e198de3e-de3c-4895-a29f-720ed52899b0" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/research/forms.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tmp/tmp.pptx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.tmp.pptx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/corpus/bag_of_words.mm" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/corpus/bag_of_words.mm.index" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/corpus/texts.dict.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/corpus/tf_idf_words.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/error_sentence_word(all).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/error_sentence_word.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/error_word(all).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/error_word.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/identified_preprocessed_word.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/identified_word.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/last_word.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/preprocessed_sentence.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/sentence.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(1).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(10).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(11).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(12).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(13).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(2).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(3).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(4).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(5).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(6).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(7).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(8).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/data/text/大分類(9).txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/morphology_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/my_api/service/morphology_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/power_point_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/my_api/service/power_point_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/embed_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/embed_view.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/nlp_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/nlp_view.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/embed.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/research/embed.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/research/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/nlp.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/research/nlp.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/upload.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tmp.pptx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/research/my_api/data/new_model.vec" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/tmp.pptx" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/tmp.pptx" afterDir="false" />
     </list>
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
     <option name="SHOW_DIALOG" value="false" />
@@ -51,7 +12,62 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="FileEditorManager">
-    <leaf />
+    <leaf>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/templates/research/embed.html">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="630">
+              <caret line="42" selection-start-line="42" selection-end-line="42" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/research/my_api/controller/evaluate_controller.py">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="180">
+              <caret line="16" column="53" selection-start-line="16" selection-start-column="53" selection-end-line="16" selection-end-column="53" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/research/my_api/controller/mapping_controller.py">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="300">
+              <caret line="23" column="21" selection-start-line="23" selection-start-column="21" selection-end-line="23" selection-end-column="21" />
+              <folding>
+                <element signature="e#16#34#0" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="true">
+        <entry file="file://$PROJECT_DIR$/research/my_api/service/embedding_service.py">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="270">
+              <caret line="24" selection-start-line="24" selection-end-line="24" />
+              <folding>
+                <element signature="e#0#13#0" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/research/views/embed_view.py">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="142">
+              <caret line="21" selection-start-line="21" selection-end-line="21" />
+              <folding>
+                <element signature="e#0#18#0" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+    </leaf>
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -85,7 +101,6 @@
   <component name="IdeDocumentHistory">
     <option name="CHANGED_PATHS">
       <list>
-        <option value="$PROJECT_DIR$/templates/hello/base2.html" />
         <option value="$PROJECT_DIR$/hello/forms.py" />
         <option value="$PROJECT_DIR$/project/settings.py" />
         <option value="$PROJECT_DIR$/templates/hello/book_edit.html" />
@@ -136,6 +151,7 @@
         <option value="$PROJECT_DIR$/research/views/nlp_view.py" />
         <option value="$PROJECT_DIR$/templates/research/embed.html" />
         <option value="$PROJECT_DIR$/research/views/embed_view.py" />
+        <option value="$PROJECT_DIR$/research/my_api/service/embedding_service.py" />
       </list>
     </option>
   </component>
@@ -161,6 +177,43 @@
             <path>
               <item name="django" type="b2602c69:ProjectViewProjectNode" />
               <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+              <item name="my_api" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+              <item name="my_api" type="462c0819:PsiDirectoryNode" />
+              <item name="controller" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+              <item name="my_api" type="462c0819:PsiDirectoryNode" />
+              <item name="data" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+              <item name="views" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="templates" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="django" type="b2602c69:ProjectViewProjectNode" />
+              <item name="django" type="462c0819:PsiDirectoryNode" />
+              <item name="templates" type="462c0819:PsiDirectoryNode" />
               <item name="research" type="462c0819:PsiDirectoryNode" />
             </path>
           </expand>
@@ -221,6 +274,14 @@
       <option name="presentableId" value="Default" />
       <updated>1568262125750</updated>
     </task>
+    <task id="LOCAL-00001" summary="基本的な自然言語処理の追加">
+      <created>1569898737707</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1569898737707</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TodoView">
@@ -235,7 +296,7 @@
   <component name="ToolWindowManager">
     <frame x="0" y="23" width="1680" height="1027" extended-state="6" />
     <layout>
-      <window_info active="true" content_ui="combo" id="Project" order="0" visible="true" weight="0.159132" />
+      <window_info content_ui="combo" id="Project" order="0" visible="true" weight="0.159132" />
       <window_info id="Structure" order="1" side_tool="true" weight="0.25" />
       <window_info id="Favorites" order="2" side_tool="true" />
       <window_info anchor="bottom" id="Message" order="0" />
@@ -246,7 +307,7 @@
       <window_info anchor="bottom" id="Inspection" order="5" weight="0.4" />
       <window_info anchor="bottom" id="TODO" order="6" weight="0.32941177" />
       <window_info anchor="bottom" id="Version Control" order="7" weight="0.32941177" />
-      <window_info anchor="bottom" id="Terminal" order="8" sideWeight="0.4993895" visible="true" weight="0.3315508" />
+      <window_info active="true" anchor="bottom" id="Terminal" order="8" sideWeight="0.4993895" visible="true" weight="0.3315508" />
       <window_info anchor="bottom" id="Event Log" order="9" sideWeight="0.50061053" side_tool="true" weight="0.3315508" />
       <window_info anchor="bottom" id="Python Console" order="10" sideWeight="0.4996986" weight="0.32941177" />
       <window_info anchor="right" id="Commander" internal_type="SLIDING" order="0" type="SLIDING" weight="0.4" />
@@ -273,14 +334,11 @@
       <window_info anchor="right" content_ui="combo" id="Hierarchy" order="2" weight="0.25" />
     </layout-to-restore>
   </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="基本的な自然言語処理の追加" />
+    <option name="LAST_COMMIT_MESSAGE" value="基本的な自然言語処理の追加" />
+  </component>
   <component name="editorHistoryManager">
-    <entry file="file://$PROJECT_DIR$/sample/views/__init__.py">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/__init__.py">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/templates/sample/book_base.html" />
     <entry file="file://$PROJECT_DIR$/templates/sample/if.html">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="45">
@@ -309,22 +367,12 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/.test">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/ファイルを保存するパス">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
+    <entry file="file://$PROJECT_DIR$/.test" />
+    <entry file="file://$PROJECT_DIR$/ファイルを保存するパス" />
     <entry file="file://$PROJECT_DIR$/research/migrations/__init__.py">
       <provider selected="true" editor-type-id="text-editor" />
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/application.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="210">
-          <caret line="14" column="35" lean-forward="true" selection-start-line="14" selection-start-column="35" selection-end-line="14" selection-end-column="35" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/application.py" />
     <entry file="file://$PROJECT_DIR$/research/my_api/application_exe.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="240">
@@ -349,12 +397,7 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/controller/nlp_controller.py">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/sentence_list.txt">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
+    <entry file="file://$PROJECT_DIR$/tmp/sentence_list.txt" />
     <entry file="file://$PROJECT_DIR$/sample/urls.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="240">
@@ -403,13 +446,7 @@
     <entry file="file://$PROJECT_DIR$/research/my_api/data/corpus/tf_idf_words.txt">
       <provider selected="true" editor-type-id="text-editor" />
     </entry>
-    <entry file="file://$PROJECT_DIR$/templates/research/upload.html">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="690">
-          <caret line="46" column="25" selection-start-line="46" selection-start-column="25" selection-end-line="46" selection-end-column="25" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/templates/research/upload.html" />
     <entry file="file://$PROJECT_DIR$/research/my_api/service/power_point_service.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="1125">
@@ -437,30 +474,10 @@
     <entry file="file://$PROJECT_DIR$/tmp/tf_idf_words.txt">
       <provider selected="true" editor-type-id="text-editor" />
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/service/embedding_service.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="252">
-          <caret line="17" column="26" selection-start-line="17" selection-start-column="26" selection-end-line="17" selection-end-column="26" />
-          <folding>
-            <element signature="e#0#13#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/tmp/texts.dict.txt">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="420">
           <caret line="28" column="13" selection-start-line="28" selection-start-column="13" selection-end-line="28" selection-end-column="13" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/controller/mapping_controller.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="300">
-          <caret line="23" column="21" selection-start-line="23" selection-start-column="21" selection-end-line="23" selection-end-column="21" />
-          <folding>
-            <element signature="e#16#34#0" expanded="true" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -492,13 +509,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="200">
           <caret line="544" selection-start-line="544" selection-end-line="544" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/models.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state>
-          <caret selection-end-line="1" />
         </state>
       </provider>
     </entry>
@@ -547,37 +557,10 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/embed_view.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="109">
-          <caret line="55" column="26" lean-forward="true" selection-start-line="55" selection-start-column="26" selection-end-line="55" selection-end-column="26" />
-          <folding>
-            <element signature="e#0#18#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/sample/forms.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="-832">
           <caret column="15" selection-start-column="15" selection-end-column="15" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/nlp_view.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1">
-          <caret line="17" column="53" lean-forward="true" selection-start-line="17" selection-start-column="53" selection-end-line="17" selection-end-column="53" />
-          <folding>
-            <element signature="e#0#18#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/templates/research/embed.html">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="298">
-          <caret line="39" column="17" selection-start-line="39" selection-start-column="17" selection-end-line="39" selection-end-column="17" />
         </state>
       </provider>
     </entry>
@@ -590,8 +573,76 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/research/forms.py">
       <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="255">
+          <caret line="20" selection-start-line="20" selection-end-line="20" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/models.py">
+      <provider selected="true" editor-type-id="text-editor">
         <state>
-          <caret line="3" column="30" selection-start-line="3" selection-start-column="30" selection-end-line="3" selection-end-column="30" />
+          <caret selection-end-line="1" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/controller/nlp_controller.py">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/nlp_view.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="223">
+          <caret line="32" column="60" lean-forward="true" selection-start-line="32" selection-start-column="12" selection-end-line="32" selection-end-column="60" />
+          <folding>
+            <element signature="e#0#18#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/data/new_model.vec">
+      <provider selected="true" editor-type-id="LargeFileEditor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/data/model.vec" />
+    <entry file="file://$PROJECT_DIR$/research/views/embed_view.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="142">
+          <caret line="21" selection-start-line="21" selection-end-line="21" />
+          <folding>
+            <element signature="e#0#18#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/templates/research/embed.html">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="630">
+          <caret line="42" selection-start-line="42" selection-end-line="42" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/controller/mapping_controller.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="300">
+          <caret line="23" column="21" selection-start-line="23" selection-start-column="21" selection-end-line="23" selection-end-column="21" />
+          <folding>
+            <element signature="e#16#34#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/controller/evaluate_controller.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="180">
+          <caret line="16" column="53" selection-start-line="16" selection-start-column="53" selection-end-line="16" selection-end-column="53" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/service/embedding_service.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="270">
+          <caret line="24" selection-start-line="24" selection-end-line="24" />
+          <folding>
+            <element signature="e#0#13#0" expanded="true" />
+          </folding>
         </state>
       </provider>
     </entry>

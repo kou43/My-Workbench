@@ -25,12 +25,12 @@
 
     {{ form.errors.mapping_file }}
     <label>{{ form.mapping_file.label }}</label>
-     {{ form.mapping_file }}<br>
+    {{ form.mapping_file }}<br>
 
     {{ form.errors.mapping_way }}
     <label>{{ form.mapping_way.label }}</label>
     {% for way in form.mapping_way %}
-     {{ way }}
+    {{ way }}
     {% endfor %}<br>
 
     <input type="submit" value="送信">
@@ -38,6 +38,8 @@
 {{ message }}
 {{ mapping_file }}
 {{ mapping_way }}
+
+{{ documents }}
 
 <script type="text/javascript">
             function myFetch(event) {
@@ -68,6 +70,7 @@
 
                 });
             }
+
 
 
 </script>

@@ -11,7 +11,7 @@ from research.my_api.service import excel_service
 from research.my_api.service import morphology_service
 
 
-# from research.my_api.service import embedding_service
+from research.my_api.service import embedding_service
 
 
 class EmbeddingView(View):
@@ -20,7 +20,7 @@ class EmbeddingView(View):
                                             "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
     morph_service = morphology_service.MorphologyService()
 
-    # embed_service = embedding_service.EmbeddingService('research/my_api/data/model.vec')
+    embed_service = embedding_service.EmbeddingService('research/my_api/data/new_model.vec')
 
     def get(self, request):
         embedding_form = EmbeddingForm(request.GET or None)
@@ -57,21 +57,26 @@ class EmbeddingView(View):
         #     print('key error')
         #     return render(request, 'research/embed.html')
 
+
+
         embedding_form = EmbeddingForm(request.POST, request.FILES or None)
         if embedding_form.is_valid():
             message = 'データ検証に成功しました'
 
             mapping_file = embedding_form.cleaned_data['mapping_file']
             mapping_way = embedding_form.cleaned_data['mapping_way']
-            # destination = open('tmp/tmp.pptx', 'wb')
-            # for chunk in req_file.chunks():
-            #     destination.write(chunk)
-            # prs = Presentation('tmp/tmp.pptx')
+            destination = open('tmp/tmp.pptx', 'wb')
+            for chunk in mapping_file.chunks():
+                destination.write(chunk)
+            prs = Presentation('tmp/tmp.pptx')
+            documents = self.pp_service.prs_2_documents(prs)
+
             d = {
                 'form': embedding_form,
                 'message': message,
                 'mapping_file': mapping_file,
                 'mapping_way': mapping_way,
+                'documents': documents,
             }
             return render(request, 'research/embed.html', d)
 
