@@ -4,6 +4,9 @@ import re
 from gensim import corpora
 from gensim import models
 
+import unicodedata
+import jaconv
+
 
 class MorphologyService:
     """
@@ -60,6 +63,70 @@ class MorphologyService:
         string = re.sub(r'[\r\t]', '', string)
         string = re.sub(r'　', '', string)
         return string
+
+    @staticmethod
+    def remove_marks(string):
+        """
+        記号を取り除く
+        Args:
+            string (str): 前処理を行いたい文章
+
+        Returns:
+            前処理された文章
+        """
+        string = re.sub(r'[!"“#$%&()*+\-.,/:;<=>?@\[\\\]^_`{|}~]', '', string)
+        string = re.sub(r'[\r\t\n]', '', string)
+        string = re.sub(r'　', '', string)
+        return string
+
+    @staticmethod
+    def convert_numbers(string):
+        """
+        数字を0に変換する(数字は数字とするために0にしているが、取り除く可能性もある)
+        Args:
+            string (str): 前処理を行いたい文章
+
+        Returns:
+            前処理された文章
+        """
+        string = re.sub(r'[123456789]', '0', string)
+        return string
+
+    def extract_identified_words(self, string, part):
+        """
+        特定の品詞のみ抽出する
+        Args:
+            string (str): 前処理を行いたい文章
+            part (str): 抽出したい品詞
+
+        Returns:
+            前処理された文章、1次元リスト
+        """
+        word_list = []
+        node = self.mecab.parseToNode(string)
+        while node:
+            hinshi = node.feature.split(',')[0]
+            if hinshi == part:
+                word_list.append(node.surface)
+            node = node.next
+        return word_list
+
+    def normalize_words(self, string):
+        """
+        特定の品詞のみ抽出する
+        Args:
+            string (str): 前処理を行いたい文章
+
+        Returns:
+            前処理された文章、1次元リスト
+        """
+        new_list = []
+        for word in string:
+            if unicodedata.east_asian_width(word[0]) == 'H':
+                new_list.append(jaconv.h2z(word, digit=True, ascii=True))
+            else:
+                new_list.append(word)
+        return new_list
 
     @staticmethod
     def gensim_test(texts):

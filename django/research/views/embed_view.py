@@ -13,6 +13,8 @@ from research.my_api.service import morphology_service
 from research.my_api.service import embedding_service
 
 import time
+from gensim import corpora
+from gensim import models
 
 
 class EmbeddingView(View):
@@ -44,26 +46,68 @@ class EmbeddingView(View):
                 destination.write(chunk)
             prs = Presentation('tmp/tmp.pptx')
             documents = self.pp_service.prs_2_documents(prs)
-            wb = self.make_number_map_of_similar_sentence(documents)
-            wb.save("tmp/wb.xlsx")
-            on_off_wb = self.number_map_2_on_off_map(wb)
-            on_off_wb.save('tmp/on_off_wb.xlsx')
+            # wb = self.make_number_map_of_similar_sentence(documents)
+            # wb.save("tmp/wb.xlsx")
+            # on_off_wb = self.number_map_2_on_off_map(wb)
+            # on_off_wb.save('tmp/on_off_wb.xlsx')
 
-            ws = wb.worksheets[0]
-            values = [cell.value for cell in tuple(ws.columns)[2]]
+            # ws = wb.worksheets[0]
+            # values = [cell.value for cell in tuple(ws.columns)[2]]
 
             preprocessed_documents = [self.morph_service.preprocess_string(document) for document in documents]
-            preprocessed_wb = self.make_number_map_of_similar_sentence(preprocessed_documents)
-            preprocessed_wb.save('tmp/preprocessed_wb.xlsx')
-            preprocessed_on_off_wb = self.number_map_2_on_off_map(preprocessed_wb)
-            preprocessed_on_off_wb.save('tmp/preprocessed_on_off_wb.xlsx')
+            # preprocessed_wb = self.make_number_map_of_similar_sentence(preprocessed_documents)
+            # preprocessed_wb.save('tmp/preprocessed_wb.xlsx')
+            # preprocessed_on_off_wb = self.number_map_2_on_off_map(preprocessed_wb)
+            # preprocessed_on_off_wb.save('tmp/preprocessed_on_off_wb.xlsx')
+
+            # ここからが大事
+            removed_marks_documents = [self.morph_service.remove_marks(document) for document in documents]
+            converted_numbers_documents = [self.morph_service.convert_numbers(document) for document in
+                                           removed_marks_documents]
+            extracted_texts = [self.morph_service.extract_identified_words(document, '名詞') for document in
+                               converted_numbers_documents]
+            normalized_texts = [self.morph_service.normalize_words(document) for document in extracted_texts]
+            new_wb = self.make_number_map_of_similar_sentence2(normalized_texts)
+            new_wb.save('tmp/new_wb.xlsx')
+            new_on_off_wb = self.number_map_2_on_off_map(new_wb)
+            new_on_off_wb.save('tmp/new_on_off_wb.xlsx')
+
+            dictionary2 = corpora.Dictionary(normalized_texts)
+            # textsをbowしたコーパスを作成、保存
+            corpus2 = list(map(dictionary2.doc2bow, normalized_texts))
+            # tf_idf modelの生成
+            model2 = models.TfidfModel(corpus2)
+            # corpusへのモデル適用
+            corpus_tf_idf2 = model2[corpus2]
+
+            # id->単語へ変換
+            texts_tf_idf2 = []
+            for doc in corpus_tf_idf2:
+                text_tf_idf2 = []
+                for word in doc:
+                    text_tf_idf2.append([dictionary2[word[0]], word[1]])
+                texts_tf_idf2.append(text_tf_idf2)
+
+            texts_bow2 = []
+            for i in corpus2:
+                for j in i:
+                    one_bow = []
+                    word = dictionary2.id2token[j[0]]
+                    one_bow.append(word)
+                    one_bow.append(j[1])
+                    texts_bow2.append(one_bow)
+
+            last_wb = self.make_number_map_of_similar_sentence3(texts_tf_idf2)
+            last_wb.save('tmp/last_wb.xlsx')
+            last_on_off_wb = self.number_map_2_on_off_map(last_wb)
+            last_on_off_wb.save('tmp/last_on_off_wb.xlsx')
 
             d = {
                 'form': embedding_form,
                 'mapping_file': mapping_file,
                 'power_point_processing': power_point_processing,
                 'documents': documents,
-                'values': values,
+                # 'values': values,
             }
             t2 = time.time()
             print(t2 - t1)
@@ -157,6 +201,204 @@ class EmbeddingView(View):
                             similar_count2 += 1
                         if 0.70 <= similarity:
                             similar_count1 += 1
+
+                ws.cell(row=row_num, column=2).value = similar_count1
+                ws.cell(row=row_num + 1, column=2).value = 0.70
+                ws.cell(row=row_num, column=3).value = similar_count2
+                ws.cell(row=row_num + 1, column=3).value = 0.75
+                ws.cell(row=row_num, column=4).value = similar_count3
+                ws.cell(row=row_num + 1, column=4).value = 0.80
+                ws.cell(row=row_num, column=5).value = similar_count4
+                ws.cell(row=row_num + 1, column=5).value = 0.85
+                ws.cell(row=row_num, column=6).value = similar_count5
+                ws.cell(row=row_num + 1, column=6).value = 0.90
+                ws.cell(row=row_num, column=7).value = similar_count6
+                ws.cell(row=row_num + 1, column=7).value = 0.95
+
+        skill_wb.close()
+        return skill_wb
+
+    def make_number_map_of_similar_sentence2(self, texts):
+        """
+        １つのパワーポイントにおいて複数の閾値による類似単語の数をマップする(単語によるマッピング)
+        今は大分類のみ、切り替えは簡単、処理時間が長い
+        とりあえずはdocumentsを引数にしておこう
+        色々な形式を引数としたメソッドも作ろう
+
+        Args:
+            texts: マッピングするdocuments(1次元のlist)
+
+        Returns:
+            複数の閾値によりマッピングされたワークブック
+        """
+
+        # スライドをsentence_listにする
+        words = [flatter for inner in texts for flatter in inner]  # 1次元リスト、とりあえずwordsはdocumentsを全て単語にしたものとする
+
+        skill_wb = self.ex_service.get_skill_wb()
+
+        # 全てのシートで行うか、時間短縮のために一つのシートで行うか
+        # # シートで回す、実行時間が長い
+        # sheet_names = skill_wb.sheetnames
+        # for sheet_name in sheet_names:
+        #     ws = skill_wb[sheet_name]
+        #     ws.title = "結果(%s)" % sheet_name
+
+        # 今は大分類だけのシートで回す、時間短縮のために
+        for i in range(1, 2):
+            ws = skill_wb['大分類(13)']
+            ws.title = "結果(大分類(13))"
+
+            # スキルで回す
+            for row_num in range(1, ws.max_row + 1):
+                print("row_num: {}".format(row_num))
+                similar_count1 = 0
+                similar_count2 = 0
+                similar_count3 = 0
+                similar_count4 = 0
+                similar_count5 = 0
+                similar_count6 = 0
+                skill_sentence = ws.cell(row=row_num, column=1).value
+                skill_word_list = self.morph_service.document_2_text(skill_sentence)
+
+                # 1つのスキルの単語で回す
+                for skill_word in skill_word_list:
+                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
+                        continue
+                    # 1つのスライドの全ての単語で回す
+                    for word in words:
+                        prs_vec = self.embed_service.word_2_vec(word)
+                        if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
+                            continue
+                        similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
+
+                        # 今まで全部elifだった・・・
+                        # if 0.95 <= similarity:
+                        #     similar_count6 += 1
+                        # elif 0.90 <= similarity:
+                        #     similar_count5 += 1
+                        # elif 0.85 <= similarity:
+                        #     similar_count4 += 1
+                        # elif 0.80 <= similarity:
+                        #     similar_count3 += 1
+                        # elif 0.75 <= similarity:
+                        #     similar_count2 += 1
+                        # elif 0.70 <= similarity:
+                        #     similar_count1 += 1
+
+                        if 0.95 <= similarity:
+                            similar_count6 += 1
+                        if 0.90 <= similarity:
+                            similar_count5 += 1
+                        if 0.85 <= similarity:
+                            similar_count4 += 1
+                        if 0.80 <= similarity:
+                            similar_count3 += 1
+                        if 0.75 <= similarity:
+                            similar_count2 += 1
+                        if 0.70 <= similarity:
+                            similar_count1 += 1
+
+                ws.cell(row=row_num, column=2).value = similar_count1
+                ws.cell(row=row_num + 1, column=2).value = 0.70
+                ws.cell(row=row_num, column=3).value = similar_count2
+                ws.cell(row=row_num + 1, column=3).value = 0.75
+                ws.cell(row=row_num, column=4).value = similar_count3
+                ws.cell(row=row_num + 1, column=4).value = 0.80
+                ws.cell(row=row_num, column=5).value = similar_count4
+                ws.cell(row=row_num + 1, column=5).value = 0.85
+                ws.cell(row=row_num, column=6).value = similar_count5
+                ws.cell(row=row_num + 1, column=6).value = 0.90
+                ws.cell(row=row_num, column=7).value = similar_count6
+                ws.cell(row=row_num + 1, column=7).value = 0.95
+
+        skill_wb.close()
+        return skill_wb
+
+    def make_number_map_of_similar_sentence3(self, texts_tf_idf):
+        """
+        １つのパワーポイントにおいて複数の閾値による類似単語の数をマップする(単語によるマッピング)
+        今は大分類のみ、切り替えは簡単、処理時間が長い
+        とりあえずはdocumentsを引数にしておこう
+        色々な形式を引数としたメソッドも作ろう
+
+        Args:
+            texts_tf_idf: マッピングするdocuments(1次元のlist)
+
+        Returns:
+            複数の閾値によりマッピングされたワークブック
+        """
+
+        texts_with = [flatter for inner in texts_tf_idf for flatter in inner]
+        # print(texts_with)
+        # スライドをsentence_listにする
+        # words = [flatter for inner in texts for flatter in inner]  # 1次元リスト、とりあえずwordsはdocumentsを全て単語にしたものとする
+
+        skill_wb = self.ex_service.get_skill_wb()
+
+        # 全てのシートで行うか、時間短縮のために一つのシートで行うか
+        # # シートで回す、実行時間が長い
+        # sheet_names = skill_wb.sheetnames
+        # for sheet_name in sheet_names:
+        #     ws = skill_wb[sheet_name]
+        #     ws.title = "結果(%s)" % sheet_name
+
+        # 今は大分類だけのシートで回す、時間短縮のために
+        for i in range(1, 2):
+            ws = skill_wb['大分類(13)']
+            ws.title = "結果(大分類(13))"
+
+            # スキルで回す
+            for row_num in range(1, ws.max_row + 1):
+                print("row_num: {}".format(row_num))
+                similar_count1 = 0
+                similar_count2 = 0
+                similar_count3 = 0
+                similar_count4 = 0
+                similar_count5 = 0
+                similar_count6 = 0
+                skill_sentence = ws.cell(row=row_num, column=1).value
+                skill_word_list = self.morph_service.document_2_text(skill_sentence)
+
+                # 1つのスキルの単語で回す
+                for skill_word in skill_word_list:
+                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
+                        continue
+                    # 1つのスライドの全ての単語で回す
+                    for word_with in texts_with:
+                        prs_vec = self.embed_service.word_2_vec(word_with[0])
+                        if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
+                            continue
+                        similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
+
+                        # 今まで全部elifだった・・・
+                        # if 0.95 <= similarity:
+                        #     similar_count6 += 1
+                        # elif 0.90 <= similarity:
+                        #     similar_count5 += 1
+                        # elif 0.85 <= similarity:
+                        #     similar_count4 += 1
+                        # elif 0.80 <= similarity:
+                        #     similar_count3 += 1
+                        # elif 0.75 <= similarity:
+                        #     similar_count2 += 1
+                        # elif 0.70 <= similarity:
+                        #     similar_count1 += 1
+
+                        if 0.95 <= similarity:
+                            similar_count6 += word_with[1]
+                        if 0.90 <= similarity:
+                            similar_count5 += word_with[1]
+                        if 0.85 <= similarity:
+                            similar_count4 += word_with[1]
+                        if 0.80 <= similarity:
+                            similar_count3 += word_with[1]
+                        if 0.75 <= similarity:
+                            similar_count2 += word_with[1]
+                        if 0.70 <= similarity:
+                            similar_count1 += word_with[1]
 
                 ws.cell(row=row_num, column=2).value = similar_count1
                 ws.cell(row=row_num + 1, column=2).value = 0.70

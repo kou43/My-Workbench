@@ -19,23 +19,38 @@
         <a href="#documents_result" class="nav-link active" data-toggle="tab">documents(処理なし)</a>
     </li>
     <li class="nav-item">
-        <a href="#texts_result" class="nav-link" data-toggle="tab">texts(処理なし)</a>
+        <a href="#removed_marks_documents_result" class="nav-link" data-toggle="tab">removed_marks_documents</a>
     </li>
     <li class="nav-item">
-        <a href="#pages_result" class="nav-link" data-toggle="tab">pages(処理なし)</a>
+        <a href="#converted_numbers_documents_result" class="nav-link" data-toggle="tab">converted_numbers_documents</a>
     </li>
     <li class="nav-item">
-        <a href="#preprocessed_documents_result" class="nav-link" data-toggle="tab">preprocessed_documents</a>
+        <a href="#extracted_texts_result" class="nav-link" data-toggle="tab">extracted_texts</a>
     </li>
     <li class="nav-item">
-        <a href="#preprocessed_texts_result" class="nav-link" data-toggle="tab">preprocessed_texts</a>
+        <a href="#normalized_texts_result" class="nav-link" data-toggle="tab">normalized_texts</a>
     </li>
-    <li class="nav-item">
-        <a href="#preprocessed_pages_result" class="nav-link" data-toggle="tab">preprocessed_pages</a>
+        <li class="nav-item">
+        <a href="#texts_tf_idf_result" class="nav-link" data-toggle="tab">texts_tf_idf</a>
     </li>
-    <li class="nav-item">
-        <a href="#gensim_result" class="nav-link" data-toggle="tab">gensim</a>
-    </li>
+    <!--    <li class="nav-item">-->
+    <!--        <a href="#texts_result" class="nav-link" data-toggle="tab">texts(処理なし)</a>-->
+    <!--    </li>-->
+    <!--    <li class="nav-item">-->
+    <!--        <a href="#pages_result" class="nav-link" data-toggle="tab">pages(処理なし)</a>-->
+    <!--    </li>-->
+    <!--    <li class="nav-item">-->
+    <!--        <a href="#preprocessed_documents_result" class="nav-link" data-toggle="tab">preprocessed_documents</a>-->
+    <!--    </li>-->
+    <!--    <li class="nav-item">-->
+    <!--        <a href="#preprocessed_texts_result" class="nav-link" data-toggle="tab">preprocessed_texts</a>-->
+    <!--    </li>-->
+    <!--    <li class="nav-item">-->
+    <!--        <a href="#preprocessed_pages_result" class="nav-link" data-toggle="tab">preprocessed_pages</a>-->
+    <!--    </li>-->
+        <li class="nav-item">
+            <a href="#gensim_result" class="nav-link" data-toggle="tab">gensim</a>
+        </li>
 </ul>
 
 <div class="tab-content">
@@ -173,6 +188,116 @@
         </div>
         <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
     </div>
+    <div id="removed_marks_documents_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>removed_marks_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ removed_marks_documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="converted_numbers_documents_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>converted_numbers_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ converted_numbers_documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="extracted_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>extracted_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ extracted_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="normalized_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>normalized_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ normalized_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="texts_tf_idf_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>texts_tf_idf2</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ texts_tf_idf2 }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' type='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
     <div id="gensim_result" class="tab-pane">
         <div class="table-responsive">
             <table class="table table-bordered">
@@ -247,15 +372,6 @@
 
                 });
             }
-
-
-
-
-
-
-
-
-
 
 
 
