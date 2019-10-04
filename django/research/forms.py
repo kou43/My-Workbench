@@ -9,8 +9,28 @@ class EmbeddingForm(forms.Form):
         label='マッピング対象',
     )
 
-    mapping_way = forms.ChoiceField(
-        label='マッピング方法',
+    power_point_processing = forms.ChoiceField(
+        label='パワーポイントの言語処理',
+        widget=forms.RadioSelect,
+        choices=(
+            ('way_1', '方法1'),
+            ('way_2', '方法2')
+        ),
+        required=True,
+    )
+
+    excel_processing = forms.ChoiceField(
+        label='エクセルの言語処理',
+        widget=forms.RadioSelect,
+        choices=(
+            ('way_1', '方法1'),
+            ('way_2', '方法2')
+        ),
+        required=True,
+    )
+
+    itss_processing = forms.ChoiceField(
+        label='ITSSの処理',
         widget=forms.RadioSelect,
         choices=(
             ('way_1', '方法1'),

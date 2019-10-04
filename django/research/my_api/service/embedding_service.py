@@ -1,6 +1,5 @@
 import gensim
 import numpy as np
-import time
 
 
 class EmbeddingService:
@@ -16,12 +15,7 @@ class EmbeddingService:
         Args:
             model_path (str): ベクトルモデルのパス
         """
-        t1 = time.time()
         self.model = gensim.models.KeyedVectors.load_word2vec_format(model_path, binary=True)
-        t2 = time.time()
-        # 経過時間を表示
-        elapsed_time = t2 - t1
-        print(f"経過時間：{elapsed_time}")
 
     def show_word_vec(self, word):
         """
@@ -61,8 +55,8 @@ class EmbeddingService:
             vec = np.divide(vec, word_count)
         else:
             vec = np.zeros(300, dtype="float32")
-        with open('data/text/error_sentence_word(all).txt', 'a', encoding='utf-8') as file:
-            file.writelines(error_word_list)
+        # with open('data/text/error_sentence_word(all).txt', 'a', encoding='utf-8') as file:
+        #     file.writelines(error_word_list)
         return vec
 
     def word_2_vec(self, word):
@@ -80,6 +74,6 @@ class EmbeddingService:
         except Exception as e:
             error_word_list.append(word + '\n')
             vec = np.zeros(300, dtype="float32")
-        with open('data/text/error_word(all).txt', 'a', encoding='utf-8') as file:
-            file.writelines(error_word_list)
+        # with open('data/text/error_word(all).txt', 'a', encoding='utf-8') as file:
+        #     file.writelines(error_word_list)
         return vec

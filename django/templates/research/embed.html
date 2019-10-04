@@ -4,22 +4,6 @@
 
 {% block content %}
 <h4 class="mt-4 border-bottom">分散表現による処理</h4>
-
-<!--<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">-->
-<!--    {% csrf_token %}-->
-<!--    <input id="upload_file" type="file" name="file">-->
-<!--    <input type="radio" name="q1" value="はい"> はい-->
-<!--    <input type="radio" name="q1" value="いいえ"> いいえ-->
-<!--    <input type="submit" value="送信">-->
-<!--</form>-->
-{% if title %}
-{{ title }}
-{% endif %}
-
-{% if sentence_list %}
-{{ sentence_list }}
-{% endif %}
-
 <form method="POST" action="" enctype="multipart/form-data">
     {% csrf_token %}
 
@@ -27,19 +11,33 @@
     <label>{{ form.mapping_file.label }}</label>
     {{ form.mapping_file }}<br>
 
-    {{ form.errors.mapping_way }}
-    <label>{{ form.mapping_way.label }}</label>
-    {% for way in form.mapping_way %}
-    {{ way }}
+    {{ form.errors.power_point_processing }}
+    <label>{{ form.power_point_processing.label }}</label>
+    {% for choice in form.power_point_processing %}
+    {{ choice }}
+    {% endfor %}<br>
+
+    {{ form.errors.excel_processing }}
+    <label>{{ form.excel_processing.label }}</label>
+    {% for choice in form.excel_processing %}
+    {{ choice }}
+    {% endfor %}<br>
+
+    {{ form.errors.itss_processing }}
+    <label>{{ form.itss_processing.label }}</label>
+    {% for choice in form.itss_processing %}
+    {{ choice }}
     {% endfor %}<br>
 
     <input type="submit" value="送信">
 </form>
 {{ message }}
 {{ mapping_file }}
-{{ mapping_way }}
+{{ power_point_processing }}
+{{ excel_processing }}
+{{ itss_processing }}
 
-{{ documents }}
+{{ values }}
 
 <script type="text/javascript">
             function myFetch(event) {
@@ -70,6 +68,7 @@
 
                 });
             }
+
 
 
 

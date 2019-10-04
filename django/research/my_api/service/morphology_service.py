@@ -36,7 +36,7 @@ class MorphologyService:
     def documents_2_texts(self, documents):
         """
         gensimに合わせたメソッド
-        documents(sentence_list)を二次元であるtextsリストに変換する
+        documents(sentence_list)を二次元リストであるtextsに変換する
         Args:
             documents: 文章の一次元リスト
 
@@ -104,26 +104,26 @@ class MorphologyService:
                     write = word[0] + ', ' + str(word[1]) + '\n'
                     f.write(write)
 
-    # def sentence_2_identified_words(self, sentence, part):
-    #     """
-    #     文章を指定した品詞の単語リストに変換する
-    #
-    #     Args:
-    #         sentence (str): 文章
-    #         part (str): 品詞
-    #
-    #     Returns:
-    #         単語のリスト
-    #     """
-    #     word_list = []
-    #     word_inf_list = self.mecab.parse(sentence).split('\n')
-    #     for i in range(0, len(word_inf_list) - 2):
-    #         one_word_inf = word_inf_list[i].split()
-    #         if len(one_word_inf) < 3:
-    #             continue
-    #         if one_word_inf[3].startswith(part):
-    #             word_list.append(one_word_inf[0])
-    #     return word_list
+    def sentence_2_identified_words(self, sentence, part):
+        """
+        文章を指定した品詞の単語リストに変換する
+
+        Args:
+            sentence (str): 文章
+            part (str): 品詞
+
+        Returns:
+            単語のリスト
+        """
+        word_list = []
+        word_inf_list = self.mecab.parse(sentence).split('\n')
+        for i in range(0, len(word_inf_list) - 2):
+            one_word_inf = word_inf_list[i].split()
+            if len(one_word_inf) < 3:
+                continue
+            if one_word_inf[3].startswith(part):
+                word_list.append(one_word_inf[0])
+        return word_list
 
     # def sentence_2_last_word_list(self, sentence):
     #     """
