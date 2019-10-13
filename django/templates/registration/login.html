@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<head lang="ja">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="{% static 'research/css/bootstrap.min.css' %}">
+    {% block extra_css %}{% endblock %}
+    <title>{% block title %}{% endblock title %}</title>
+</head>
+<body>
+<div class="mx-auto" style="width: 200px;">
+
+    <br>
+    <h4 class="text-center">Login</h4>
+
+    {% if form.errors %}
+    <p>Your username and password didn't match. Please try again.</p>
+    {% endif %}
+
+    {% if next %}
+    {% if user.is_authenticated %}
+    <p>Your account doesn't have access to this page. To proceed,
+        please login with an account that has access.</p>
+    {% else %}
+    <p>Please login to see this page.</p>
+    {% endif %}
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="form-signin">
+        {% csrf_token %}
+
+        User name<br>
+        {{ form.username }}<br>
+        <label>Password</label><br>
+        {{ form.password }}<br>
+
+        <input type="submit" value="login" class="btn btn-primary my-3"/>
+        <input type="hidden" name="next" value="{{ next }}"/>
+    </form>
+
+    <a href="{% url 'signup' %}">sign-up here</a>
+
+    <script src="{% static 'research/js/jquery-3.4.1.min.js' %}"></script>
+    <script src="{% static 'research/js/bootstrap.bundle.min.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</div>
+</body>
+</html>

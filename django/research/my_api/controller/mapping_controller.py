@@ -1,8 +1,14 @@
 # coding: utf-8
-import numpy as np
-from scipy import spatial
 import collections
 import copy
+
+import numpy as np
+from scipy import spatial
+
+from ..service import embedding_service
+from ..service import excel_service
+from ..service import nlp_service
+from ..service import power_point_service
 
 
 class MappingService:
@@ -10,18 +16,11 @@ class MappingService:
     マッピングに関する操作を行う
     """
 
-    def __init__(self, pp_service, ex_service, morph_service, embed_service):
-        """
-        Args:
-            pp_service: パワポインスタンス
-            ex_service: エクセルインスタンス
-            morph_service: 形態素インスタンス
-            embed_service: 分散表現インスタンス
-        """
-        self.pp_service = pp_service
-        self.ex_service = ex_service
-        self.morph_service = morph_service
-        self.embed_service = embed_service
+    def __init__(self):
+        self.pp_service = power_point_service.PowerPointService()
+        self.ex_service = excel_service.ExcelService("data/xlsx/ITSS+_skill.xlsx", "data/xlsx/ITSS+_correct_mine.xlsx")
+        self.morph_service = nlp_service.NlpService()
+        self.embed_service = embedding_service.EmbeddingService('data/bin_model.vec')
 
     def make_number_map_of_similar_sentence_new(self, one_prs):
         """
@@ -38,7 +37,7 @@ class MappingService:
         skill_wb = self.ex_service.get_skill_wb()
 
         # スライドをsentence_listにする
-        one_prs_texts = self.pp_service.one_prs_2_sentences(one_prs)
+        one_prs_texts = self.pp_service.prs_2_sentences(one_prs)
         sentence_list = []
         for sentence in one_prs_texts:
             sentence_list.append(self.morph_service.preprocess_sentence(sentence))
@@ -1038,7 +1037,7 @@ class MappingService:
         mapped_4.save("result/mapped_4.xlsx")
         skill_wb = self.ex_service.get_skill_wb()  # シートの別れたITSS+のwb
         mapped_5 = self.make_number_map_of_similar_sentence_5(skill_wb, one_prs)
-        mapped_5.save("result/mapped_5.xlsx")        
+        mapped_5.save("result/mapped_5.xlsx")
         mapped_6 = self.make_number_map_of_similar_sentence_6(skill_wb, one_prs)
         mapped_6.save("result/mapped_6.xlsx")
 
@@ -1054,10 +1053,10 @@ class MappingService:
         on_off_wb_6 = self.number_map_2_on_off_map(mapped_6)
         on_off_wb_6.save("result/on_off_6.xlsx")
 
-        with open('data/text/error_sentence_word(all).txt', 'r', encoding='utf-8') as all_file:
-            with open('data/text/error_sentence_word.txt', 'w', encoding='utf-8') as file:
+        with open('data/txt/error_sentence_word(all).txt', 'r', encoding='utf-8') as all_file:
+            with open('data/txt/error_sentence_word.txt', 'w', encoding='utf-8') as file:
                 file.writelines(set(all_file.readlines()))
 
-        with open('data/text/error_word(all).txt', 'r', encoding='utf-8') as all_file:
-            with open('data/text/error_word.txt', 'w', encoding='utf-8') as file:
+        with open('data/txt/error_word(all).txt', 'r', encoding='utf-8') as all_file:
+            with open('data/txt/error_word.txt', 'w', encoding='utf-8') as file:
                 file.writelines(set(all_file.readlines()))

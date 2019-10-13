@@ -1,7 +1,4 @@
 from django import forms
-from django.forms import ModelForm
-
-from sample.models import Book
 
 
 class EmbeddingForm(forms.Form):
@@ -12,6 +9,7 @@ class EmbeddingForm(forms.Form):
     power_point_processing = forms.ChoiceField(
         label='パワーポイントの言語処理',
         widget=forms.RadioSelect,
+        initial='way_1',
         choices=(
             ('way_1', '方法1'),
             ('way_2', '方法2')
@@ -22,6 +20,7 @@ class EmbeddingForm(forms.Form):
     excel_processing = forms.ChoiceField(
         label='エクセルの言語処理',
         widget=forms.RadioSelect,
+        initial='way_1',
         choices=(
             ('way_1', '方法1'),
             ('way_2', '方法2')
@@ -32,6 +31,7 @@ class EmbeddingForm(forms.Form):
     itss_processing = forms.ChoiceField(
         label='ITSSの処理',
         widget=forms.RadioSelect,
+        initial='way_1',
         choices=(
             ('way_1', '方法1'),
             ('way_2', '方法2')

@@ -1,7 +1,3 @@
-# from pptx import Presentation
-# from pathlib import Path
-
-
 class PowerPointService:
     """
     パワーポイントに関する操作を行う
@@ -10,14 +6,13 @@ class PowerPointService:
     @staticmethod
     def prs_2_documents(prs):
         """
-        残すのはこれだけだと思う、gensimに合っている
-        パワーポイントをsentence_listに変換する
+        パワーポイントをdocumentに変換する
 
         Args:
             prs: パワーポイント
 
         Returns:
-            文章のリスト
+            document(文章の1次元リスト)
         """
         documents = []
         for slide in prs.slides:
@@ -28,20 +23,20 @@ class PowerPointService:
                 if not text_frame.text:
                     continue
                 text = text_frame.text
-                # if isinstance(text, str):
+                # if isinstance(txt, str):
                 documents.append(text)
         return documents
 
     @staticmethod
     def prs_2_pages(prs):
         """
-        パワーポイントをsentence_listに変換する(スライド番号を保持したまま)
+        パワーポイントを、スライドごとにリストを分けてdocumentに変換する
 
         Args:
             prs: パワーポイント
 
         Returns:
-            文章の二次元リスト(スライド番号を保持)
+            スライドごとに分けたdocumentの2次元リスト
         """
         pages = [
             [shape.text_frame.text for shape in slide.shapes if shape.has_text_frame and shape.text_frame.text] for
@@ -66,11 +61,11 @@ class PowerPointService:
     #             if not shape.has_text_frame:
     #                 continue
     #             text_frame = shape.text_frame
-    #             if not text_frame.text:
+    #             if not text_frame.txt:
     #                 continue
-    #             text = text_frame.text
-    #             # if isinstance(text, str):
-    #             text_list.append(text)
+    #             txt = text_frame.txt
+    #             # if isinstance(txt, str):
+    #             text_list.append(txt)
     #     return text_list
     #
     # @staticmethod
@@ -85,7 +80,7 @@ class PowerPointService:
     #         文章の二次元リスト(スライド番号を保持)
     #     """
     #     slide_list = [
-    #         [shape.text_frame.text for shape in slide.shapes if shape.has_text_frame and shape.text_frame.text] for
+    #         [shape.text_frame.txt for shape in slide.shapes if shape.has_text_frame and shape.text_frame.txt] for
     #         slide
     #         in one_prs.slides]
     #     return slide_list
@@ -122,9 +117,9 @@ class PowerPointService:
     #             if not shape.has_text_frame:
     #                 continue
     #             text_frame = shape.text_frame
-    #             if not text_frame.text:
+    #             if not text_frame.txt:
     #                 continue
-    #             one_text = text_frame.text
+    #             one_text = text_frame.txt
     #             print(one_text)
 
     # def get_all_prs(self):

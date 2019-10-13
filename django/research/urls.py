@@ -2,14 +2,14 @@ from django.conf.urls import url
 from django.urls import path
 
 from research.views import views
-from research.views.embed_view import EmbeddingView
+from research.views.mapping_view import MappingView
 from research.views.nlp_view import NlpView
-from research.views.evaluate_view import EvaluateView
+from research.views.evaluation_view import EvaluationView
 
 urlpatterns = [
     url(r'^$', views.index, name='index'),
-    path('embed/', EmbeddingView.as_view(), name='embed'),
+    path('mapping/', MappingView.as_view(), name='mapping'),
     path('nlp/', NlpView.as_view(), name='nlp'),
-    path('evaluate/', EvaluateView.as_view(), name='evaluate'),
-    path('download/<str:type>/', views.download, name="download"),
+    path('evaluation/', EvaluationView.as_view(), name='evaluation'),
+    path('download/<str:kind>/', views.download, name="download"),
 ]

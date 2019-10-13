@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<head lang="ja">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="{% static 'research/css/bootstrap.min.css' %}">
+    {% block extra_css %}{% endblock %}
+    <title>{% block title %}{% endblock title %}</title>
+</head>
+<body>
+<div class="container">
+    <br>
+    <h4>Sign up</h4>
+    <section class="common-form">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="submit btn btn-primary my-3">Sign up</button>
+        </form>
+    </section>
+    <a href="{% url 'login' %}">Back</a>
+</div>
+</body>
+</html>

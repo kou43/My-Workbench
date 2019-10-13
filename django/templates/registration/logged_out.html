@@ -1,0 +1,9 @@
+{% extends 'registration/base.html' %}
+
+{% block title %}Logout{% endblock %}
+
+{% block content %}
+<h4>Logged Out</h4>
+<p>Thanks for spending some quality time with the Web site today.</p>
+<p><a href="{% url 'login' %}">Log in again</a></p>
+{% endblock %}

@@ -1,4 +1,3 @@
-import openpyxl
 from openpyxl import load_workbook
 
 
@@ -38,25 +37,25 @@ class ExcelService:
         """
         return load_workbook(self.correct_path)
 
-    @staticmethod
-    def get_wb(excel_path):
-        """
-        指定されたパスのワークブックを取得する
-
-        Args:
-            excel_path (str): 取得したいワークブックのパス
-
-        Returns:
-            指定されたワークブック
-        """
-        return load_workbook(excel_path)
-
-    @staticmethod
-    def make_wb():
-        """
-        新しいワークブックを作成する
-
-        Returns:
-            新しいワークブック
-        """
-        return openpyxl.Workbook()
+    # @staticmethod
+    # def get_wb(excel_path):
+    #     """
+    #     指定されたパスのワークブックを取得する
+    #
+    #     Args:
+    #         excel_path (str): 取得したいワークブックのパス
+    #
+    #     Returns:
+    #         指定されたワークブック
+    #     """
+    #     return load_workbook(excel_path)
+    #
+    # @staticmethod
+    # def make_wb():
+    #     """
+    #     新しいワークブックを作成する
+    #
+    #     Returns:
+    #         新しいワークブック
+    #     """
+    #     return openpyxl.Workbook()

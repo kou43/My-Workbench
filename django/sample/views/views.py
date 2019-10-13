@@ -48,3 +48,7 @@ def forms_samples(request):
         'form': SampleForm2(),
     }
     return render(request, 'sample/form_samples.html', d)
+
+
+def home(request):
+    return render(request, 'sample/home.html')

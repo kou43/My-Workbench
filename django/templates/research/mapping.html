@@ -1,0 +1,109 @@
+{% extends "research/base.html" %}
+
+{% block title %}分散表現による処理{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">Mapping</h4>
+<form method="POST" action="" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {{ form.errors.mapping_file }}
+    <label>{{ form.mapping_file.label }}</label>
+    {{ form.mapping_file }}<br>
+
+    {{ form.errors.power_point_processing }}
+    <label>{{ form.power_point_processing.label }}</label>
+    {% for choice in form.power_point_processing %}
+    {{ choice }}
+    {% endfor %}<br>
+
+    {{ form.errors.excel_processing }}
+    <label>{{ form.excel_processing.label }}</label>
+    {% for choice in form.excel_processing %}
+    {{ choice }}
+    {% endfor %}<br>
+
+    {{ form.errors.itss_processing }}
+    <label>{{ form.itss_processing.label }}</label>
+    {% for choice in form.itss_processing %}
+    {{ choice }}
+    {% endfor %}<br>
+
+    <input type="submit" value="送信">
+</form>
+
+{{ message }}
+
+{% if tf_idf_ws_table %}
+<h5 class="my-3 ml-3">処理結果</h5>
+<h6 class="my-3 ml-3">ファイル名: {{ mapping_file }}</h6>
+<h6 class="my-3 ml-3">処理時間: {{ processing_time }}</h6>
+
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th></th>
+            <th>0.70</th>
+            <th>0.75</th>
+            <th>0.80</th>
+            <th>0.85</th>
+            <th>0.90</th>
+            <th>0.95</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in tf_idf_ws_table %}
+        <tr>
+            {% for cell in row %}
+            <td>{{ cell }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<script type="text/javascript">
+            function myFetch(event) {
+                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
+                event.preventDefault();
+
+                let fd = new FormData( document.getElementById('upload_form') );
+
+                fetch("/hogeURL", {
+                    // ファイルを送信
+                    method: "POST",
+                    body: fd
+                }).then(response => response.blob())
+                .then(myBlob => {
+                    // サーバからのレスポンスが完了
+                    // サーバ処理でエラーが起きてもここに来る
+                    console.log('完了');
+
+                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード
+                    let a = document.createElement("a");
+                    a.style = "display: none";
+                    a.href = URL.createObjectURL(myBlob);
+                    a.download = 'ダウンロード用ファイル名';
+                    document.body.appendChild(a);
+                    a.click();
+                }).catch(function(error) {
+                    console.log('エラー:', error.message);
+
+                });
+            }
+
+
+
+
+
+
+
+
+</script>
+<div>
+    <a href="{% url 'research:index' %}" class="btn btn-secondary btn-sm my-3">Back</a>
+</div>
+{% endblock content %}

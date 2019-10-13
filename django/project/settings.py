@@ -37,8 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'sample',
+    'accounts.apps.AccountsConfig',
     'research',
+    'sample',
     'bootstrap4',
 ]
 
@@ -50,9 +51,13 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    'research.middleware.SimpleMiddleware',
 ]
 
 ROOT_URLCONF = 'project.urls'
+
+LOGIN_REDIRECT_URL = '/sample/'
 
 TEMPLATES = [
     {
