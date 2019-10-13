@@ -7,7 +7,6 @@ class SimpleMiddleware:
 
     def __call__(self, request):
         # リクエストごとに呼び出し、view関数適用前に実行
-        print(request.path)
         if not request.user.is_authenticated and request.path != '/accounts/login/' \
                 and request.path != '/accounts/signup/':
             return HttpResponseRedirect('/accounts/login/')
