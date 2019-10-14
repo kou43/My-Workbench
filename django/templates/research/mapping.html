@@ -65,6 +65,20 @@
 </div>
 {% endif %}
 
+{% if error_word_list %}
+<h6 class="my-3 ml-3">Error words</h6>
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead></thead>
+        <tbody></tbody>
+        <tr>
+            <td>Error words</td>
+            <td>{{ error_word_list }}</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
 <script type="text/javascript">
             function myFetch(event) {
                 // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
@@ -102,8 +116,6 @@
 
 
 
+
 </script>
-<div>
-    <a href="{% url 'research:index' %}" class="btn btn-secondary btn-sm my-3">Back</a>
-</div>
 {% endblock content %}

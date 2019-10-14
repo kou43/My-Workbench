@@ -15,7 +15,7 @@ class NlpService:
     """
 
     def __init__(self):
-        self.mecab = MeCab.Tagger("-Ochasen -d /usr/local/lib/mecab/dic/mecab-ipadic-neologd/")
+        self.mecab = MeCab.Tagger("-Ochasen -d research/my_api/data/mecab-ipadic-neologd/")
 
     def document_2_text(self, document):
         """

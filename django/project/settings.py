@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'research',
     'sample',
+    'study',
     'bootstrap4',
 ]
 

@@ -24,4 +24,5 @@ urlpatterns = [
     path('accounts/', inc('accounts.urls')),
     url(r'^research/', include(('research.urls', 'research'), )),
     url(r'^sample/', include(('sample.urls', 'sample'), )),
+    url(r'^study/', include(('study.urls', 'study'), )),
 ]

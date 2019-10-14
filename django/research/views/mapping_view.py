@@ -90,12 +90,16 @@ class MappingView(View):
             end_time = time.time()
             processing_time = end_time - start_time
 
+            with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
+                error_word_list = file.readlines()
+
             d = {
                 'form': embedding_form,
                 'mapping_file': mapping_file,
                 'power_point_processing': power_point_processing,
                 'tf_idf_ws_table': tf_idf_ws_table,
                 'processing_time': processing_time,
+                'error_word_list': error_word_list,
             }
 
             return render(request, 'research/mapping.html', d)
@@ -138,7 +142,7 @@ class MappingView(View):
 
             # スキルで回す
             for row_num in range(1, ws.max_row + 1):
-                print("row_num: {}".format(row_num))
+                print("row_num: {0} / {1}".format(row_num, ws.max_row))
                 similar_count1 = 0
                 similar_count2 = 0
                 similar_count3 = 0
@@ -234,7 +238,7 @@ class MappingView(View):
 
             # スキルで回す
             for row_num in range(1, ws.max_row + 1):
-                print("row_num: {}".format(row_num))
+                print("row_num: {0} / {1}".format(row_num, ws.max_row))
                 similar_count1 = 0
                 similar_count2 = 0
                 similar_count3 = 0
@@ -283,6 +287,15 @@ class MappingView(View):
                 ws.cell(row=row_num + 1, column=7).value = 0.95
 
         skill_wb.close()
+
+        # error_wordの重複削除
+        with open('tmp/txt/error_word(all).txt', encoding='utf-8') as file:
+            error_word_list = file.readlines()
+        error_word_set = set(error_word_list)
+        with open('tmp/txt/error_word.txt', mode='w', encoding='utf-8') as file:
+            for l in list(error_word_set):
+                file.write(l)
+
         return skill_wb
 
     def number_map_2_on_off_map(self, wb):

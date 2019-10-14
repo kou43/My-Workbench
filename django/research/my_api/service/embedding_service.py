@@ -16,6 +16,8 @@ class EmbeddingService:
             model_path (str): ベクトルモデルのパス
         """
         self.model = gensim.models.KeyedVectors.load_word2vec_format(model_path, binary=True)
+        # self.model = gensim.models.KeyedVectors.load_word2vec_format('research/my_api/data/entity_vector.model.bin',
+        #                                                              binary=True)
 
     def word_2_vec(self, word):
         """
@@ -28,8 +30,9 @@ class EmbeddingService:
         """
         error_word_list = []
         try:
-            vec = self.model[word]
+            vec = self.model.wv[word]
         except Exception as e:
+            # print(gensim.models.word2vec.Word2Vec.predict_output_word(word))
             error_word_list.append(word + '\n')
             vec = np.zeros(300, dtype="float32")
         with open('tmp/txt/error_word(all).txt', 'a', encoding='utf-8') as file:
