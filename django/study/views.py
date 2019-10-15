@@ -56,3 +56,11 @@ class MlView(View):
         r = 2 * x0 ** 2 + x1 ** 2
         ans = r * np.exp(-r)
         return ans
+
+
+class JsView(View):
+    def get(self, request):
+        return render(request, 'study/js.html')
+
+    def post(self, request):
+        pass

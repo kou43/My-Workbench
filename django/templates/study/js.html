@@ -1,0 +1,17 @@
+{% extends "study/base.html" %}
+{% load static %}
+
+{% block title %}JavaScriptの勉強{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">JavaScript</h4>
+
+<p>HTML文の解析中</p>
+<p>この次にスクリプトが実行される</p>
+
+<script type="text/javascript" src="{% static 'study/js/main.js' %}"></script>
+
+<p>スクリプトが終了</p>
+<p>HTML文の解析を続行</p>
+
+{% endblock content %}
