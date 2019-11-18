@@ -1,5 +1,7 @@
 from django.http.response import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
+
+
 # from django.contrib.auth.decorators import login_required
 
 
@@ -20,3 +22,7 @@ def download(kind=None):
             return HttpResponse(file)
     return HttpResponse('No file')
 
+
+def embedding(request):
+
+    return render(request, 'research/embedding.html', d)

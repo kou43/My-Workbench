@@ -1,0 +1,54 @@
+{% extends "study/base.html" %}
+{% load static %}
+
+{% block title %}Scrapingの勉強{% endblock title %}
+
+{% block extra_head %}{% endblock extra_head %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom" id="headline">Scraping</h4>
+<div class="table-responsive">
+    <table class="table-bordered">
+        <thead></thead>
+        <tbody>
+        <tr>
+            <td>r</td>
+            <td>{{ r }}</td>
+        </tr>
+        <tr>
+            <td>r.headers</td>
+            <td>{{ r.headers }}</td>
+        </tr>
+        <tr>
+            <td>r.encoding</td>
+            <td>{{ r.encoding }}</td>
+        </tr>
+        <tr>
+            <td>r.content</td>
+            <td hidden>{{ r.content }}</td>
+        </tr>
+        <tr>
+            <td>html</td>
+            <td>{{ html }}</td>
+        </tr>
+        <tr>
+            <td>soup</td>
+            <td>{{ soup }}</td>
+        </tr>
+        <tr>
+            <td>select</td>
+            <td>{{ select }}</td>
+        </tr>
+        <tr>
+            <td>news_list</td>
+            <td hidden>{{ news_list }}</td>
+        </tr>
+        <tr>
+            <td>news_list_text</td>
+            <td>{{ news_list_text }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+    {% endblock content %}

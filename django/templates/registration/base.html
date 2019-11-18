@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" href="{% static 'research/css/bootstrap.min.css' %}">
 
-    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
     <title>{% block title %}{% endblock title %}</title>
 </head>
 <body>
@@ -89,6 +89,12 @@
                     <a class="nav-link" href="{% url 'study:js' %}">
                         <span data-feather="code"></span>
                         JavaScript
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'study:scraping' %}">
+                        <span data-feather="globe"></span>
+                        Scraping
                     </a>
                 </li>
             </ul>

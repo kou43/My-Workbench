@@ -12,4 +12,5 @@ urlpatterns = [
     path('nlp/', NlpView.as_view(), name='nlp'),
     path('evaluation/', EvaluationView.as_view(), name='evaluation'),
     path('download/<str:kind>/', views.download, name="download"),
+    path('embedding/', views.embedding, name='embedding'),
 ]

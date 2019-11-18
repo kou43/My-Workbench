@@ -3,10 +3,23 @@
 
 {% block title %}JavaScriptの勉強{% endblock title %}
 
-{% block content %}
-<h4 class="mt-4 border-bottom">JavaScript</h4>
+{% block extra_head %}
+<script src="https://code.jquery.com/jquery-3.3.1.js"
+        integrity="sha256-2Kok7MbOyxpgUVvAk/HJ2jigOSYS2auK4Pfzbm7uH60=" crossorigin="anonymous">
+</script>
+<script src="{% static 'study/js/jquery.js' %}" type="text/javascript"></script>
+<link rel="stylesheet" type="text/css" href="{% static 'study/css/main.css' %}">
+<!--<script>-->
+<!--$(document).ready(function(){-->
+<!--$("p").css("color", "red");-->
+<!--});-->
+<!--</script>-->
+{% endblock extra_head %}
 
-<p>HTML文の解析中</p>
+{% block content %}
+<h4 class="mt-4 border-bottom" id="headline">JavaScript</h4>
+
+<p id="sample">HTML文の解析中</p>
 <p>この次にスクリプトが実行される</p>
 
 <script type="text/javascript" src="{% static 'study/js/main.js' %}"></script>

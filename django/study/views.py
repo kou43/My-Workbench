@@ -1,8 +1,9 @@
+import matplotlib.pyplot as plt
+import numpy as np
 from django.shortcuts import render
 from django.views import View
-
-import numpy as np
-import matplotlib.pyplot as plt
+import requests
+from bs4 import BeautifulSoup
 
 
 class MlView(View):
@@ -63,4 +64,26 @@ class JsView(View):
         return render(request, 'study/js.html')
 
     def post(self, request):
+        pass
+
+
+class ScrapingView(View):
+    def get(self, request):
+        r = requests.get('https://news.yahoo.co.jp')
+        html = "<h1>sayhello</h1>,<h1>saysay</h1>,<h2>say</h2>"
+        soup = BeautifulSoup(html, "html.parser")
+        select = soup.select("h1")
+        yahoo_soup = BeautifulSoup(r.content, "html.parser")
+        news_list = yahoo_soup.find("ul", "newsFeed_list")
+        d = {
+            'r': r,
+            'html': html,
+            'soup': soup,
+            'select': select,
+            'news_list': news_list,
+            'news_list_text': news_list.text,
+        }
+        return render(request, 'study/scraping.html', d)
+
+    def post(self):
         pass
