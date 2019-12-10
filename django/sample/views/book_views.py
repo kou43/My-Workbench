@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 
-from sample.models import Book
-from sample.forms import BookForm
+from ..models import Book
+from ..forms import BookForm
 
 
 def book_list(request):

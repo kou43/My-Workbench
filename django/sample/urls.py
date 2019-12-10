@@ -1,7 +1,7 @@
 from django.conf.urls import url
 from django.urls import path
-from sample.views import views
-from sample.views import book_views
+from .views import views
+from .views import book_views
 
 urlpatterns = [
     url(r'^$', views.index, name='index'),

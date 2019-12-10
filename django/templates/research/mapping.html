@@ -79,6 +79,42 @@
 </div>
 {% endif %}
 
+{% if evaluation_dictionary %}
+{% for key, list in evaluation_dictionary.items %}
+<h6 class="my-3 ml-3">マーキング基準: {{ key }}</h6>
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>similar_criterion</th>
+            <th>TP</th>
+            <th>FP</th>
+            <th>FN</th>
+            <th>TN</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for d in list %}
+        <tr>
+            <td>{{ d.similar_criterion }}</td>
+            <td>{{ d.TP }}</td>
+            <td>{{ d.FP }}</td>
+            <td>{{ d.FN }}</td>
+            <td>{{ d.TN }}</td>
+            <td>{{ d.precision }}</td>
+            <td>{{ d.recall }}</td>
+            <td>{{ d.f_measure }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+{% endif %}
+
 <script type="text/javascript">
             function myFetch(event) {
                 // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる

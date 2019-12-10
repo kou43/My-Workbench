@@ -1,7 +1,7 @@
 from django.shortcuts import render
 
-from sample.forms import SampleForm
-from sample.forms import SampleForm2
+from ..forms import SampleForm
+from ..forms import SampleForm2
 
 
 def index(request):

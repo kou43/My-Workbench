@@ -2,9 +2,9 @@ from django.shortcuts import render
 from django.views import View
 from openpyxl import load_workbook
 
-from research.my_api.service import excel_service
-from research.my_api.service import nlp_service
-from research.my_api.service import power_point_service
+from ..my_api.service import excel_service
+from ..my_api.service import nlp_service
+from ..my_api.service import power_point_service
 
 
 class EvaluationView(View):

@@ -8,11 +8,12 @@ from gensim import models
 from pptx import Presentation
 from scipy import spatial
 
-from research.forms import EmbeddingForm
-from research.my_api.service import embedding_service
-from research.my_api.service import excel_service
-from research.my_api.service import nlp_service
-from research.my_api.service import power_point_service
+from ..forms import EmbeddingForm
+from ..my_api.service import embedding_service
+from ..my_api.service import excel_service
+from ..my_api.service import nlp_service
+from ..my_api.service import power_point_service
+from ..views import evaluation_view
 
 
 class MappingView(View):
@@ -22,6 +23,8 @@ class MappingView(View):
     nlp_service = nlp_service.NlpService()
 
     embed_service = embedding_service.EmbeddingService('research/my_api/data/bin_model.vec')
+
+    # embed_service_by_wiki = embedding_service.EmbeddingService('research/my_api/data/entity_vector.model.bin')
 
     @staticmethod
     def get(request):
@@ -93,6 +96,9 @@ class MappingView(View):
             with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
                 error_word_list = file.readlines()
 
+            e = evaluation_view.EvaluationView()
+            evaluation_dictionary = e.evaluate(wb)
+
             d = {
                 'form': embedding_form,
                 'mapping_file': mapping_file,
@@ -100,6 +106,7 @@ class MappingView(View):
                 'tf_idf_ws_table': tf_idf_ws_table,
                 'processing_time': processing_time,
                 'error_word_list': error_word_list,
+                'evaluation_dictionary': evaluation_dictionary,
             }
 
             return render(request, 'research/mapping.html', d)

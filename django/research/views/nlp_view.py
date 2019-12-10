@@ -2,11 +2,15 @@ from django.shortcuts import render
 from django.views import View
 from gensim import corpora
 from gensim import models
+from gensim import matutils
+from sklearn.ensemble import RandomForestClassifier
 from pptx import Presentation
+from sklearn.model_selection import train_test_split, cross_val_score
 
-from research.my_api.service import excel_service
-from research.my_api.service import nlp_service
-from research.my_api.service import power_point_service
+from ..my_api.service import excel_service
+from ..my_api.service import nlp_service
+from ..my_api.service import power_point_service
+
 
 # from django.contrib.auth.mixins import LoginRequiredMixin
 
@@ -51,8 +55,63 @@ class NlpView(View):
             # gensimに関する処理
             # 辞書作成、保存
             dictionary = corpora.Dictionary(normalized_texts)
+
+            # # no_berow: 使われてる文章がno_berow個以下の単語無視
+            # # no_above: 使われてる文章の割合がno_above以上の場合無視
+            # dictionary.filter_extremes(no_below=20, no_above=0.3)
+
+            # dictionaryのsave
+            # 今はdictionary元の単語も少ないし、保存場所もtmpにしておく
+            dictionary.save_as_text('tmp/txt/dictionary.txt')
+            # ちなみにロード
+            # dictionary = corppra.Dictionary.load_from_text('file')
+
             # textsをbowしたコーパスを作成、保存
             corpus = list(map(dictionary.doc2bow, normalized_texts))
+            print(len(corpus))
+
+            dense_list = []
+            for sentence in corpus:
+                dense = list(matutils.corpus2dense([sentence], num_terms=len(dictionary)).T[0])
+                dense_list.append(dense)
+
+            # 1つのスライドに含まれる全ての文章ごとの特徴ベクトル(1つ目のスライドは478個
+            data_train = dense_list
+            # print(data_train[477])
+
+            # 正解のラベル
+            list1 = [1] * 200
+            list2 = [2] * 200
+            list3 = [3] * 78
+            label_train = list1+list2+list3
+
+            estimator = RandomForestClassifier()
+
+            # 学習させる
+            estimator.fit(data_train, label_train)
+            print("学習しました")
+
+            # 作成したモデルで予測してみる
+            label_predict = estimator.predict(data_train)
+            # print(label_train)
+            # print(label_predict)
+            print(estimator.score(data_train, label_train))
+            print(len(data_train))
+            print(len(label_train))
+            # print(data_train)
+            # print(label_train)
+
+            print(cross_val_score(estimator, data_train, label_train))
+
+            # print(estimator.predict(data_train))
+
+            data_train_s, data_test_s, label_train_s, label_test_s = train_test_split(data_train, label_train, test_size=0.4)
+            new_estimator = RandomForestClassifier()
+            new_estimator.fit(data_train_s, label_train_s)
+            # print(new_estimator.score(data_test_s, label_test_s))
+            # print(data_train_s)
+            # print(label_train_s)
+
             # tf_idf modelの生成
             model = models.TfidfModel(corpus)
             # corpusへのモデル適用

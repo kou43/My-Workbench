@@ -1,3 +1,12 @@
+import os
+from pptx import Presentation
+from pdfminer.pdfinterp import PDFResourceManager, PDFPageInterpreter
+from pdfminer.converter import TextConverter
+from pdfminer.layout import LAParams
+from pdfminer.pdfpage import PDFPage
+from io import StringIO
+
+
 class PowerPointService:
     """
     パワーポイントに関する操作を行う
@@ -45,6 +54,78 @@ class PowerPointService:
         return pages
 
     # @staticmethod
+    # def load_by_directory(pptx_directory_path):
+    #     """
+    #     Args:
+    #         pptx_directory_path (str): パワーポイントが入ったディレクトリのパス
+    #     Returns:
+    #         プレゼンテーションのリスト
+    #     """
+    #     files = os.listdir(pptx_directory_path)
+    #     files.sort()
+    #     prs_list = []
+    #     for file in files:
+    #         if file[-5:] == '.pptx':
+    #             prs_list.append(Presentation(pptx_directory_path + "/" + file))
+    #     return prs_list
+
+    def load_by_directory(self, directory_path):
+        """
+        Args:
+            directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
+        Returns:
+            documents(文章のリスト)
+        """
+        files = os.listdir(directory_path)
+        files.sort()
+        documents = []
+        for file in files:
+            if file[-5:] == '.pptx':
+                prs = Presentation(directory_path + "/" + file)
+                documents.append(self.prs_2_documents(prs))
+            if file[-4:] == '.pdf':
+                documents.append(self.load_pdf(directory_path + '/' + file))
+        return documents
+
+    @staticmethod
+    def load_pdf(path):
+        """
+        pdfをloadするメソッド
+        Args:
+            path: pdfファイルのパス
+        Returns:
+            pdfをdocumentとしたファイル
+        """
+        fp = open(path, 'rb')
+
+        # リソースマネージャインスタンス
+        rsrcmgr = PDFResourceManager()
+        # 出力先インスタンス
+        outfp = StringIO()
+        # パラメータインスタンス
+        laparams = LAParams()
+        # 縦書き文字を横並びで出力する
+        laparams.detect_vertical = True
+        # デバイスの初期化
+        device = TextConverter(rsrcmgr, outfp, codec='utf-8', laparams=laparams)
+        # テキスト抽出インタプリタインスタンス
+        interpreter = PDFPageInterpreter(rsrcmgr, device)
+        # 対象ページを読み、テキスト抽出する。（maxpages：0は全ページ）
+        for page in PDFPage.get_pages(fp, pagenos=None, maxpages=0, password=None, caching=True,
+                                      check_extractable=True):
+            interpreter.process_page(page)
+        # 取得したテキストをすべて読みだす
+        ret = outfp.getvalue()
+        # 後始末をしておく
+        fp.close()
+        device.close()
+        outfp.close()
+        # 空白と改行をとりさり一塊のテキストとして返す
+        ret = ret.split('\n')
+
+        return ret
+
+    # @staticmethod
     # def one_prs_2_sentences(one_prs):
     #     """
     #     パワーポイントをsentence_listに変換する
@@ -84,16 +165,6 @@ class PowerPointService:
     #         slide
     #         in one_prs.slides]
     #     return slide_list
-
-    # def __init__(self, pptx_path):
-    #     """
-    #     Args:
-    #         pptx_path (str): パワーポイントが入ったディレクトリのパス
-    #     """
-    #     dir_p = Path(pptx_path)
-    #     self.prsList = []
-    #     for file_p in sorted(dir_p.glob("*")):
-    #         self.prsList.append(Presentation(file_p))
 
     # def add_one_prs(self, pptx_path):
     #     """
