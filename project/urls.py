@@ -25,4 +25,5 @@ urlpatterns = [
     url(r'^research/', include(('research.urls', 'research'), )),
     url(r'^sample/', include(('sample.urls', 'sample'), )),
     url(r'^study/', include(('study.urls', 'study'), )),
+    url(r'^home/', include(('sample.urls', 'home'), )),
 ]

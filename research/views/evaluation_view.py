@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from django.views import View
 from openpyxl import load_workbook
+from sklearn.metrics import confusion_matrix
 
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Lecture, CorrectMap
 from ..my_api.service import excel_service
 from ..my_api.service import nlp_service
 from ..my_api.service import power_point_service
@@ -16,10 +18,21 @@ class EvaluationView(View):
     def get(self, request):
         wb = load_workbook("tmp/xlsx/on_off_wb.xlsx")
         ws = wb.worksheets[0]
-        evaluation_dictionary = self.evaluate(wb)
+        # evaluation_dictionary = self.evaluate(wb)
+
+        result_dictionary = self.mix_result()
+
+        selected_ml_mapping = ITSSCategoryLectureByML.objects.filter(lecture_id=9)
+
+        mapped_itss_category_id_list = []
+        for ml_mapping in selected_ml_mapping:
+            mapped_itss_category_id_list.append(ml_mapping.itss_category_id)
+        self.evaluate_with_database(9, mapped_itss_category_id_list)
 
         d = {
-            'evaluation_dictionary': evaluation_dictionary,
+            # 'evaluation_dictionary': evaluation_dictionary,
+            'mixed_result_dictionary': result_dictionary['mixed_result_dictionary'],
+            'error_result_dictionary': result_dictionary['error_result_dictionary'],
         }
 
         return render(request, 'research/evaluation.html', d)
@@ -29,7 +42,7 @@ class EvaluationView(View):
             'sample': 'hello',
         }
 
-        return render(request, 'research/nlp.html', d)
+        return render(request, 'research/preprocessing.html', d)
 
     def evaluate(self, wb):
         """
@@ -139,3 +152,93 @@ class EvaluationView(View):
             similar_criterion += 0.05
             similar_criterion = round(similar_criterion, 5)
         return result_dictionary_list
+
+    @staticmethod
+    def mix_result():
+        results_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
+        results_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
+
+        # これは最終的な結果のdictionary、スライドに対して対応する全てのitssを返す
+        mixed_result_dictionary = {}
+        error_result_dictionary = {}
+
+        # ここで先にembeddingのリザルトを代入しておく
+        for result in results_by_embedding:
+            if result.lecture_id in mixed_result_dictionary.keys():
+                mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+            else:
+                itss_list = [result.itss_category_id]
+                mixed_result_dictionary[result.lecture_id] = itss_list
+
+        # embeddingのリザルトを元に重ね合わせ(機械学習の結果を追加)するよ
+        for result in results_by_machine_learning:
+            if result.lecture_id in mixed_result_dictionary.keys():
+                if result.itss_category_id in mixed_result_dictionary.values():
+                    pass
+                else:
+                    mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+            else:
+                print('embeddingの結果の中に存在していないmlの結果があります')
+                if result.lecture_id in error_result_dictionary.keys():
+                    error_result_dictionary[result.lecture_id].append(result.itss_category_id)
+                else:
+                    itss_list = [result.itss_category_id]
+                    error_result_dictionary[result.lecture_id] = itss_list
+
+        d = {
+            'mixed_result_dictionary': mixed_result_dictionary,
+            'error_result_dictionary': error_result_dictionary,
+        }
+        return d
+
+    def evaluate_with_database(self, lecture_id, mapped_itss_category_id_list):
+        """
+        これが全ての評価の大元になるメソッド、スライド１つと、それをマップした大分類のidのリストを渡すことで、データベースにあるcorrect_mapと比較して評価してくれる
+        Args:
+            lecture_id: マッピングした(評価したい)講義のid
+            mapped_itss_category_id_list: その講義について、それをマップした大分類のidのリスト、これをcorrect_mapと比較する
+        Returns:
+            itssのエクセルで言う1つのcolumnについて評価することになるので、今回は大分類なので、13個のcellについてTPやらFNやらをまとめたdictionary?を返す
+        """
+        selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
+
+        correct_itss_category_id_list = []
+        for correct_map in selected_correct_map:
+            correct_itss_category_id_list.append(correct_map.itss_category_id)
+        print(correct_itss_category_id_list)
+
+        tn_all, fp_all, fn_all, tp_all = 0, 0, 0, 0
+
+        predict_list = [0] * 13
+        for index in mapped_itss_category_id_list:
+            predict_list[index-1] = 1
+
+        correct_list = [0] * 13
+        for index in correct_itss_category_id_list:
+            correct_list[index-1] = 1
+
+        print(predict_list)
+        print(correct_list)
+
+        # for predict, target in zip(predict_list, correct_list):
+        tn, fp, fn, tp = confusion_matrix(correct_list, predict_list).ravel()
+        tn_all += tn
+        fp_all += fp
+        fn_all += fn
+        tp_all += tp
+
+        if tp_all + fp_all != 0:
+            precision = tp_all / (tp_all + fp_all)  # precision 打った正解予想のうち当たっている率、正確性
+        else:
+            precision = 0
+        if tp_all + fn_all != 0:
+            recall = tp_all / (tp_all + fn_all)  # 本当はマークされるべき部分のうち、実際に指摘できた率、再現性
+        else:
+            recall = 0
+        if recall + precision != 0:
+            f_measure = 2 * recall * precision / (recall + precision)  # f値はprecisionとrecallのバランスを表す指標
+        else:
+            f_measure = 0
+
+        print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
+        print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))

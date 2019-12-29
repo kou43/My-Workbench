@@ -1,10 +1,10 @@
 from django.shortcuts import render
 from django.views import View
 from gensim import corpora
-from gensim import models
 from gensim import matutils
-from sklearn.ensemble import RandomForestClassifier
+from gensim import models
 from pptx import Presentation
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split, cross_val_score
 
 from ..my_api.service import excel_service
@@ -12,11 +12,8 @@ from ..my_api.service import nlp_service
 from ..my_api.service import power_point_service
 
 
-# from django.contrib.auth.mixins import LoginRequiredMixin
-
-
 class NlpView(View):
-    # template_name = 'research/nlp.html'
+    # template_name = 'research/preprocessing.html'
     # login_url = '/accounts/login/'
     # redirect_field_name = '//'
 
@@ -27,7 +24,7 @@ class NlpView(View):
 
     @staticmethod
     def get(request):
-        return render(request, 'research/nlp.html')
+        return render(request, 'research/preprocessing.html')
 
     def post(self, request):
         try:
@@ -164,11 +161,11 @@ class NlpView(View):
                 'texts_bow': texts_bow,
             }
 
-            return render(request, 'research/nlp.html', d)
+            return render(request, 'research/preprocessing.html', d)
 
         except KeyError:
             message = 'key error'
             d = {
                 'message': message,
             }
-            return render(request, 'research/nlp.html')
+            return render(request, 'research/preprocessing.html')

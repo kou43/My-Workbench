@@ -4,8 +4,8 @@ from .views import views
 from .views import book_views
 
 urlpatterns = [
-    url(r'^$', views.index, name='index'),
-    url(r'^home/$', views.home, name='home'),
+    url(r'^$', views.home, name='home'),
+    url(r'^index/$', views.index, name='index'),
 
     url(r'^if/$', views.sample_if, name='sample_if'),
     url(r'^for/$', views.sample_for, name='sample_for'),

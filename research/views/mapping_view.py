@@ -21,10 +21,7 @@ class MappingView(View):
     ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
                                             "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
     nlp_service = nlp_service.NlpService()
-
     embed_service = embedding_service.EmbeddingService('research/my_api/data/bin_model.vec')
-
-    # embed_service_by_wiki = embedding_service.EmbeddingService('research/my_api/data/entity_vector.model.bin')
 
     @staticmethod
     def get(request):
@@ -304,6 +301,74 @@ class MappingView(View):
                 file.write(l)
 
         return skill_wb
+
+    def mapping_by_learned_model_with_tf_idf_(self, texts_with_tfidf):
+        """
+        今はtf-idfを利用していない
+
+        Args:
+            texts_with_tfidf: マッピングするdocuments(1次元のlist)
+
+        Returns:
+            複数の閾値によりマッピングされたワークブック
+        """
+
+        words_with_tfidf = [flatter for inner in texts_with_tfidf for flatter in inner]
+        skill_wb = self.ex_service.get_skill_wb()
+
+        # 全てのシートで行うか、時間短縮のために一つのシートで行うか
+        # # シートで回す、実行時間が長い
+        # sheet_names = skill_wb.sheetnames
+        # for sheet_name in sheet_names:
+        #     ws = skill_wb[sheet_name]
+        #     ws.title = "結果(%s)" % sheet_name
+
+        similar_score_list = []
+
+        # 今は大分類だけのシートで回す、時間短縮のために
+        for i in range(1, 2):
+            ws = skill_wb['大分類(13)']
+            ws.title = "結果(大分類(13))"
+
+            # スキルで回す
+            for row_num in range(1, ws.max_row + 1):
+                print("row_num: {0} / {1}".format(row_num, ws.max_row))
+                similar_score = 0
+                skill_document = ws.cell(row=row_num, column=1).value
+                skill_text = self.nlp_service.preprocess_document(skill_document)
+
+                # 1つのスキルの単語で回す
+                for skill_word in skill_text:
+                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
+                        continue
+                    # 1つのスライドの全ての単語で回す
+                    for word_with_tfidf in words_with_tfidf:
+                        prs_vec = self.embed_service.word_2_vec(word_with_tfidf[0])
+                        if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
+                            continue
+                        similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
+
+                        if 0.70 <= similarity:
+                            # similar_score += word_with_tfidf[1] * similarity
+                            similar_score += 1
+
+                ws.cell(row=row_num, column=2).value = similar_score
+                # ws.cell(row=row_num + 1, column=2).value = 0.70
+                similar_score_list.append(similar_score)
+        skill_wb.close()
+
+        # error_wordの重複削除
+        with open('tmp/txt/error_word(all).txt', encoding='utf-8') as file:
+            error_word_list = file.readlines()
+        error_word_set = set(error_word_list)
+        with open('tmp/txt/error_word.txt', mode='w', encoding='utf-8') as file:
+            for l in list(error_word_set):
+                file.write(l)
+
+        on_off_list = [1 if similar_score >= 15 else 0 for similar_score in similar_score_list]
+
+        return on_off_list
 
     def number_map_2_on_off_map(self, wb):
         """

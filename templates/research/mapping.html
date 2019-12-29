@@ -1,9 +1,9 @@
-{% extends "research/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}分散表現による処理{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">Mapping</h4>
+<h4 class="mt-4 border-bottom">学習済み分散表現モデルによるマッピング</h4>
 <form method="POST" action="" enctype="multipart/form-data">
     {% csrf_token %}
 
@@ -114,6 +114,18 @@
 </div>
 {% endfor %}
 {% endif %}
+
+<br>
+<br>
+<h4>機械学習によるマッピング</h4>
+<hr>
+<a href="{% url 'research:one_hot_ml'　%}" class="btn btn-outline-primary btn-sm">BoWでML</a>
+<br>
+<a href="{% url 'research:vec_average_ml'　%}" class="btn btn-outline-primary btn-sm">分散表現の平均でML</a>
+<br>
+<a href="{% url 'research:make_embed_ml'　%}" class="btn btn-outline-primary btn-sm">その場のdictionaryで分散表現を作ってML</a>
+<br>
+<a href="{% url 'research:add_embed_ml'　%}" class="btn btn-outline-primary btn-sm">分散表現モデルに追加をしてからML</a>
 
 <script type="text/javascript">
             function myFetch(event) {
