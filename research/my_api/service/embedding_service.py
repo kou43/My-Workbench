@@ -19,7 +19,7 @@ class EmbeddingService:
         # self.model = gensim.models.KeyedVectors.load_word2vec_format('research/my_api/data/entity_vector.model.bin',
         #                                                              binary=True)
 
-    def word_2_vec(self, word):
+    def word_2_vec(self, word, model):
         """
         エラー単語を別処理しながら単語をベクトルに変換する
         Args:
@@ -30,7 +30,7 @@ class EmbeddingService:
         """
         error_word_list = []
         try:
-            vec = self.model.wv[word]
+            vec = model.wv[word]
         except Exception as e:
             # print(gensim.models.word2vec.Word2Vec.predict_output_word(word))
             error_word_list.append(word + '\n')

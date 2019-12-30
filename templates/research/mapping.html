@@ -127,6 +127,29 @@
 <br>
 <a href="{% url 'research:add_embed_ml'　%}" class="btn btn-outline-primary btn-sm">分散表現モデルに追加をしてからML</a>
 
+{% if ml_kind %}
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>種類</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>{{ ml_kind }}</td>
+            <td>{{ precision }}</td>
+            <td>{{ recall }}</td>
+            <td>{{ f_measure }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
 <script type="text/javascript">
             function myFetch(event) {
                 // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる

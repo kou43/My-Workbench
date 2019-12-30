@@ -20,19 +20,74 @@ class EvaluationView(View):
         ws = wb.worksheets[0]
         # evaluation_dictionary = self.evaluate(wb)
 
+        # selected_ml_mapping = ITSSCategoryLectureByML.objects.filter(lecture_id=9)
+        # mapped_itss_category_id_list = []
+        # for ml_mapping in selected_ml_mapping:
+        #     mapped_itss_category_id_list.append(ml_mapping.itss_category_id)
+        # self.evaluate_with_database(9, mapped_itss_category_id_list)
+        #
+
+        # 重ね合わせの結果
+        mixed_tn_all = mixed_fp_all = mixed_fn_all = mixed_tp_all = 0
         result_dictionary = self.mix_result()
+        for key in result_dictionary['mixed_result_dictionary'].keys():
+            tn, fp, fn, tp = self.evaluate_with_database(key, result_dictionary['mixed_result_dictionary'][key])
+            mixed_tn_all += tn
+            mixed_fp_all += fp
+            mixed_fn_all += fn
+            mixed_tp_all += tp
+        mixed_precision, mixed_recall, mixed_f_measure = self.calculate_evaluation(mixed_tn_all, mixed_fp_all,
+                                                                                   mixed_fn_all, mixed_fp_all)
 
-        selected_ml_mapping = ITSSCategoryLectureByML.objects.filter(lecture_id=9)
+        # 機械学習の結果
+        ml_tn_all = ml_fp_all = ml_fn_all = ml_tp_all = 0
+        ml_result = ITSSCategoryLectureByML.objects.all().order_by('id')
+        ml_result_dictionary = {}
+        for result in ml_result:
+            if result.lecture_id in ml_result_dictionary.keys():
+                ml_result_dictionary[result.lecture_id].append(result.itss_category_id)
+            else:
+                itss_list = [result.itss_category_id]
+                ml_result_dictionary[result.lecture_id] = itss_list
+        for key in ml_result_dictionary.keys():
+            tn, fp, fn, tp = self.evaluate_with_database(key, ml_result_dictionary[key])
+            ml_tn_all += tn
+            ml_fp_all += fp
+            ml_fn_all += fn
+            ml_tp_all += tp
+        ml_precision, ml_recall, ml_f_measure = self.calculate_evaluation(ml_tn_all, ml_fp_all, ml_fn_all, ml_fp_all)
 
-        mapped_itss_category_id_list = []
-        for ml_mapping in selected_ml_mapping:
-            mapped_itss_category_id_list.append(ml_mapping.itss_category_id)
-        self.evaluate_with_database(9, mapped_itss_category_id_list)
+        # 分散表現の結果
+        embed_tn_all = embed_fp_all = embed_fn_all = embed_tp_all = 0
+        embed_result = ITSSCategoryLectureByNLP.objects.all().order_by('id')
+        embed_result_dictionary = {}
+        for result in embed_result:
+            if result.lecture_id in embed_result_dictionary.keys():
+                embed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+            else:
+                itss_list = [result.itss_category_id]
+                embed_result_dictionary[result.lecture_id] = itss_list
+        for key in embed_result_dictionary.keys():
+            tn, fp, fn, tp = self.evaluate_with_database(key, embed_result_dictionary[key])
+            embed_tn_all += tn
+            embed_fp_all += fp
+            embed_fn_all += fn
+            embed_tp_all += tp
+        embed_precision, embed_recall, embed_f_measure = self.calculate_evaluation(embed_tn_all, embed_fp_all, embed_fn_all, embed_fp_all)
 
         d = {
             # 'evaluation_dictionary': evaluation_dictionary,
             'mixed_result_dictionary': result_dictionary['mixed_result_dictionary'],
             'error_result_dictionary': result_dictionary['error_result_dictionary'],
+            'mixed_precision': mixed_precision,
+            'mixed_recall': mixed_recall,
+            'mixed_f_measure': mixed_f_measure,
+            'ml_precision': ml_precision,
+            'ml_recall': ml_recall,
+            'ml_f_measure': ml_f_measure,
+            'embed_precision': embed_precision,
+            'embed_recall': embed_recall,
+            'embed_f_measure': embed_f_measure,
         }
 
         return render(request, 'research/evaluation.html', d)
@@ -177,10 +232,12 @@ class EvaluationView(View):
                     pass
                 else:
                     mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+                    mixed_result_dictionary[result.lecture_id] = list(set(mixed_result_dictionary[result.lecture_id]))
             else:
                 print('embeddingの結果の中に存在していないmlの結果があります')
                 if result.lecture_id in error_result_dictionary.keys():
                     error_result_dictionary[result.lecture_id].append(result.itss_category_id)
+                    error_result_dictionary[result.lecture_id] = list(set(error_result_dictionary[result.lecture_id]))
                 else:
                     itss_list = [result.itss_category_id]
                     error_result_dictionary[result.lecture_id] = itss_list
@@ -191,7 +248,8 @@ class EvaluationView(View):
         }
         return d
 
-    def evaluate_with_database(self, lecture_id, mapped_itss_category_id_list):
+    @staticmethod
+    def evaluate_with_database(lecture_id, mapped_itss_category_id_list):
         """
         これが全ての評価の大元になるメソッド、スライド１つと、それをマップした大分類のidのリストを渡すことで、データベースにあるcorrect_mapと比較して評価してくれる
         Args:
@@ -211,11 +269,11 @@ class EvaluationView(View):
 
         predict_list = [0] * 13
         for index in mapped_itss_category_id_list:
-            predict_list[index-1] = 1
+            predict_list[index - 1] = 1
 
         correct_list = [0] * 13
         for index in correct_itss_category_id_list:
-            correct_list[index-1] = 1
+            correct_list[index - 1] = 1
 
         print(predict_list)
         print(correct_list)
@@ -242,3 +300,22 @@ class EvaluationView(View):
 
         print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
         print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))
+
+        return tn, fp, fn, tp
+
+    @staticmethod
+    def calculate_evaluation(tn, fp, fn, tp):
+        if tp + fp != 0:
+            precision = tp / (tp + fp)  # precision 打った正解予想のうち当たっている率、正確性
+        else:
+            precision = 0
+        if tp + fn != 0:
+            recall = tp / (tp + fn)  # 本当はマークされるべき部分のうち、実際に指摘できた率、再現性
+        else:
+            recall = 0
+        if recall + precision != 0:
+            f_measure = 2 * recall * precision / (recall + precision)  # f値はprecisionとrecallのバランスを表す指標
+        else:
+            f_measure = 0
+
+        return precision, recall, f_measure
