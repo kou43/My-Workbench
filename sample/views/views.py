@@ -8,6 +8,10 @@ def index(request):
     return render(request, 'sample/index.html')
 
 
+def home(request):
+    return render(request, 'sample/home.html')
+
+
 def get_query(request):
     d = {
         'your_name': request.GET.get('your_name')

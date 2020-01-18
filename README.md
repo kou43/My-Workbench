@@ -16,5 +16,6 @@ Ctrl + c
 * MAMP  
 GUIで起動と停止
 
-* docker imageを実行する際のコマンド
-docker run -it -p 8000:8000 --name sample kou43/my_docker:ver1.0 python manage.py runserver 0.0.0.0:8000
+* docker  
+docker-compose up  
+docker-compose down  
