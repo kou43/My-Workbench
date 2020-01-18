@@ -1,15 +1,60 @@
-{% extends "research/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}マッピングの評価{% endblock title %}
 
 {% block content %}
 <h4 class="mt-4 border-bottom">Evaluation</h4>
 
-<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    <input id="upload_file" type="file" name="file">
-    <input type="submit" value="送信">
-</form>
+<h5 class="mt-4 border-bottom">Mixed_result</h5>
+
+結果の重ね合わせ
+{{ mixed_result_dictionary }}
+<br>
+<br>
+重ならなかった結果
+{{ error_result_dictionary }}
+<br>
+
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>種類</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>重ね合わせ</td>
+            <td>{{ mixed_precision }}</td>
+            <td>{{ mixed_recall }}</td>
+            <td>{{ mixed_f_measure }}</td>
+        </tr>
+        <tr>
+            <td>機械学習</td>
+            <td>{{ ml_precision }}</td>
+            <td>{{ ml_recall }}</td>
+            <td>{{ ml_f_measure }}</td>
+        </tr>
+        <tr>
+            <td>分散表現</td>
+            <td>{{ embed_precision }}</td>
+            <td>{{ embed_recall }}</td>
+            <td>{{ embed_f_measure }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<br>
+<br>
+
+<h5>分散表現によるマッピング結果(過去のもの)</h5>
+<hr>
+
+
 
 {% if evaluation_dictionary %}
 {% for key, list in evaluation_dictionary.items %}
@@ -76,6 +121,7 @@
 
                 });
             }
+
 
 </script>
 {% endblock content %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}簡単な言語処理{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">NLP</h4>
+
+<form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input id="upload_file" type="file" name="file">
+    <input type="submit" value="送信">
+</form>
+
+{% if title %}
+<h5 class="my-3 ml-3">処理結果</h5>
+
+<ul class="nav nav-tabs">
+    <li class="nav-item">
+        <a href="#documents_result" class="nav-link active" data-toggle="tab">documents(処理なし)</a>
+    </li>
+    <li class="nav-item">
+        <a href="#texts_result" class="nav-link" data-toggle="tab">texts(処理なし)</a>
+    </li>
+    <li class="nav-item">
+        <a href="#removed_marks_documents_result" class="nav-link" data-toggle="tab">removed_marks_documents</a>
+    </li>
+    <li class="nav-item">
+        <a href="#converted_numbers_documents_result" class="nav-link" data-toggle="tab">converted_numbers_documents</a>
+    </li>
+    <li class="nav-item">
+        <a href="#extracted_texts_result" class="nav-link" data-toggle="tab">extracted_texts</a>
+    </li>
+    <li class="nav-item">
+        <a href="#normalized_texts_result" class="nav-link" data-toggle="tab">normalized_texts</a>
+    </li>
+    <li class="nav-item">
+        <a href="#texts_tf_idf_result" class="nav-link" data-toggle="tab">texts_tf_idf</a>
+    </li>
+    <li class="nav-item">
+        <a href="#gensim_result" class="nav-link" data-toggle="tab">gensim</a>
+    </li>
+    <li class="nav-item">
+        <a href="#bold_list" class="nav-link" data-toggle="tab">bold_list</a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div id="documents_result" class="tab-pane active">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='documents' %}"
+           download="documents.txt">ダウンロード</a>
+    </div>
+    <div id="texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>texts</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div id="removed_marks_documents_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>removed_marks_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ removed_marks_documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="converted_numbers_documents_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>converted_numbers_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ converted_numbers_documents }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="extracted_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>extracted_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ extracted_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="normalized_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>normalized_documents</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ normalized_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="texts_tf_idf_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>texts_tf_idf</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ texts_tf_idf }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+    <div id="bold_list" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>bold_list</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ bold_list }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div id="gensim_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>gensim</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">dictionary</td>
+                    <td>{{ dictionary }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">corpus</td>
+                    <td>{{ corpus }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">model</td>
+                    <td>{{ model }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">corpus_tf_idf</td>
+                    <td>{{ corpus_tf_idf }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">texts_tf_idf</td>
+                    <td>{{ texts_tf_idf }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">texts_bow</td>
+                    <td>{{ texts_bow }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{% url 'research:download' kind='pages' %}" download="pages.txt">ダウンロード</a>
+    </div>
+</div>
+{% endif %}
+
+<script type="text/javascript">
+            function myFetch(event) {
+                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
+                event.preventDefault();
+
+                let fd = new FormData( document.getElementById('upload_form') );
+
+                fetch("/hogeURL", {
+                    // ファイルを送信
+                    method: "POST",
+                    body: fd
+                }).then(response => response.blob())
+                .then(myBlob => {
+                    // サーバからのレスポンスが完了
+                    // サーバ処理でエラーが起きてもここに来る
+                    console.log('完了');
+
+                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード
+                    let a = document.createElement("a");
+                    a.style = "display: none";
+                    a.href = URL.createObjectURL(myBlob);
+                    a.download = 'ダウンロード用ファイル名';
+                    document.body.appendChild(a);
+                    a.click();
+                }).catch(function(error) {
+                    console.log('エラー:', error.message);
+
+                });
+            }
+
+
+
+
+
+
+</script>
+{% endblock content %}

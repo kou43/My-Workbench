@@ -1,9 +1,9 @@
-{% extends "research/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}分散表現による処理{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">Mapping</h4>
+<h4 class="mt-4 border-bottom">学習済み分散表現モデルによるマッピング</h4>
 <form method="POST" action="" enctype="multipart/form-data">
     {% csrf_token %}
 
@@ -31,6 +31,8 @@
 
     <input type="submit" value="送信">
 </form>
+<a href="{% url 'research:map_with_trained_model'　%}" class="btn btn-outline-primary btn-sm my-3">全体でマッピング</a>
+<a href="{% url 'research:map_with_trained_model_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">全体でマッピング(重み付けあり)</a>
 
 {{ message }}
 
@@ -113,6 +115,45 @@
     </table>
 </div>
 {% endfor %}
+{% endif %}
+
+<br>
+<br>
+<h4>機械学習によるマッピング</h4>
+<hr>
+<a href="{% url 'research:one_hot_ml'　%}" class="btn btn-outline-primary btn-sm my-3">BoWでML</a>
+<a href="{% url 'research:one_hot_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">BoWでML(重み付けあり)</a>
+<br>
+<a href="{% url 'research:vec_average_ml'　%}" class="btn btn-outline-primary btn-sm my-3">分散表現の平均でML</a>
+<a href="{% url 'research:vec_average_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">分散表現の平均でML(重み付けあり)</a>
+<br>
+<a href="{% url 'research:make_embed_ml'　%}" class="btn btn-outline-primary btn-sm my-3">その場のdictionaryで分散表現を作ってML</a>
+<a href="{% url 'research:make_embed_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">その場のdictionaryで分散表現を作ってML(重み付けあり)</a>
+<br>
+<a href="{% url 'research:add_embed_ml'　%}" class="btn btn-outline-primary btn-sm my-3">分散表現モデルに追加をしてからML</a>
+<a href="{% url 'research:add_embed_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">分散表現モデルに追加をしてからML(重み付けあり)</a>
+
+{% if ml_kind %}
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>種類</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>{{ ml_kind }}</td>
+            <td>{{ precision }}</td>
+            <td>{{ recall }}</td>
+            <td>{{ f_measure }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 {% endif %}
 
 <script type="text/javascript">

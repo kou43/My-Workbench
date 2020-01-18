@@ -1,4 +1,4 @@
-{% extends "sample/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Sample{% endblock title %}
 
@@ -11,9 +11,5 @@
     <a href="{% url 'sample:sample_for' %}">for</a><br>
     <a href="{% url 'sample:form' %}">form</a><br>
     <a href="{% url 'sample:forms_samples' %}">forms_samples</a><br>
-
-    <a href="{% url 'sample:book_list' %}" class="btn btn-primary btn-sm my-3">book</a>
-    <a href="{% url 'admin:index' %}" class="btn btn-success btn-sm my-3">admin</a>
-    <a href="{% url 'research:index' %}" class="btn btn-warning btn-sm my-3">research</a>
 </div>
 {% endblock content%}
