@@ -3,10 +3,8 @@ from django.views import View
 from openpyxl import load_workbook
 from sklearn.metrics import confusion_matrix
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Lecture, CorrectMap
-from ..my_api.service import excel_service
-from ..my_api.service import nlp_service
-from ..my_api.service import power_point_service
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap
+from research.service import power_point_service, excel_service, nlp_service
 
 
 class EvaluationView(View):
@@ -27,6 +25,8 @@ class EvaluationView(View):
         # self.evaluate_with_database(9, mapped_itss_category_id_list)
         #
 
+        test_lecture_id = [49, 18, 65, 28, 52, 54, 38, 41, 24, 29]
+
         # 重ね合わせの結果
         mixed_tn_all = mixed_fp_all = mixed_fn_all = mixed_tp_all = 0
         result_dictionary = self.mix_result()
@@ -36,8 +36,28 @@ class EvaluationView(View):
             mixed_fp_all += fp
             mixed_fn_all += fn
             mixed_tp_all += tp
+
+        # オール0のつじつま合わせ
+        for lecture_id in test_lecture_id:
+            if not lecture_id in result_dictionary['mixed_result_dictionary'].keys():
+                print('オールゼロは{}'.format(lecture_id))
+                print('keysは{}'.format(result_dictionary.keys()))
+                tmp = [0] * 13
+                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
+                correct_itss_category_id_list = []
+                for correct_map in selected_correct_map:
+                    correct_itss_category_id_list.append(correct_map.itss_category_id)
+                correct_list = [0] * 13
+                for index in correct_itss_category_id_list:
+                    correct_list[index - 1] = 1
+                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
+                mixed_tn_all += tn
+                mixed_fp_all += fp
+                mixed_fn_all += fn
+                mixed_tp_all += tp
+
         mixed_precision, mixed_recall, mixed_f_measure = self.calculate_evaluation(mixed_tn_all, mixed_fp_all,
-                                                                                   mixed_fn_all, mixed_fp_all)
+                                                                                   mixed_fn_all, mixed_tp_all)
 
         # 機械学習の結果
         ml_tn_all = ml_fp_all = ml_fn_all = ml_tp_all = 0
@@ -46,6 +66,7 @@ class EvaluationView(View):
         for result in ml_result:
             if result.lecture_id in ml_result_dictionary.keys():
                 ml_result_dictionary[result.lecture_id].append(result.itss_category_id)
+                ml_result_dictionary[result.lecture_id] = list(set(ml_result_dictionary[result.lecture_id]))
             else:
                 itss_list = [result.itss_category_id]
                 ml_result_dictionary[result.lecture_id] = itss_list
@@ -55,7 +76,24 @@ class EvaluationView(View):
             ml_fp_all += fp
             ml_fn_all += fn
             ml_tp_all += tp
-        ml_precision, ml_recall, ml_f_measure = self.calculate_evaluation(ml_tn_all, ml_fp_all, ml_fn_all, ml_fp_all)
+        # オール0のつじつま合わせ
+        for lecture_id in test_lecture_id:
+            if not lecture_id in ml_result_dictionary.keys():
+                tmp = [0] * 13
+                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
+                correct_itss_category_id_list = []
+                for correct_map in selected_correct_map:
+                    correct_itss_category_id_list.append(correct_map.itss_category_id)
+                correct_list = [0] * 13
+                for index in correct_itss_category_id_list:
+                    correct_list[index - 1] = 1
+                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
+                ml_tn_all += tn
+                ml_fp_all += fp
+                ml_fn_all += fn
+                ml_tp_all += tp
+
+        ml_precision, ml_recall, ml_f_measure = self.calculate_evaluation(ml_tn_all, ml_fp_all, ml_fn_all, ml_tp_all)
 
         # 分散表現の結果
         embed_tn_all = embed_fp_all = embed_fn_all = embed_tp_all = 0
@@ -73,7 +111,24 @@ class EvaluationView(View):
             embed_fp_all += fp
             embed_fn_all += fn
             embed_tp_all += tp
-        embed_precision, embed_recall, embed_f_measure = self.calculate_evaluation(embed_tn_all, embed_fp_all, embed_fn_all, embed_fp_all)
+        # オール0のつじつま合わせ
+        for lecture_id in test_lecture_id:
+            if not lecture_id in embed_result_dictionary.keys():
+                tmp = [0] * 13
+                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
+                correct_itss_category_id_list = []
+                for correct_map in selected_correct_map:
+                    correct_itss_category_id_list.append(correct_map.itss_category_id)
+                correct_list = [0] * 13
+                for index in correct_itss_category_id_list:
+                    correct_list[index - 1] = 1
+                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
+                embed_tn_all += tn
+                embed_fp_all += fp
+                embed_fn_all += fn
+                embed_tp_all += tp
+        embed_precision, embed_recall, embed_f_measure = self.calculate_evaluation(embed_tn_all, embed_fp_all,
+                                                                                   embed_fn_all, embed_tp_all)
 
         d = {
             # 'evaluation_dictionary': evaluation_dictionary,
@@ -217,8 +272,33 @@ class EvaluationView(View):
         mixed_result_dictionary = {}
         error_result_dictionary = {}
 
-        # ここで先にembeddingのリザルトを代入しておく
-        for result in results_by_embedding:
+        # # ここで先にembeddingのリザルトを代入しておく
+        # for result in results_by_embedding:
+        #     if result.lecture_id in mixed_result_dictionary.keys():
+        #         mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+        #     else:
+        #         itss_list = [result.itss_category_id]
+        #         mixed_result_dictionary[result.lecture_id] = itss_list
+
+        # # embeddingのリザルトを元に重ね合わせ(機械学習の結果を追加)するよ
+        # for result in results_by_machine_learning:
+        #     if result.lecture_id in mixed_result_dictionary.keys():
+        #         if result.itss_category_id in mixed_result_dictionary.values():
+        #             pass
+        #         else:
+        #             mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
+        #             mixed_result_dictionary[result.lecture_id] = list(set(mixed_result_dictionary[result.lecture_id]))
+        #     else:
+        #         print('embeddingの結果の中に存在していないmlの結果があります')
+        #         if result.lecture_id in error_result_dictionary.keys():
+        #             error_result_dictionary[result.lecture_id].append(result.itss_category_id)
+        #             error_result_dictionary[result.lecture_id] = list(set(error_result_dictionary[result.lecture_id]))
+        #         else:
+        #             itss_list = [result.itss_category_id]
+        #             error_result_dictionary[result.lecture_id] = itss_list
+
+        # ここで先にmlのリザルトを代入しておく
+        for result in results_by_machine_learning:
             if result.lecture_id in mixed_result_dictionary.keys():
                 mixed_result_dictionary[result.lecture_id].append(result.itss_category_id)
             else:
@@ -226,7 +306,7 @@ class EvaluationView(View):
                 mixed_result_dictionary[result.lecture_id] = itss_list
 
         # embeddingのリザルトを元に重ね合わせ(機械学習の結果を追加)するよ
-        for result in results_by_machine_learning:
+        for result in results_by_embedding:
             if result.lecture_id in mixed_result_dictionary.keys():
                 if result.itss_category_id in mixed_result_dictionary.values():
                     pass
@@ -275,8 +355,8 @@ class EvaluationView(View):
         for index in correct_itss_category_id_list:
             correct_list[index - 1] = 1
 
-        print(predict_list)
         print(correct_list)
+        print(predict_list)
 
         # for predict, target in zip(predict_list, correct_list):
         tn, fp, fn, tp = confusion_matrix(correct_list, predict_list).ravel()

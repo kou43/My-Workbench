@@ -4,12 +4,8 @@ from gensim import corpora
 from gensim import matutils
 from gensim import models
 from pptx import Presentation
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split, cross_val_score
 
-from ..my_api.service import excel_service
-from ..my_api.service import nlp_service
-from ..my_api.service import power_point_service
+from research.service import power_point_service, excel_service, nlp_service
 
 
 class NlpView(View):
@@ -36,7 +32,7 @@ class NlpView(View):
             prs = Presentation('tmp/pptx/tmp.pptx')
 
             # 文書の前処理
-            documents = self.pp_service.prs_2_documents(prs)
+            documents, bold_list = self.pp_service.prs_2_documents_with_bold_list(prs)
             texts = self.nlp_service.documents_2_texts(documents)
             removed_marks_documents = [self.nlp_service.remove_marks(document) for document in documents]
             converted_numbers_documents = [self.nlp_service.convert_numbers(document) for document in
@@ -44,6 +40,8 @@ class NlpView(View):
             extracted_texts = [self.nlp_service.extract_identified_words(document, '名詞') for document in
                                converted_numbers_documents]
             normalized_texts = [[self.nlp_service.normalize_words(word) for word in text] for text in extracted_texts]
+
+            print(bold_list)
 
             # 各文書の保存
             with open('tmp/txt/documents.txt', 'w', encoding='utf-8') as file:
@@ -59,7 +57,7 @@ class NlpView(View):
 
             # dictionaryのsave
             # 今はdictionary元の単語も少ないし、保存場所もtmpにしておく
-            dictionary.save_as_text('tmp/txt/dictionary.txt')
+            dictionary.save_as_text('tmp/txt/one_dictionary.txt')
             # ちなみにロード
             # dictionary = corppra.Dictionary.load_from_text('file')
 
@@ -82,34 +80,34 @@ class NlpView(View):
             list3 = [3] * 78
             label_train = list1+list2+list3
 
-            estimator = RandomForestClassifier()
-
-            # 学習させる
-            estimator.fit(data_train, label_train)
-            print("学習しました")
-
-            # 作成したモデルで予測してみる
-            label_predict = estimator.predict(data_train)
-            # print(label_train)
-            # print(label_predict)
-            print(estimator.score(data_train, label_train))
-            print(len(data_train))
-            print(len(label_train))
-            # print(data_train)
-            # print(label_train)
-
-            print(cross_val_score(estimator, data_train, label_train))
-
-            # print(estimator.predict(data_train))
-
-            data_train_s, data_test_s, label_train_s, label_test_s = train_test_split(data_train, label_train, test_size=0.4)
-            new_estimator = RandomForestClassifier()
-            new_estimator.fit(data_train_s, label_train_s)
-            # print(new_estimator.score(data_test_s, label_test_s))
-            # print(data_train_s)
-            # print(label_train_s)
-
-            # tf_idf modelの生成
+            # estimator = RandomForestClassifier()
+            #
+            # # 学習させる
+            # estimator.fit(data_train, label_train)
+            # print("学習しました")
+            #
+            # # 作成したモデルで予測してみる
+            # label_predict = estimator.predict(data_train)
+            # # print(label_train)
+            # # print(label_predict)
+            # print(estimator.score(data_train, label_train))
+            # print(len(data_train))
+            # print(len(label_train))
+            # # print(data_train)
+            # # print(label_train)
+            #
+            # print(cross_val_score(estimator, data_train, label_train))
+            #
+            # # print(estimator.predict(data_train))
+            #
+            # data_train_s, data_test_s, label_train_s, label_test_s = train_test_split(data_train, label_train, test_size=0.4)
+            # new_estimator = RandomForestClassifier()
+            # new_estimator.fit(data_train_s, label_train_s)
+            # # print(new_estimator.score(data_test_s, label_test_s))
+            # # print(data_train_s)
+            # # print(label_train_s)
+            #
+            # # tf_idf modelの生成
             model = models.TfidfModel(corpus)
             # corpusへのモデル適用
             corpus_tf_idf = model[corpus]
@@ -159,6 +157,7 @@ class NlpView(View):
                 'corpus_tf_idf': corpus_tf_idf,
                 'texts_tf_idf': texts_tf_idf,
                 'texts_bow': texts_bow,
+                'bold_list': bold_list,
             }
 
             return render(request, 'research/preprocessing.html', d)

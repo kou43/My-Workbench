@@ -31,6 +31,8 @@
 
     <input type="submit" value="送信">
 </form>
+<a href="{% url 'research:map_with_trained_model'　%}" class="btn btn-outline-primary btn-sm my-3">全体でマッピング</a>
+<a href="{% url 'research:map_with_trained_model_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">全体でマッピング(重み付けあり)</a>
 
 {{ message }}
 
@@ -119,13 +121,17 @@
 <br>
 <h4>機械学習によるマッピング</h4>
 <hr>
-<a href="{% url 'research:one_hot_ml'　%}" class="btn btn-outline-primary btn-sm">BoWでML</a>
+<a href="{% url 'research:one_hot_ml'　%}" class="btn btn-outline-primary btn-sm my-3">BoWでML</a>
+<a href="{% url 'research:one_hot_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">BoWでML(重み付けあり)</a>
 <br>
-<a href="{% url 'research:vec_average_ml'　%}" class="btn btn-outline-primary btn-sm">分散表現の平均でML</a>
+<a href="{% url 'research:vec_average_ml'　%}" class="btn btn-outline-primary btn-sm my-3">分散表現の平均でML</a>
+<a href="{% url 'research:vec_average_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">分散表現の平均でML(重み付けあり)</a>
 <br>
-<a href="{% url 'research:make_embed_ml'　%}" class="btn btn-outline-primary btn-sm">その場のdictionaryで分散表現を作ってML</a>
+<a href="{% url 'research:make_embed_ml'　%}" class="btn btn-outline-primary btn-sm my-3">その場のdictionaryで分散表現を作ってML</a>
+<a href="{% url 'research:make_embed_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">その場のdictionaryで分散表現を作ってML(重み付けあり)</a>
 <br>
-<a href="{% url 'research:add_embed_ml'　%}" class="btn btn-outline-primary btn-sm">分散表現モデルに追加をしてからML</a>
+<a href="{% url 'research:add_embed_ml'　%}" class="btn btn-outline-primary btn-sm my-3">分散表現モデルに追加をしてからML</a>
+<a href="{% url 'research:add_embed_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">分散表現モデルに追加をしてからML(重み付けあり)</a>
 
 {% if ml_kind %}
 <div class="table-responsive">

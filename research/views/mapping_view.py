@@ -9,10 +9,8 @@ from pptx import Presentation
 from scipy import spatial
 
 from ..forms import EmbeddingForm
-from ..my_api.service import embedding_service
-from ..my_api.service import excel_service
-from ..my_api.service import nlp_service
-from ..my_api.service import power_point_service
+from research.service import embedding_service
+from research.service import power_point_service, excel_service, nlp_service
 from ..views import evaluation_view
 
 

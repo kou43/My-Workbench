@@ -5,7 +5,6 @@ from django.shortcuts import render
 from gensim import corpora
 from openpyxl import load_workbook
 
-from research.my_api.service import excel_service
 from ..forms import DictionaryForm
 from ..forms import EmbedMappingForm
 from ..forms import MlMappingForm

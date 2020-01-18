@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import views, ml_views, database_views
+from .views import views, ml_views, database_views, ml_with_pptx_views
 from .views.evaluation_view import EvaluationView
 from .views.mapping_view import MappingView
 from .views.preprocessing_view import NlpView
@@ -16,6 +16,14 @@ urlpatterns = [
     path('ml/vec_average_ml', ml_views.vec_average_ml, name='vec_average_ml'),
     path('ml/make_embed_ml', ml_views.make_embed_ml, name='make_embed_ml'),
     path('ml/add_embed_ml', ml_views.add_embed_ml, name='add_embed_ml'),
+    path('map_with_trained_model', ml_views.map_with_trained_embed_model, name='map_with_trained_model'),
+
+    # 重み付けありの機械学習関係(ml_with_pptx_views)
+    path('ml/one_hot_ml_with_pptx', ml_with_pptx_views.one_hot_ml, name='one_hot_ml_with_pptx'),
+    path('ml/vec_average_ml_with_pptx', ml_with_pptx_views.vec_average_ml, name='vec_average_ml_with_pptx'),
+    path('ml/make_embed_ml_with_pptx', ml_with_pptx_views.make_embed_ml, name='make_embed_ml_with_pptx'),
+    path('ml/add_embed_ml_with_pptx', ml_with_pptx_views.add_embed_ml, name='add_embed_ml_with_pptx'),
+    path('map_with_trained_model_with_pptx', ml_with_pptx_views.map_with_trained_embed_model, name='map_with_trained_model_with_pptx'),
 
     # データベース編集関係(database_views)
     path('result_by_machine_learning/', database_views.result_by_machine_learning, name='result_by_machine_learning'),
