@@ -9,8 +9,8 @@ from research.service import power_point_service, excel_service, nlp_service
 
 class EvaluationView(View):
     pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
+    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
+                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
     nlp_service = nlp_service.NlpService()
 
     def get(self, request):

@@ -16,10 +16,10 @@ from ..views import evaluation_view
 
 class MappingView(View):
     pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
+    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
+                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
     nlp_service = nlp_service.NlpService()
-    embed_service = embedding_service.EmbeddingService('research/my_api/data/bin_model.vec')
+    embed_service = embedding_service.EmbeddingService('research/static/data/bin_model.vec')
 
     @staticmethod
     def get(request):

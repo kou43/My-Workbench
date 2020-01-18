@@ -2,41 +2,12 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="1bb18356-6af3-4c83-9f17-5b18671aecd3" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/application_exe.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/controller/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/controller/evaluate_controller.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/controller/mapping_controller.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/controller/nlp_controller.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_1.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_2.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_3.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_4.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_5.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/mapped_6.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/on_off_1.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/on_off_6.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/previous/Mapped_ITSS+(all).xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/previous/Mapped_ITSS+.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/previous/Mapped_ITSS+_On_Off(all).xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/result/previous/Mapped_ITSS+_On_Off.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/embedding_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/excel_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/nlp_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/my_api/service/power_point_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/urls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/research/views/database_views.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/database_views.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/research/views/evaluation_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/evaluation_view.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/research/views/mapping_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/mapping_view.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/research/views/ml_views.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/ml_views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/research/views/preprocessing_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/research/views/preprocessing_view.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/mapping.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/research/mapping.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/preprocessing.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/research/preprocessing.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/sample/index.html" afterDir="false" />
     </list>
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
     <option name="SHOW_DIALOG" value="false" />
@@ -52,7 +23,6 @@
   </component>
   <component name="FindInProjectRecents">
     <findStrings>
-      <find>my</find>
       <find>mys</find>
       <find>word</find>
       <find>error</find>
@@ -82,11 +52,13 @@
       <find>all_wo</find>
       <find>load_by</find>
       <find>sample:home</find>
+      <find>my_api</find>
     </findStrings>
     <replaceStrings>
       <replace>embedding</replace>
       <replace>ml</replace>
       <replace>embed</replace>
+      <replace>static</replace>
     </replaceStrings>
   </component>
   <component name="Git.Settings">
@@ -95,7 +67,6 @@
   <component name="IdeDocumentHistory">
     <option name="CHANGED_PATHS">
       <list>
-        <option value="$PROJECT_DIR$/django/project/settings.py" />
         <option value="$PROJECT_DIR$/django/research/my_api/service/nlp_service.py" />
         <option value="$PROJECT_DIR$/README.md" />
         <option value="$PROJECT_DIR$/project/settings.py" />
@@ -131,21 +102,22 @@
         <option value="$PROJECT_DIR$/templates/research/dictionary_list.html" />
         <option value="$PROJECT_DIR$/templates/research/correct_map.html" />
         <option value="$PROJECT_DIR$/research/views/views.py" />
-        <option value="$PROJECT_DIR$/research/views/database_views.py" />
         <option value="$PROJECT_DIR$/templates/research/embed_mapping_list.html" />
         <option value="$PROJECT_DIR$/templates/research/evaluation.html" />
         <option value="$PROJECT_DIR$/research/my_api/service/embedding_service.py" />
-        <option value="$PROJECT_DIR$/research/views/mapping_view.py" />
-        <option value="$PROJECT_DIR$/research/views/evaluation_view.py" />
         <option value="$PROJECT_DIR$/templates/research/preprocessing.html" />
-        <option value="$PROJECT_DIR$/research/views/preprocessing_view.py" />
-        <option value="$PROJECT_DIR$/research/views/ml_views.py" />
         <option value="$PROJECT_DIR$/research/urls.py" />
         <option value="$PROJECT_DIR$/research/my_api/service/power_point_service.py" />
         <option value="$PROJECT_DIR$/templates/research/mapping.html" />
-        <option value="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" />
         <option value="$PROJECT_DIR$/templates/sample/index.html" />
         <option value="$PROJECT_DIR$/templates/base.html" />
+        <option value="$PROJECT_DIR$/research/views/database_views.py" />
+        <option value="$PROJECT_DIR$/research/views/evaluation_view.py" />
+        <option value="$PROJECT_DIR$/research/views/mapping_view.py" />
+        <option value="$PROJECT_DIR$/research/views/ml_views.py" />
+        <option value="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" />
+        <option value="$PROJECT_DIR$/research/views/preprocessing_view.py" />
+        <option value="$PROJECT_DIR$/research/service/nlp_service.py" />
       </list>
     </option>
   </component>
@@ -171,6 +143,12 @@
               <item name="My-Workbench" type="b2602c69:ProjectViewProjectNode" />
               <item name="My-Workbench" type="462c0819:PsiDirectoryNode" />
               <item name="research" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="My-Workbench" type="b2602c69:ProjectViewProjectNode" />
+              <item name="My-Workbench" type="462c0819:PsiDirectoryNode" />
+              <item name="research" type="462c0819:PsiDirectoryNode" />
+              <item name="views" type="462c0819:PsiDirectoryNode" />
             </path>
           </expand>
           <select />
@@ -249,7 +227,7 @@
   <component name="ToolWindowManager">
     <frame x="0" y="23" width="1680" height="1027" extended-state="6" />
     <layout>
-      <window_info active="true" content_ui="combo" id="Project" order="0" sideWeight="0.49920255" visible="true" weight="0.16937914" />
+      <window_info content_ui="combo" id="Project" order="0" sideWeight="0.49920255" visible="true" weight="0.16937914" />
       <window_info id="Structure" order="1" side_tool="true" weight="0.25" />
       <window_info id="Favorites" order="2" sideWeight="0.50079745" side_tool="true" weight="0.12296564" />
       <window_info anchor="bottom" id="Message" order="0" />
@@ -260,7 +238,7 @@
       <window_info anchor="bottom" id="Inspection" order="5" weight="0.4" />
       <window_info anchor="bottom" id="TODO" order="6" />
       <window_info anchor="bottom" id="Version Control" order="7" weight="0.32941177" />
-      <window_info anchor="bottom" id="Terminal" order="8" visible="true" weight="0.32941177" />
+      <window_info active="true" anchor="bottom" id="Terminal" order="8" visible="true" weight="0.32941177" />
       <window_info anchor="bottom" id="Event Log" order="9" side_tool="true" />
       <window_info anchor="bottom" id="Python Console" order="10" />
       <window_info anchor="right" id="Commander" internal_type="SLIDING" order="0" type="SLIDING" weight="0.4" />
@@ -352,29 +330,11 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/error_word.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="195">
-          <caret line="13" column="4" lean-forward="true" selection-start-line="13" selection-start-column="4" selection-end-line="13" selection-end-column="4" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/error_word(all).txt">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/documents.txt">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/tf_idf_words.txt">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/dictionary.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="191">
-          <caret line="16937" column="13" selection-start-line="16937" selection-start-column="12" selection-end-line="16937" selection-end-column="13" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/tmp/txt/error_word.txt" />
+    <entry file="file://$PROJECT_DIR$/tmp/txt/error_word(all).txt" />
+    <entry file="file://$PROJECT_DIR$/tmp/txt/documents.txt" />
+    <entry file="file://$PROJECT_DIR$/tmp/txt/tf_idf_words.txt" />
+    <entry file="file://$PROJECT_DIR$/tmp/dictionary.txt" />
     <entry file="file://$PROJECT_DIR$/templates/research/evaluation.html">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="276">
@@ -382,13 +342,7 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/ja.char8">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="15">
-          <caret column="1741" selection-start-column="1741" selection-end-column="1741" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/tmp/ja.char8" />
     <entry file="file://$PROJECT_DIR$/research/service/embedding_service.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="257">
@@ -399,13 +353,7 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/ja.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state>
-          <caret column="60" selection-start-column="58" selection-end-column="60" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/tmp/ja.txt" />
     <entry file="file://$PROJECT_DIR$/templates/research/dictionary_list.html">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="825">
@@ -420,76 +368,10 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/mapping_view.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="45">
-          <caret line="18" column="24" selection-start-line="18" selection-start-column="24" selection-end-line="18" selection-end-column="24" />
-          <folding>
-            <element signature="e#914#1084#0" />
-            <element signature="e#978#1025#0" />
-            <element signature="e#1123#4643#0" />
-            <element signature="e#1274#4493#0" />
-            <element signature="e#1834#1961#0" />
-            <element signature="e#1992#2126#0" />
-            <element signature="e#2487#2501#0" />
-            <element signature="e#2946#3115#0" />
-            <element signature="e#3579#3686#0" />
-            <element signature="e#4042#4429#0" />
-            <element signature="e#4521#4643#0" />
-            <element signature="e#4525#4580#0" />
-            <element signature="e#4711#8727#0" />
-            <element signature="e#4711#4951#1" />
-            <element signature="e#5155#5186#0" />
-            <element signature="e#5463#8677#0" />
-            <element signature="e#5616#8677#0" />
-            <element signature="e#6138#7872#0" />
-            <element signature="e#6406#7872#0" />
-            <element signature="e#6680#6697#0" />
-            <element signature="e#8818#12741#0" />
-            <element signature="e#8818#9106#1" />
-            <element signature="e#9255#9286#0" />
-            <element signature="e#9563#12340#0" />
-            <element signature="e#9716#12340#0" />
-            <element signature="e#10232#11535#0" />
-            <element signature="e#10522#11535#0" />
-            <element signature="e#12656#12716#0" />
-            <element signature="e#12822#15389#0" />
-            <element signature="e#12822#12987#1" />
-            <element signature="e#13136#13167#0" />
-            <element signature="e#13477#14889#0" />
-            <element signature="e#13630#14889#0" />
-            <element signature="e#13970#14696#0" />
-            <element signature="e#14260#14696#0" />
-            <element signature="e#14599#14696#0" />
-            <element signature="e#15204#15264#0" />
-            <element signature="e#15442#20701#0" />
-            <element signature="e#15442#15591#1" />
-            <element signature="e#15697#20663#0" />
-            <element signature="e#16852#20076#0" />
-            <element signature="e#16992#20076#0" />
-            <element signature="e#20759#23454#0" />
-            <element signature="e#20759#20888#1" />
-            <element signature="e#21393#23454#0" />
-            <element signature="e#21506#22028#0" />
-            <element signature="e#21589#21876#0" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/templates/research/preprocessing.html">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="268">
           <caret line="47" column="27" selection-start-line="47" selection-start-column="27" selection-end-line="47" selection-end-column="27" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/preprocessing_view.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="184">
-          <caret line="102" column="29" selection-start-line="102" selection-start-column="29" selection-end-line="102" selection-end-column="29" />
-          <folding>
-            <element signature="e#0#35#0" expanded="true" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -500,100 +382,8 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/ml_with_pptx_views.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="314">
-          <caret line="908" column="17" lean-forward="true" selection-start-line="908" selection-start-column="17" selection-end-line="908" selection-end-column="17" />
-          <folding>
-            <element signature="e#1256#20199#0" />
-            <element signature="e#1325#16643#0" />
-            <element signature="e#3900#3973#0" />
-            <element signature="e#4106#4153#0" />
-            <element signature="e#4273#4348#0" />
-            <element signature="e#4424#4631#0" />
-            <element signature="e#4752#4826#0" />
-            <element signature="e#4952#5214#0" />
-            <element signature="e#5410#5457#0" />
-            <element signature="e#16663#16878#0" />
-            <element signature="e#16999#17099#0" />
-            <element signature="e#18511#19229#0" />
-            <element signature="e#18975#19229#0" />
-            <element signature="e#19005#19229#0" />
-            <element signature="e#19895#20143#0" />
-            <element signature="e#20235#35109#0" />
-            <element signature="e#20371#31391#0" />
-            <element signature="e#20549#20588#0" />
-            <element signature="e#31411#31865#0" />
-            <element signature="e#31411#31492#0" />
-            <element signature="e#32197#32207#0" />
-            <element signature="e#33646#34137#0" />
-            <element signature="e#33883#34137#0" />
-            <element signature="e#33913#34137#0" />
-            <element signature="e#34803#35053#0" />
-            <element signature="e#35144#41148#0" />
-            <element signature="e#35267#38023#0" />
-            <element signature="e#37343#37416#0" />
-            <element signature="e#37426#37473#0" />
-            <element signature="e#38043#38186#0" />
-            <element signature="e#38192#38301#0" />
-            <element signature="e#39686#40177#0" />
-            <element signature="e#39923#40177#0" />
-            <element signature="e#39953#40177#0" />
-            <element signature="e#40843#41093#0" />
-            <element signature="e#44967#45109#0" />
-            <element signature="e#45115#45224#0" />
-            <element signature="e#46609#47100#0" />
-            <element signature="e#46846#47100#0" />
-            <element signature="e#46876#47100#0" />
-            <element signature="e#47766#48016#0" />
-            <element signature="e#48109#49641#0" />
-            <element signature="e#48109#48270#1" />
-            <element signature="e#48275#48283#0" />
-            <element signature="e#48581#48695#0" />
-            <element signature="e#48718#48924#0" />
-            <element signature="e#48969#49284#0" />
-            <element signature="e#49325#49465#0" />
-            <element signature="e#49489#49613#0" />
-            <element signature="e#51651#51720#0" />
-            <element signature="e#51726#51792#0" />
-            <element signature="e#52313#52348#0" />
-            <element signature="e#52574#52750#0" />
-            <element signature="e#52924#52976#0" />
-            <element signature="e#53148#53171#0" />
-            <element signature="e#53957#54199#0" />
-            <element signature="e#54048#54138#0" />
-            <element signature="e#54266#54334#0" />
-            <element signature="e#54485#54591#0" />
-            <element signature="e#56289#56580#0" />
-            <element signature="e#56402#56478#0" />
-            <element signature="e#56687#59911#0" />
-            <element signature="e#58705#58770#0" />
-            <element signature="e#58871#59560#0" />
-            <element signature="e#59116#59397#0" />
-            <element signature="e#59146#59397#0" />
-            <element signature="e#59696#59855#0" />
-            <element signature="e#59963#61749#0" />
-            <element signature="e#59963#60038#1" />
-            <element signature="e#60351#60496#0" />
-            <element signature="e#60707#61724#0" />
-            <element signature="e#60971#61645#0" />
-            <element signature="e#61239#61645#0" />
-            <element signature="e#61556#61645#0" />
-            <element signature="e#61798#62236#0" />
-            <element signature="e#62313#64107#0" />
-            <element signature="e#62313#62657#1" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/all_words.txt">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/tmp/txt/dictionary.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-1202" />
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/tmp/txt/all_words.txt" />
+    <entry file="file://$PROJECT_DIR$/tmp/txt/dictionary.txt" />
     <entry file="file://$PROJECT_DIR$/templates/sample/base.html">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="-1925" />
@@ -613,87 +403,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="195">
           <caret line="13" selection-start-line="13" selection-end-line="13" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/views.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="105">
-          <caret line="7" column="34" selection-start-line="7" selection-start-column="34" selection-end-line="7" selection-end-column="34" />
-          <folding>
-            <element signature="e#0#45#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/views/ml_views.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="180">
-          <caret line="406" lean-forward="true" selection-start-line="406" selection-end-line="406" />
-          <folding>
-            <element signature="e#1256#20100#0" />
-            <element signature="e#1320#16549#0" />
-            <element signature="e#3755#3828#0" />
-            <element signature="e#4126#4201#0" />
-            <element signature="e#4277#4484#0" />
-            <element signature="e#4605#4679#0" />
-            <element signature="e#4805#5067#0" />
-            <element signature="e#5382#5517#0" />
-            <element signature="e#5427#5517#0" />
-            <element signature="e#5527#5566#0" />
-            <element signature="e#16569#16779#0" />
-            <element signature="e#16900#17000#0" />
-            <element signature="e#18412#19130#0" />
-            <element signature="e#18876#19130#0" />
-            <element signature="e#18906#19130#0" />
-            <element signature="e#19796#20044#0" />
-            <element signature="e#20267#30874#0" />
-            <element signature="e#23002#23497#0" />
-            <element signature="e#23093#23460#0" />
-            <element signature="e#23093#23161#0" />
-            <element signature="e#23506#23520#0" />
-            <element signature="e#23616#24111#0" />
-            <element signature="e#23707#24074#0" />
-            <element signature="e#23707#23775#0" />
-            <element signature="e#24207#24702#0" />
-            <element signature="e#24298#24665#0" />
-            <element signature="e#24298#24366#0" />
-            <element signature="e#24798#25293#0" />
-            <element signature="e#24889#25256#0" />
-            <element signature="e#24889#24957#0" />
-            <element signature="e#25389#25884#0" />
-            <element signature="e#25480#25847#0" />
-            <element signature="e#25480#25548#0" />
-            <element signature="e#25982#26479#0" />
-            <element signature="e#26074#26442#0" />
-            <element signature="e#26074#26142#0" />
-            <element signature="e#26488#26503#0" />
-            <element signature="e#26601#27098#0" />
-            <element signature="e#26693#27061#0" />
-            <element signature="e#26693#26761#0" />
-            <element signature="e#27196#27693#0" />
-            <element signature="e#27288#27656#0" />
-            <element signature="e#27288#27356#0" />
-            <element signature="e#27791#28288#0" />
-            <element signature="e#27883#28251#0" />
-            <element signature="e#27883#27951#0" />
-            <element signature="e#28386#28883#0" />
-            <element signature="e#28478#28846#0" />
-            <element signature="e#28478#28546#0" />
-            <element signature="e#28981#29478#0" />
-            <element signature="e#29073#29441#0" />
-            <element signature="e#29073#29141#0" />
-            <element signature="e#29576#29868#0" />
-            <element signature="e#29668#29831#0" />
-            <element signature="e#29966#30258#0" />
-            <element signature="e#30058#30221#0" />
-            <element signature="e#30357#30649#0" />
-            <element signature="e#30449#30612#0" />
-            <element signature="e#30894#31343#0" />
-            <element signature="e#30894#30975#0" />
-            <element signature="e#31675#31685#0" />
-            <element signature="e#39001#39492#0" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -746,26 +455,8 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/urls.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="225">
-          <caret line="15" column="22" selection-start-line="15" selection-start-column="22" selection-end-line="15" selection-end-column="22" />
-          <folding>
-            <element signature="e#0#28#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/__init__.py">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/research/my_api/application_exe.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="240">
-          <caret line="18" column="26" lean-forward="true" selection-start-line="18" selection-start-column="26" selection-end-line="18" selection-end-column="26" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/research/my_api/__init__.py" />
+    <entry file="file://$PROJECT_DIR$/research/my_api/application_exe.py" />
     <entry file="file://$PROJECT_DIR$/research/service/power_point_service.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="375">
@@ -778,22 +469,73 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/service/nlp_service.py">
+    <entry file="file://$PROJECT_DIR$/research/service/excel_service.py">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/requirements.txt">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="15">
-          <caret line="1" selection-start-line="1" selection-end-line="1" />
+        <state relative-caret-position="-145" />
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/preprocessing_view.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-1149">
+          <caret line="17" column="60" selection-start-line="17" selection-start-column="60" selection-end-line="17" selection-end-column="60" />
           <folding>
-            <element signature="e#16#25#0" expanded="true" />
+            <element signature="e#0#35#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/research/service/excel_service.py">
-      <provider selected="true" editor-type-id="text-editor" />
+    <entry file="file://$PROJECT_DIR$/research/service/nlp_service.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="165">
+          <caret line="15" lean-forward="true" selection-start-line="15" selection-end-line="15" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/urls.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-28">
+          <caret line="2" selection-start-line="2" selection-end-line="2" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/views.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="105">
+          <caret line="7" column="34" selection-start-line="7" selection-start-column="34" selection-end-line="7" selection-end-column="34" />
+          <folding>
+            <element signature="e#0#45#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/ml_with_pptx_views.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="4741">
+          <caret line="1207" column="80" selection-start-line="1207" selection-start-column="80" selection-end-line="1207" selection-end-column="80" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/ml_views.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="12167">
+          <caret line="1209" column="70" selection-start-line="1209" selection-start-column="70" selection-end-line="1209" selection-end-column="70" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/research/views/mapping_view.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="32">
+          <caret line="21" column="71" selection-start-line="21" selection-start-column="71" selection-end-line="21" selection-end-column="71" />
+        </state>
+      </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/research/views/evaluation_view.py">
       <provider selected="true" editor-type-id="text-editor">
-        <state>
+        <state relative-caret-position="122">
+          <caret line="12" column="60" selection-start-line="12" selection-start-column="60" selection-end-line="12" selection-end-column="60" />
           <folding>
             <element signature="e#0#35#0" expanded="true" />
           </folding>
@@ -802,16 +544,12 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/research/views/database_views.py">
       <provider selected="true" editor-type-id="text-editor">
-        <state>
+        <state relative-caret-position="3390">
+          <caret line="226" column="51" selection-start-line="226" selection-start-column="51" selection-end-line="226" selection-end-column="51" />
           <folding>
             <element signature="e#0#18#0" expanded="true" />
           </folding>
         </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/requirements.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-145" />
       </provider>
     </entry>
   </component>

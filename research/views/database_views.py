@@ -198,8 +198,8 @@ def correct_map(request):
 
 
 def make_correct_map(request):
-    # ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
-    #                                         "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
+    # ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
+    #                                         "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
     # correct_wb = ex_service.get_correct_wb()
 
     ## トレインのデータの部分を作る処理と、トレインのラベルの部分を作る(持ってくる)処理は別でまとめた方がよさそう
@@ -209,22 +209,22 @@ def make_correct_map(request):
     # correct_ws = correct_wb['大分類(13)']
 
     # 投げやりだけどk4からk10について
-    k4_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K4_category.xlsx')
-    # k5_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K5_category.xlsx')
-    k6_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K6_category.xlsx')
-    k7_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K7_category.xlsx')
-    k8_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K8_category.xlsx')
-    k9_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K9_category.xlsx')
-    k10_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K10_category.xlsx')
+    k4_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K4_category.xlsx')
+    # k5_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K5_category.xlsx')
+    k6_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K6_category.xlsx')
+    k7_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K7_category.xlsx')
+    k8_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K8_category.xlsx')
+    k9_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K9_category.xlsx')
+    k10_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K10_category.xlsx')
 
-    k12_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K12_category.xlsx')
-    k13_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K13_category.xlsx')
-    k14_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K14_category.xlsx')
-    k15_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K15_category.xlsx')
-    k16_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K16_category.xlsx')
-    k17_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K17_category.xlsx')
-    k18_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K18_category.xlsx')
-    k19_correct_wb = load_workbook('research/my_api/data/xlsx/correct_label/K19_category.xlsx')
+    k12_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K12_category.xlsx')
+    k13_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K13_category.xlsx')
+    k14_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K14_category.xlsx')
+    k15_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K15_category.xlsx')
+    k16_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K16_category.xlsx')
+    k17_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K17_category.xlsx')
+    k18_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K18_category.xlsx')
+    k19_correct_wb = load_workbook('research/static/data/xlsx/correct_label/K19_category.xlsx')
 
     k4_correct_ws = k4_correct_wb['大分類(13)']
     # k5_correct_ws = k5_correct_wb['大分類(13)']

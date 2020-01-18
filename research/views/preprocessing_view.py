@@ -14,8 +14,8 @@ class NlpView(View):
     # redirect_field_name = '//'
 
     pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/my_api/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/my_api/data/xlsx/ITSS+_correct_mine.xlsx")
+    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
+                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
     nlp_service = nlp_service.NlpService()
 
     @staticmethod
