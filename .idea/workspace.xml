@@ -5,126 +5,7 @@
       <change beforePath="$PROJECT_DIR$/.idea/My-Workbench.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/My-Workbench.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/admin.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/apps.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/migrations/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/urls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db.sqlite3" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/manage.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/my_table.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/project/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/project/settings.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/project/urls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/project/wsgi.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/admin.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/apps.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/forms.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/middleware.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/0001_initial.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/0002_auto_20191214_1815.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/0003_auto_20191214_1859.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/0004_auto_20191220_1551.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/0005_correctmap.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/migrations/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/service/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/service/embedding_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/service/excel_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/service/nlp_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/service/power_point_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/css/bootstrap.min.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/css/bootstrap.min.css.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/js/bootstrap.bundle.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/js/bootstrap.bundle.min.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/js/feather.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/js/jquery-3.4.1.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/static/research/js/jquery-3.4.1.min.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/urls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/database_views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/evaluation_view.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/mapping_view.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/ml_views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/ml_with_pptx_views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/preprocessing_view.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/research/views/views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/admin.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/apps.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/forms.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/migrations/0001_initial.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/migrations/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/css/bootstrap.min.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/css/bootstrap.min.css.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/js/bootstrap.bundle.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/js/bootstrap.bundle.min.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/js/jquery-3.4.1.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/static/sample/js/jquery-3.4.1.min.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/urls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/views/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/views/book_views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/sample/views/views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/admin.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/apps.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/migrations/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/css/bootstrap.min.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/css/bootstrap.min.css.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/css/main.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/bootstrap.bundle.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/bootstrap.bundle.min.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/feather.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/jquery-3.4.1.min.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/jquery-3.4.1.min.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/jquery.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/js/main.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/plt/sample.jpg" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/static/study/plt/sample2.jpg" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/tests.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/urls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/study/views.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/accounts/signup.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/base.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/home.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/registration/base.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/registration/logged_out.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/registration/login.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/correct_map.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/dictionary_edit.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/dictionary_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/embed_mapping_edit.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/embed_mapping_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/evaluation.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/itss_category_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/lecture_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/mapping.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/ml_mapping_edit.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/ml_mapping_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/research/preprocessing.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/base.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/book_edit.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/book_list.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/for.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/form.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/form_samples.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/get_query.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/home.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/if.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/sample/index.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/study/base.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/study/js.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/study/ml.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/study/scraping.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -240,5 +121,15 @@
       <updated>1574039635077</updated>
     </task>
     <servers />
+  </component>
+  <component name="WindowStateProjectService">
+    <state x="627" y="298" key="FileChooserDialogImpl" timestamp="1587871219112">
+      <screen x="0" y="23" width="1680" height="1027" />
+    </state>
+    <state x="627" y="298" key="FileChooserDialogImpl/-1920.23.1920.1057/0.23.1680.1027@0.23.1680.1027" timestamp="1587871219112" />
+    <state x="341" y="175" key="SettingsEditor" timestamp="1587871221709">
+      <screen x="0" y="23" width="1680" height="1027" />
+    </state>
+    <state x="341" y="175" key="SettingsEditor/-1920.23.1920.1057/0.23.1680.1027@0.23.1680.1027" timestamp="1587871221709" />
   </component>
 </project>
