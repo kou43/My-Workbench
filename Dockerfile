@@ -10,8 +10,8 @@ WORKDIR /code
 
 # ホストPCにあるrequirements.txtをコンテナ内のcodeディレクトリにコピーする
 # コピーしたrequirements.txtを使ってパッケージをインストールする
-ADD requirements.txt /code/
-RUN pip install -r requirements.txt
+COPY requirements.txt /code/
+RUN pip3 install -r requirements.txt
 
-# ホストPCの各種ファイルをcodeディレクトリにコピーする
-ADD . /code/
+# 実行ファイルをコピーする
+COPY my_workbench /code/
