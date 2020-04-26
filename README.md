@@ -1,8 +1,8 @@
 # My-Workbench
 
 gitにpushする際には容量の重いものを退避する(2つのディレクトリ)
-research/static/data
-tmp
+my_workbench/research/static/data
+my_workbench/tmp
 
 研究を進めやすくするためのGUI作成  
 現在実行環境としてpythonのvenvとdockerを用意している
