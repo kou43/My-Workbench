@@ -12,7 +12,7 @@ from ..models import Dictionary
 from ..models import ITSSCategory
 from ..models import ITSSCategoryLectureByML
 from ..models import ITSSCategoryLectureByNLP
-from ..models import Lecture
+from ..models import SmartSELecture
 from ..models import CorrectMap
 
 
@@ -101,7 +101,7 @@ def embed_mapping_del_all(request):
 
 
 def lecture_list(request):
-    lectures = Lecture.objects.all().order_by('id')
+    lectures = SmartSELecture.objects.all().order_by('id')
     d = {
         'lectures': lectures,
     }
@@ -149,29 +149,23 @@ def dictionary_del_all(request):
     return redirect('research:dictionary_list')
 
 
-def make_dictionary(request):
-    dictionary = corpora.Dictionary.load_from_text('tmp/txt/k4_k19_dictionary.txt')
+def dictionary_make(request):
+    dictionary = corpora.Dictionary.load_from_text('tmp/txt/dictionary.txt')
     itervalues = dictionary.itervalues()
     word_set = set()
+
     for value in itervalues:
         word_set.add(value)
     for word in word_set:
         try:
+            print(word)
             database_dictionary = Dictionary()
-            form = DictionaryForm(request.POST, instance=database_dictionary)
+            database_dictionary.lecture_id = 1
             database_dictionary.word = word
             database_dictionary.save()
         except Exception as e:
-            print(word)
+            print('error')
 
-        # form.cleaned_data['word'] = value
-
-        # if form.is_valid():
-        #     database_dictionary = form.save(commit=False)
-        #     database_dictionary.save()
-        # else:
-        #     pass
-        #     # print('入力エラーです')
     return redirect('research:dictionary_list')
 
 
@@ -187,7 +181,7 @@ def paginate_query(request, queryset, count):
     return page_obj
 
 
-def correct_map(request):
+def correct_map_list(request):
     all_correct_map = CorrectMap.objects.all().order_by('id')
     page_obj = paginate_query(request, all_correct_map, 15)
     d = {
@@ -197,15 +191,34 @@ def correct_map(request):
     return render(request, 'research/correct_map.html', d)
 
 
-def make_correct_map(request):
-    # ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
+# def correct_map_edit(request, correct_map_id=None):
+#     if correct_map_id:
+#         correct_map = get_object_or_404(Dictionary, pk=correct_map_id)
+#     else:
+#         correct_map = CorrectMap()
+#     if request.method == 'POST':
+#         form = CorrectMapForm(request.POST, instance=correct_map)
+#         if form.is_valid():
+#             correct_map = form.save(commit=False)
+#             correct_map.save()
+#             return redirect('research:correct_map_list')
+#     else:
+#         form = CorrectMapFOrm(instance=correct_map)
+#     return render(request, 'research/correctmap_edit_html', dict(form=form, selected_id=correct_map_id))
+
+
+# def correct_map_del(request, correct_map_id):
+
+
+def correct_map_make(request):
+    # ls_service = excel_service.LearningStandardService("research/static/data/xlsx/ITSS+_skill.xlsx",
     #                                         "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
-    # correct_wb = ex_service.get_correct_wb()
+    # correct_wb = ls_service.get_correct_wb()
 
     ## トレインのデータの部分を作る処理と、トレインのラベルの部分を作る(持ってくる)処理は別でまとめた方がよさそう
 
     # 学習のために正解のラベル作成
-    # correct_wb = self.ex_service.get_correct_wb()
+    # correct_wb = self.ls_service.get_correct_wb()
     # correct_ws = correct_wb['大分類(13)']
 
     # 投げやりだけどk4からk10について
@@ -448,7 +461,7 @@ def make_correct_map(request):
 
     ###ここからがmakeの追記
 
-    all_lecture = Lecture.objects.all().order_by('id')
+    all_lecture = SmartSELecture.objects.all().order_by('id')
 
     for index_l, lecture in enumerate(all_lecture):
         for index_c, cell_flg in enumerate(label_train[index_l]):
@@ -467,7 +480,7 @@ def make_correct_map(request):
     return redirect('research:correct_map')
 
 
-def del_correct_map(request):
+def correct_map_del_all(request):
     all_correct_map = CorrectMap.objects.all().order_by('id')
     for correct_map in all_correct_map:
         correct_map.delete()

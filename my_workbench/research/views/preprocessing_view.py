@@ -5,22 +5,22 @@ from gensim import matutils
 from gensim import models
 from pptx import Presentation
 
-from research.service import power_point_service, excel_service, nlp_service
+from research.service import material_service, learning_standard_service, preprocessing_service
 
 from django.urls import reverse_lazy
 from django.views import generic
 # from ..forms import SingleUploadModelForm
 from ..models import UploadFile
 
+
 class NlpView(View):
     # template_name = 'research/preprocessing.html'
     # login_url = '/accounts/login/'
     # redirect_field_name = '//'
 
-    pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
-    nlp_service = nlp_service.NlpService()
+    mate_service = material_service.MaterialService()
+    ls_service = learning_standard_service.LearningStandardService()
+    prepro_service = preprocessing_service.PreprocessingService()
 
     @staticmethod
     def get(request):
@@ -38,12 +38,12 @@ class NlpView(View):
                 for chunk in req_file.chunks():
                     destination.write(chunk)
                 prs = Presentation('tmp/pptx/tmp.pptx')
-                documents = self.pp_service.prs_2_documents(prs)
+                documents = self.mate_service.prs_2_documents(prs)
             if req_file.name[-4:] == '.pdf':
                 destination = open('tmp/pdf/tmp.pdf', 'wb')
                 for chunk in req_file.chunks():
                     destination.write(chunk)
-                documents = self.pp_service.load_pdf('tmp/pdf/tmp.pdf')
+                documents = self.mate_service.load_pdf('tmp/pdf/tmp.pdf')
 
             # destination = open('tmp/pptx/tmp.pptx', 'wb')
             # for chunk in req_file.chunks():
@@ -51,14 +51,15 @@ class NlpView(View):
             # prs = Presentation('tmp/pptx/tmp.pptx')
 
             # 文書の前処理
-            # documents, bold_list = self.pp_service.prs_2_documents_with_bold_list(prs)
-            texts = self.nlp_service.documents_2_texts(documents)
-            removed_marks_documents = [self.nlp_service.remove_marks(document) for document in documents]
-            converted_numbers_documents = [self.nlp_service.convert_numbers(document) for document in
+            # documents, bold_list = self.mate_service.prs_2_documents_with_bold_list(prs)
+            texts = self.prepro_service.documents_2_texts(documents)
+            removed_marks_documents = [self.prepro_service.remove_marks(document) for document in documents]
+            converted_numbers_documents = [self.prepro_service.convert_numbers(document) for document in
                                            removed_marks_documents]
-            extracted_texts = [self.nlp_service.extract_identified_words(document, '名詞') for document in
+            extracted_texts = [self.prepro_service.extract_identified_words(document, '名詞') for document in
                                converted_numbers_documents]
-            normalized_texts = [[self.nlp_service.normalize_words(word) for word in text] for text in extracted_texts]
+            normalized_texts = [[self.prepro_service.normalize_words(word) for word in text] for text in
+                                extracted_texts]
 
             print(bold_list)
 
@@ -156,7 +157,7 @@ class NlpView(View):
                         f.write(write)
 
             # スライドごとに分割したpageについての処理を作成予定
-            # pages = self.pp_service.prs_2_pages(prs)
+            # pages = self.mate_service.prs_2_pages(prs)
             # with open('tmp/pages.txt', 'w', encoding='utf-8') as file:
             #     [file.writelines(document) for document in documents]
 

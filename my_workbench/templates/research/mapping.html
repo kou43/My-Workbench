@@ -1,40 +1,78 @@
 {% extends "base.html" %}
 
-{% block title %}分散表現による処理{% endblock title %}
+{% block title %}マッピングの実行{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">学習済み分散表現モデルによるマッピング</h4>
+<h4 class="mt-4 border-bottom">マッピングの実行</h4>
+
+<h6 class="mt-6">【マッピングフォーム】</h6>
 <form method="POST" action="" enctype="multipart/form-data">
     {% csrf_token %}
 
-    {{ form.errors.mapping_file }}
-    <label>{{ form.mapping_file.label }}</label>
-    {{ form.mapping_file }}<br>
+    <label>{{ form.material_format.label }}</label>
+    {{ form.material_format }}
 
-    {{ form.errors.power_point_processing }}
-    <label>{{ form.power_point_processing.label }}</label>
-    {% for choice in form.power_point_processing %}
-    {{ choice }}
-    {% endfor %}<br>
+    <label>{{ form.material_type.label }}</label>
+    {{ form.material_type }}
 
-    {{ form.errors.excel_processing }}
-    <label>{{ form.excel_processing.label }}</label>
-    {% for choice in form.excel_processing %}
-    {{ choice }}
-    {% endfor %}<br>
+    {{ form.errors.selected_material }}
+    {{ form.selected_material }}<br>
 
-    {{ form.errors.itss_processing }}
-    <label>{{ form.itss_processing.label }}</label>
-    {% for choice in form.itss_processing %}
-    {{ choice }}
-    {% endfor %}<br>
+    <label>{{ form.learning_standard_type.label }}</label>
+    {{ form.learning_standard_type }}
+
+    {{ form.selected_learning_standard }}<br>
+
+    <label>{{ form.characterization_method.label }}</label>
+    {{ form.characterization_method }}
+
+    <label>{{ form.mapping_method.label }}</label>
+    {{ form.mapping_method }}
+
+    <label>{{ form.weighting.label }}</label>
+    {{ form.weighting }}<br>
 
     <input type="submit" value="送信">
 </form>
-<a href="{% url 'research:map_with_trained_model'　%}" class="btn btn-outline-primary btn-sm my-3">全体でマッピング</a>
-<a href="{% url 'research:map_with_trained_model_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">全体でマッピング(重み付けあり)</a>
 
-{{ message }}
+<br>
+
+{% if material_type %}
+<table class="table table-bordered">
+    <thead>
+    <tr>
+        <th>対象の種類</th>
+        <th>マッピング対象</th>
+        {% if selected_material %}
+        <th>選択された教材</th>
+        {% endif %}
+        <th>学習基準</th>
+        {% if selected_learning_standard %}
+        <th>選択された学習基準</th>
+        {% endif %}
+        <th>特徴化手法</th>
+        <th>マッピング手法</th>
+        <th>重み付け</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>{{ material_format }}</td>
+        <td>{{ material_type }}</td>
+        {% if selected_material %}
+        <td>{{ selected_material }}</td>
+        {% endif %}
+        <td>{{ learning_standard_type }}</td>
+        {% if selected_learning_standard %}
+        <td>{{ selected_learning_standard }}</td>
+        {% endif %}
+        <td>{{ characterization_method }}</td>
+        <td>{{ mapping_method }}</td>
+        <td>{{ weighting }}</td>
+    </tr>
+    </tbody>
+</table>
+{% endif %}
 
 {% if tf_idf_ws_table %}
 <h5 class="my-3 ml-3">処理結果</h5>
@@ -119,13 +157,17 @@
 
 <br>
 <br>
-<h4>機械学習によるマッピング</h4>
-<hr>
+<h4 class="mt-4 border-bottom">それぞれの手法によるマッピング</h4>
+
+<a href="{% url 'research:map_with_trained_model'　%}" class="btn btn-outline-primary btn-sm my-3">全体でマッピング(学習済み分散表現)</a>
+<a href="{% url 'research:map_with_trained_model_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">全体でマッピング(学習済み分散表現)(重み付けあり)</a>
+<br>
 <a href="{% url 'research:one_hot_ml'　%}" class="btn btn-outline-primary btn-sm my-3">BoWでML</a>
 <a href="{% url 'research:one_hot_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">BoWでML(重み付けあり)</a>
 <br>
 <a href="{% url 'research:vec_average_ml'　%}" class="btn btn-outline-primary btn-sm my-3">分散表現の平均でML</a>
-<a href="{% url 'research:vec_average_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">分散表現の平均でML(重み付けあり)</a>
+<a href="{% url 'research:vec_average_ml_with_pptx'　%}"
+   class="btn btn-outline-danger btn-sm my-3">分散表現の平均でML(重み付けあり)</a>
 <br>
 <a href="{% url 'research:make_embed_ml'　%}" class="btn btn-outline-primary btn-sm my-3">その場のdictionaryで分散表現を作ってML</a>
 <a href="{% url 'research:make_embed_ml_with_pptx'　%}" class="btn btn-outline-danger btn-sm my-3">その場のdictionaryで分散表現を作ってML(重み付けあり)</a>
@@ -156,43 +198,36 @@
 </div>
 {% endif %}
 
-<script type="text/javascript">
-            function myFetch(event) {
-                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
-                event.preventDefault();
+<!--<script type="text/javascript">-->
+<!--            function myFetch(event) {-->
+<!--                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる-->
+<!--                event.preventDefault();-->
 
-                let fd = new FormData( document.getElementById('upload_form') );
+<!--                let fd = new FormData( document.getElementById('upload_form') );-->
 
-                fetch("/hogeURL", {
-                    // ファイルを送信
-                    method: "POST",
-                    body: fd
-                }).then(response => response.blob())
-                .then(myBlob => {
-                    // サーバからのレスポンスが完了
-                    // サーバ処理でエラーが起きてもここに来る
-                    console.log('完了');
+<!--                fetch("/hogeURL", {-->
+<!--                    // ファイルを送信-->
+<!--                    method: "POST",-->
+<!--                    body: fd-->
+<!--                }).then(response => response.blob())-->
+<!--                .then(myBlob => {-->
+<!--                    // サーバからのレスポンスが完了-->
+<!--                    // サーバ処理でエラーが起きてもここに来る-->
+<!--                    console.log('完了');-->
 
-                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード
-                    let a = document.createElement("a");
-                    a.style = "display: none";
-                    a.href = URL.createObjectURL(myBlob);
-                    a.download = 'ダウンロード用ファイル名';
-                    document.body.appendChild(a);
-                    a.click();
-                }).catch(function(error) {
-                    console.log('エラー:', error.message);
+<!--                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード-->
+<!--                    let a = document.createElement("a");-->
+<!--                    a.style = "display: none";-->
+<!--                    a.href = URL.createObjectURL(myBlob);-->
+<!--                    a.download = 'ダウンロード用ファイル名';-->
+<!--                    document.body.appendChild(a);-->
+<!--                    a.click();-->
+<!--                }).catch(function(error) {-->
+<!--                    console.log('エラー:', error.message);-->
 
-                });
-            }
-
-
+<!--                });-->
+<!--            }-->
 
 
-
-
-
-
-
-</script>
+<!--</script>-->
 {% endblock content %}

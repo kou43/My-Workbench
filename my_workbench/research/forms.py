@@ -7,39 +7,83 @@ from research.models import Dictionary
 from .models import UploadFile
 
 
-class EmbeddingForm(forms.Form):
-    mapping_file = forms.FileField(
+class MappingForm(forms.Form):
+    material_format = forms.ChoiceField(
+        label='対象の種類',
+        widget=forms.Select,
+        initial='slide',
+        choices=(
+            ('slide', '授業スライド'),
+            ('syllabus', 'シラバス')
+        ),
+    )
+
+    material_type = forms.ChoiceField(
         label='マッピング対象',
-    )
-
-    power_point_processing = forms.ChoiceField(
-        label='パワーポイントの言語処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
+        widget=forms.Select,
+        initial='select',
         choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
+            ('select', '教材を指定'),
+            ('smart_se', 'Smart SE'),
+            ('hitachi', '日立研修')
         ),
     )
 
-    excel_processing = forms.ChoiceField(
-        label='エクセルの言語処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
+    selected_material = forms.FileField(
+        label='対象教材(Power Point or PDF)',
+        widget=forms.FileInput,
+        required=False,
+    )
+
+    learning_standard_type = forms.ChoiceField(
+        label='学習基準',
+        widget=forms.Select,
+        initial='itss',
         choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
+            ('itss', 'ITSS+(IoTソリューション領域(要確認))(大分類)'),
+            ('icd', 'iCD'),
+            ('select', '学習基準を指定'),
         ),
     )
 
-    itss_processing = forms.ChoiceField(
-        label='ITSSの処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
+    selected_learning_standard = forms.FileField(
+        label='対象学習基準(Excel)',
+        widget=forms.FileInput,
+        required=False,
+    )
+
+    mapping_method = forms.ChoiceField(
+        label='マッピング手法',
+        widget=forms.Select,
+        initial='cosine',
         choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
-        ),
+            ('cosine', 'コサイン類似度'),
+            ('random_forest', '機械学習(ランダムフォレスト)'),
+            ('cnn', '機械学習(CNN)')
+        )
+    )
+
+    characterization_method = forms.ChoiceField(
+        label='特徴化手法',
+        widget=forms.Select,
+        initial='bow',
+        choices=(
+            ('bow', 'BoW'),
+            ('embedding_learned', '分散表現(学習済み)'),
+            ('embedding_make', '分散表現(その場で作成)'),
+            ('embedding_append', '分散表現(学習済みに追加)')
+        )
+    )
+
+    weighting = forms.ChoiceField(
+        label='重み付け',
+        widget=forms.Select,
+        initial='none',
+        choices={
+            ('none', 'なし'),
+            ('tf_idf', 'TF-IDF'),
+            ('bold', '太字を強調')
+        }
     )
 
 
@@ -74,7 +118,6 @@ class DictionaryForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super(ModelForm, self).__init__(*args, **kwargs)
         self.fields['lecture_id'].required = False
-
 
 # class SingleUploadModelForm(forms.ModelForm):
 #     class Meta:

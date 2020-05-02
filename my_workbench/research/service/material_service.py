@@ -7,7 +7,7 @@ from pdfminer.pdfpage import PDFPage
 from io import StringIO
 
 
-class PowerPointService:
+class MaterialService:
     """
     パワーポイントに関する操作を行う
     """
@@ -125,13 +125,21 @@ class PowerPointService:
         Returns:
             document(文章のリスト)
         """
+        # documents = None
+        # file = os.listdir(material_path)
+        # if file[-5:] == '.pptx':
+        #     prs = Presentation(file)
+        #     documents = self.prs_2_documents(prs)
+        # if file[-4:] == '.pdf':
+        #     documents = self.load_pdf(file)
+        # return documents
+
         documents = None
-        file = os.listdir(material_path)
-        if file[-5:] == '.pptx':
-            prs = Presentation(file)
+        if material_path[-5:] == '.pptx':
+            prs = Presentation(material_path)
             documents = self.prs_2_documents(prs)
-        if file[-4:] == '.pdf':
-            documents = self.load_pdf(file)
+        if material_path[-4:] == '.pdf':
+            documents = self.load_pdf(material_path)
         return documents
 
     def load_by_directory_with_bold(self, directory_path):

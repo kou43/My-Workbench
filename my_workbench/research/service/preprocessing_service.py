@@ -1,14 +1,22 @@
 # coding: utf-8
+import os
 import re
 import unicodedata
+from io import StringIO
 
 import MeCab
 import jaconv
+from openpyxl import load_workbook
+from pdfminer.converter import TextConverter
+from pdfminer.layout import LAParams
+from pdfminer.pdfinterp import PDFResourceManager, PDFPageInterpreter
+from pdfminer.pdfpage import PDFPage
+from pptx import Presentation
 
 
-class NlpService:
+class PreprocessingService:
     """
-    形態素解析に関する操作を行う
+    前処理に関する操作を行う(Power Point, PDF, Excelの操作を含む)
 
     Attributes:
         mecab: 辞書を読みこんだエンティティ
@@ -16,6 +24,8 @@ class NlpService:
 
     def __init__(self):
         self.mecab = MeCab.Tagger("-Ochasen -d research/static/data/mecab-ipadic-neologd/")
+
+    # 言語の前処理(MeCab, gensim(多分増える))
 
     def document_2_text(self, document):
         """
@@ -125,6 +135,252 @@ class NlpService:
         normalized_text = [self.normalize_words(word) for word in extracted_text]
 
         return normalized_text
+
+    def preprocess(self, documents):
+        """
+        documentsから前処理を行ったtexts(文章ごとに区切りのある単語の2次元リスト)にする処理のまとめ
+        Args:
+            documents: documents(文書のリスト)
+        Returns:
+            preprocessed_texts(単語の2次元リスト)
+        """
+        # 文書の前処理
+        # texts = self.prepro_service.documents_2_texts(documents)
+        # documents = documents.remove('')
+        documents = [document for document in documents if document != '']
+        removed_marks_documents = [self.remove_marks(document) for document in documents]
+        converted_numbers_documents = [self.convert_numbers(document) for document in
+                                       removed_marks_documents]
+        extracted_texts = [self.extract_identified_words(document, '名詞') for document in
+                           converted_numbers_documents if
+                           self.extract_identified_words(document, '名詞') != '']
+        # ストップワードの処理、これは独立させたい
+        stop_words = ['cid', '0', '00', '000', '0000', '00000', '000000', '0000000', '00000000', '000000000',
+                      '0000000000', '00000000000', '000000000000', '0000000000000', '00000000000000', '000000000000000',
+                      '0000000000000000', '00000000000000000', '000000000000000000', '0000000000000000000000000']
+        extracted_texts_without_stop_word = [[word for word in extracted_text if word not in stop_words] for
+                                             extracted_text in extracted_texts]
+        normalized_texts = [[self.normalize_words(word) for word in text] for text in
+                            extracted_texts_without_stop_word]
+        preprocessed_texts = normalized_texts
+        return preprocessed_texts
+
+    # 教材に関する処理
+
+    def load_by_directory(self, directory_path):
+        """
+        Args:
+            directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
+        Returns:
+            documents(文章のリスト)
+        """
+        files = os.listdir(directory_path)
+        files.sort()
+        documents = []
+        for file in files:
+            if file[-5:] == '.pptx':
+                prs = Presentation(directory_path + "/" + file)
+                one_documents = self.prs_2_documents(prs)
+                documents.append(one_documents)
+            if file[-4:] == '.pdf':
+                documents.append(self.load_pdf(directory_path + '/' + file))
+        return documents
+
+    def load_material(self, material_path):
+        """
+        Args:
+            material_path (str): 教材(pdf or pptx)のパス
+        Returns:
+            document(文章のリスト)
+        """
+        # documents = None
+        # file = os.listdir(material_path)
+        # if file[-5:] == '.pptx':
+        #     prs = Presentation(file)
+        #     documents = self.prs_2_documents(prs)
+        # if file[-4:] == '.pdf':
+        #     documents = self.load_pdf(file)
+        # return documents
+
+        documents = None
+        if material_path[-5:] == '.pptx':
+            prs = Presentation(material_path)
+            documents = self.prs_2_documents(prs)
+        if material_path[-4:] == '.pdf':
+            documents = self.load_pdf(material_path)
+        return documents
+
+    def load_by_directory_with_bold(self, directory_path):
+        """
+        Args:
+            directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
+        Returns:
+            documents(文章のリスト)
+        """
+        files = os.listdir(directory_path)
+        files.sort()
+        documents = []
+        for file in files:
+            if file[-5:] == '.pptx':
+                prs = Presentation(directory_path + "/" + file)
+                one_documents, bold_list = self.prs_2_documents_with_bold_list(prs)
+                one_documents += bold_list
+                documents.append(one_documents)
+            if file[-4:] == '.pdf':
+                documents.append(self.load_pdf(directory_path + '/' + file))
+        return documents
+
+    # Power Pointに関する処理
+
+    @staticmethod
+    def prs_2_documents(prs):
+        """
+        パワーポイントをdocumentに変換する
+
+        Args:
+            prs: パワーポイント
+
+        Returns:
+            document(文章の1次元リスト)
+        """
+        documents = []
+        for slide in prs.slides:
+            for shape in slide.shapes:
+                if not shape.has_text_frame:
+                    continue
+                text_frame = shape.text_frame
+                if not text_frame.text:
+                    continue
+                text = text_frame.text
+                # if isinstance(txt, str):
+                documents.append(text)
+        return documents
+
+    @staticmethod
+    def prs_2_documents_with_bold_list(prs):
+        """
+        パワーポイントをdocumentに変換する
+
+        Args:
+            prs: パワーポイント
+
+        Returns:
+            document(文章の1次元リスト)
+        """
+        documents = []
+        bold_run_list = []
+        for slide in prs.slides:
+            for shape in slide.shapes:
+                if not shape.has_text_frame:
+                    continue
+                text_frame = shape.text_frame
+                if not text_frame.text:
+                    continue
+                text = text_frame.text
+                # if isinstance(txt, str):
+                documents.append(text)
+
+                for paragraph in text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        if run.font.bold:
+                            bold_run_list.append(run.text)
+        return documents, bold_run_list
+
+    @staticmethod
+    def prs_2_pages(prs):
+        """
+        パワーポイントを、スライドごとにリストを分けてdocumentに変換する
+
+        Args:
+            prs: パワーポイント
+
+        Returns:
+            スライドごとに分けたdocumentの2次元リスト
+        """
+        pages = [
+            [shape.text_frame.text for shape in slide.shapes if shape.has_text_frame and shape.text_frame.text] for
+            slide
+            in prs.slides]
+        return pages
+
+    # @staticmethod
+    # def load_by_directory(pptx_directory_path):
+    #     """
+    #     Args:
+    #         pptx_directory_path (str): パワーポイントが入ったディレクトリのパス
+    #     Returns:
+    #         プレゼンテーションのリスト
+    #     """
+    #     files = os.listdir(pptx_directory_path)
+    #     files.sort()
+    #     prs_list = []
+    #     for file in files:
+    #         if file[-5:] == '.pptx':
+    #             prs_list.append(Presentation(pptx_directory_path + "/" + file))
+    #     return prs_list
+
+    # PDFに関する処理
+
+    @staticmethod
+    def load_pdf(path):
+        """
+        pdfをloadするメソッド
+        Args:
+            path: pdfファイルのパス
+        Returns:
+            pdfをdocumentとしたファイル
+        """
+        fp = open(path, 'rb')
+
+        # リソースマネージャインスタンス
+        rsrcmgr = PDFResourceManager()
+        # 出力先インスタンス
+        outfp = StringIO()
+        # パラメータインスタンス
+        laparams = LAParams()
+        # 縦書き文字を横並びで出力する
+        laparams.detect_vertical = True
+        # デバイスの初期化
+        device = TextConverter(rsrcmgr, outfp, codec='utf-8', laparams=laparams)
+        # テキスト抽出インタプリタインスタンス
+        interpreter = PDFPageInterpreter(rsrcmgr, device)
+        # 対象ページを読み、テキスト抽出する。（maxpages：0は全ページ）
+        for page in PDFPage.get_pages(fp, pagenos=None, maxpages=0, password=None, caching=True,
+                                      check_extractable=True):
+            interpreter.process_page(page)
+        # 取得したテキストをすべて読みだす
+        ret = outfp.getvalue()
+        # 後始末をしておく
+        fp.close()
+        device.close()
+        outfp.close()
+        # 空白と改行をとりさり一塊のテキストとして返す
+        ret = ret.split('\n')
+
+        return ret
+
+    skill_path = "research/static/data/learning_standard/itss/ITSS+_skill.xlsx",
+    correct_path = "research/static/data/correct_data/smart_se/ITSS+_correct_mine.xlsx"
+
+    # Excelに関する処理
+
+    def get_skill_wb(self):
+        """
+        評価基準のワークブックを取得する
+
+        Returns:
+            評価基準のワークブック
+        """
+        return load_workbook("research/static/data/learning_standard/itss/ITSS+_skill.xlsx")
+
+    def get_correct_wb(self):
+        """
+        正解が記述されたワークブックを取得する
+
+        Returns:
+            正解が記述されたワークブック
+        """
+        return load_workbook(self.correct_path)
 
     # @staticmethod
     # def gensim_test(texts):

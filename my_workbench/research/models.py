@@ -3,14 +3,22 @@ from django.db import models
 
 class ITSSCategory(models.Model):
     """ITSSの大分類をモデル化"""
+
+    class Meta:
+        ordering = ['id']
+
     category = models.CharField('大分類', max_length=255)
 
     def __str__(self):
         return self.category
 
 
-class Lecture(models.Model):
+class SmartSELecture(models.Model):
     """講義スライドのテーブル"""
+
+    class Meta:
+        ordering = ['id']
+
     name = models.CharField('講義名', max_length=255)
     number = models.IntegerField('授業回数')
 

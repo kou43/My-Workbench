@@ -1,41 +1,33 @@
 from openpyxl import load_workbook
 
+skill_path = "research/static/data/learning_standard/itss/ITSS+_skill.xlsx",
+correct_path = "research/static/data/correct_data/smart_se/ITSS+_correct_mine.xlsx"
 
-class ExcelService:
+
+class LearningStandardService:
     """
     エクセルに関する操作を行う
-
-    Attributes:
-        skill_path: 評価基準だけのワークブックのパス
-        correct_path: 人手の正解が記述されたワークブックのパス
     """
 
-    def __init__(self, skill_path, correct_path):
-        """
-        Args:
-            skill_path (str): 評価基準ワークブックのパス
-            correct_path (str): 正解ワークブックのパス
-        """
-        self.skill_path = skill_path
-        self.correct_path = correct_path
-
-    def get_skill_wb(self):
+    @staticmethod
+    def get_skill_wb():
         """
         評価基準のワークブックを取得する
 
         Returns:
             評価基準のワークブック
         """
-        return load_workbook(self.skill_path)
+        return load_workbook(skill_path)
 
-    def get_correct_wb(self):
+    @staticmethod
+    def get_correct_wb():
         """
         正解が記述されたワークブックを取得する
 
         Returns:
             正解が記述されたワークブック
         """
-        return load_workbook(self.correct_path)
+        return load_workbook(correct_path)
 
     # @staticmethod
     # def get_wb(excel_path):

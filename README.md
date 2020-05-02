@@ -31,4 +31,12 @@ docker run -it -d name <名前> <イメージの指定>
 コンテナの停止
 docker stop
 コンテナの起動
-docker start
+docker start  
+
+* ディレクトリ構成
+(ツリー表示を追加)  
+my_workbench/research/static/data  
+独立して意味を持つことができるデータ  
+
+my_workbench/tmp  
+人手で確認する必要がないデータ  

@@ -8,107 +8,150 @@ from gensim import models
 from pptx import Presentation
 from scipy import spatial
 
-from ..forms import EmbeddingForm
-from research.service import embedding_service
-from research.service import power_point_service, excel_service, nlp_service
+from ..forms import MappingForm
+from research.service import characterization_service
+from research.service import material_service, learning_standard_service, preprocessing_service, mapping_service
 from ..views import evaluation_view
 
 
 class MappingView(View):
-    pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
-    nlp_service = nlp_service.NlpService()
-    embed_service = embedding_service.EmbeddingService('research/static/data/bin_model.vec')
+    mate_service = material_service.MaterialService()
+    ls_service = learning_standard_service.LearningStandardService()
+    prepro_service = preprocessing_service.PreprocessingService()
+    char_service = characterization_service.CharacterizationService()
+    # char_service = characterization_service.CharacterizationService('research/static/data/bin_model.vec')
+    map_service = mapping_service.MappingService()
 
     @staticmethod
     def get(request):
-        embedding_form = EmbeddingForm(request.GET or None)
+        mapping_form = MappingForm(request.GET or None)
         d = {
-            'form': embedding_form,
+            'form': mapping_form,
         }
         return render(request, 'research/mapping.html', d)
 
     def post(self, request):
         start_time = time.time()
-        embedding_form = EmbeddingForm(request.POST, request.FILES or None)
-        if embedding_form.is_valid():
-            mapping_file = embedding_form.cleaned_data['mapping_file']
-            power_point_processing = embedding_form.cleaned_data['power_point_processing']
+        mapping_form = MappingForm(request.POST, request.FILES or None)
+        if mapping_form.is_valid():
+            material_format = mapping_form.cleaned_data['material_format']
+            material_type = mapping_form.cleaned_data['material_type']
+            selected_material = mapping_form.cleaned_data['selected_material']
+            learning_standard_type = mapping_form.cleaned_data['learning_standard_type']
+            selected_learning_standard = mapping_form.cleaned_data['selected_learning_standard']
+            characterization_method = mapping_form.cleaned_data['characterization_method']
+            mapping_method = mapping_form.cleaned_data['mapping_method']
+            weighting = mapping_form.cleaned_data['weighting']
 
-            destination = open('tmp/pptx/tmp.pptx', 'wb')
-            for chunk in mapping_file.chunks():
-                destination.write(chunk)
-            prs = Presentation('tmp/pptx/tmp.pptx')
+            # 教材と学習基準のパスを設定
+            if learning_standard_type == 'select':
+                learning_standard_path = ''
+            learning_standard_list = ['sample']
 
-            documents = self.pp_service.prs_2_documents(prs)
-            removed_marks_documents = [self.nlp_service.remove_marks(document) for document in documents]
-            converted_numbers_documents = [self.nlp_service.convert_numbers(document) for document in
-                                           removed_marks_documents]
-            extracted_texts = [self.nlp_service.extract_identified_words(document, '名詞') for document in
-                               converted_numbers_documents]
-            normalized_texts = [[self.nlp_service.normalize_words(word) for word in text] for text in extracted_texts]
+            material_texts_dictionary = {}
+            if material_type == 'select':
+                destination = open('tmp/pptx/tmp.pptx', 'wb')
+                for chunk in selected_material.chunks():
+                    destination.write(chunk)
+                material_path = 'tmp/pptx/tmp.pptx'
+                # documentsはdictionaryにするの…？documents_dictionary？
+                documents = self.prepro_service.load_material(material_path)
+                preprocessed_texts = self.prepro_service.preprocess(documents)
+                material_texts_dictionary['test'] = preprocessed_texts
+            else:
+                preprocessed_texts = 'sample'
 
-            wb = self.make_number_map_of_similar_sentence(normalized_texts)
-            wb.save('tmp/xlsx/wb.xlsx')
-            on_off_wb = self.number_map_2_on_off_map(wb)
-            on_off_wb.save('tmp/xlsx/on_off_wb.xlsx')
+            self.map_service.map(material_texts_dictionary, learning_standard_list, characterization_method,
+                                 mapping_method)
 
-            # gensimに関する処理
-            # 辞書作成、保存
-            dictionary = corpora.Dictionary(normalized_texts)
-            # textsをbowしたコーパスを作成、保存
-            corpus = list(map(dictionary.doc2bow, normalized_texts))
-            # tf_idf modelの生成
-            model = models.TfidfModel(corpus)
-            # corpusへのモデル適用
-            corpus_tf_idf = model[corpus]
+            # power pointが来た時の処理
+            # if selected_material:
+            #     destination = open('tmp/pptx/tmp.pptx', 'wb')
+            #     for chunk in selected_material.chunks():
+            #         destination.write(chunk)
+            #     prs = Presentation('tmp/pptx/tmp.pptx')
 
-            # id->単語へ変換
-            texts_tf_idf = []
-            for doc in corpus_tf_idf:
-                text_tf_idf = []
-                for word in doc:
-                    text_tf_idf.append([dictionary[word[0]], word[1]])
-                texts_tf_idf.append(text_tf_idf)
+            # documents = self.mate_service.prs_2_documents(prs)
+            # removed_marks_documents = [self.prepro_service.remove_marks(document) for document in documents]
+            # converted_numbers_documents = [self.prepro_service.convert_numbers(document) for document in
+            #                                removed_marks_documents]
+            # extracted_texts = [self.prepro_service.extract_identified_words(document, '名詞') for document in
+            #                    converted_numbers_documents]
+            # normalized_texts = [[self.prepro_service.normalize_words(word) for word in text] for text in extracted_texts]
 
-            tf_idf_wb = self.make_number_map_of_similar_sentence_with_tf_idf(texts_tf_idf)
-            tf_idf_wb.save('tmp/xlsx/tf_idf_wb.xlsx')
-            tf_idf_on_off_wb = self.number_map_2_on_off_map(tf_idf_wb)
-            tf_idf_on_off_wb.save('tmp/xlsx/tf_idf_on_off_wb.xlsx')
+            # wb = self.make_number_map_of_similar_sentence(normalized_texts)
+            # wb.save('tmp/xlsx/wb.xlsx')
+            # on_off_wb = self.number_map_2_on_off_map(wb)
+            # on_off_wb.save('tmp/xlsx/on_off_wb.xlsx')
+            #
+            # # gensimに関する処理
+            # # 辞書作成、保存
+            # dictionary = corpora.Dictionary(normalized_texts)
+            # # textsをbowしたコーパスを作成、保存
+            # corpus = list(map(dictionary.doc2bow, normalized_texts))
+            # # tf_idf modelの生成
+            # model = models.TfidfModel(corpus)
+            # # corpusへのモデル適用
+            # corpus_tf_idf = model[corpus]
+            #
+            # # id->単語へ変換
+            # texts_tf_idf = []
+            # for doc in corpus_tf_idf:
+            #     text_tf_idf = []
+            #     for word in doc:
+            #         text_tf_idf.append([dictionary[word[0]], word[1]])
+            #     texts_tf_idf.append(text_tf_idf)
+            #
+            # tf_idf_wb = self.make_number_map_of_similar_sentence_with_tf_idf(texts_tf_idf)
+            # tf_idf_wb.save('tmp/xlsx/tf_idf_wb.xlsx')
+            # tf_idf_on_off_wb = self.number_map_2_on_off_map(tf_idf_wb)
+            # tf_idf_on_off_wb.save('tmp/xlsx/tf_idf_on_off_wb.xlsx')
+            #
+            # # 画面表示のための処理
+            # tf_idf_ws_table = []
+            # tf_idf_ws = tf_idf_wb.worksheets[0]
+            # for row_index in range(tf_idf_ws.max_row):
+            #     row = [cell.value for cell in tuple(tf_idf_ws.rows)[row_index]]
+            #     tf_idf_ws_table.append(row)
+            #
+            # # 処理時間の計算
+            # end_time = time.time()
+            # processing_time = end_time - start_time
+            #
+            # with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
+            #     error_word_list = file.readlines()
+            #
+            # e = evaluation_view.EvaluationView()
+            # evaluation_dictionary = e.evaluate(wb)
+            #
+            # d = {
+            #     'form': mapping_form,
+            #     'mapping_file': mapping_file,
+            #     'power_point_processing': power_point_processing,
+            #     'tf_idf_ws_table': tf_idf_ws_table,
+            #     'processing_time': processing_time,
+            #     'error_word_list': error_word_list,
+            #     'evaluation_dictionary': evaluation_dictionary,
+            # }
+            # power pointの処理ここまで
 
-            # 画面表示のための処理
-            tf_idf_ws_table = []
-            tf_idf_ws = tf_idf_wb.worksheets[0]
-            for row_index in range(tf_idf_ws.max_row):
-                row = [cell.value for cell in tuple(tf_idf_ws.rows)[row_index]]
-                tf_idf_ws_table.append(row)
-
-            # 処理時間の計算
-            end_time = time.time()
-            processing_time = end_time - start_time
-
-            with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
-                error_word_list = file.readlines()
-
-            e = evaluation_view.EvaluationView()
-            evaluation_dictionary = e.evaluate(wb)
-
-            d = {
-                'form': embedding_form,
-                'mapping_file': mapping_file,
-                'power_point_processing': power_point_processing,
-                'tf_idf_ws_table': tf_idf_ws_table,
-                'processing_time': processing_time,
-                'error_word_list': error_word_list,
-                'evaluation_dictionary': evaluation_dictionary,
+            mapping_dictionary = {
+                'form': mapping_form,
+                'material_format': material_format,
+                'material_type': material_type,
+                'selected_material': selected_material,
+                'learning_standard_type': learning_standard_type,
+                'selected_learning_standard': selected_learning_standard,
+                'characterization_method': characterization_method,
+                'mapping_method': mapping_method,
+                'weighting': weighting,
             }
 
-            return render(request, 'research/mapping.html', d)
+            return render(request, 'research/mapping.html', mapping_dictionary)
 
         else:
             d = {
-                'form': embedding_form,
+                'form': mapping_form,
             }
             return render(request, 'research/mapping.html', d)
 
@@ -128,7 +171,7 @@ class MappingView(View):
         # スライドをsentence_listにする
         words = [flatter for inner in texts for flatter in inner]  # 1次元リスト、とりあえずwordsはdocumentsを全て単語にしたものとする
 
-        skill_wb = self.ex_service.get_skill_wb()
+        skill_wb = self.ls_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -152,16 +195,16 @@ class MappingView(View):
                 similar_count5 = 0
                 similar_count6 = 0
                 skill_sentence = ws.cell(row=row_num, column=1).value
-                skill_word_list = self.nlp_service.document_2_text(skill_sentence)
+                skill_word_list = self.prepro_service.document_2_text(skill_sentence)
 
                 # 1つのスキルの単語で回す
                 for skill_word in skill_word_list:
-                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    skill_vec = self.char_service.word_2_vec(skill_word)
                     if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
                         continue
                     # 1つのスライドの全ての単語で回す
                     for word in words:
-                        prs_vec = self.embed_service.word_2_vec(word)
+                        prs_vec = self.char_service.word_2_vec(word)
                         if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
                             continue
                         similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
@@ -224,7 +267,7 @@ class MappingView(View):
         """
 
         words_with_tfidf = [flatter for inner in texts_with_tfidf for flatter in inner]
-        skill_wb = self.ex_service.get_skill_wb()
+        skill_wb = self.ls_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -248,16 +291,16 @@ class MappingView(View):
                 similar_count5 = 0
                 similar_count6 = 0
                 skill_document = ws.cell(row=row_num, column=1).value
-                skill_text = self.nlp_service.preprocess_document(skill_document)
+                skill_text = self.prepro_service.preprocess_document(skill_document)
 
                 # 1つのスキルの単語で回す
                 for skill_word in skill_text:
-                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    skill_vec = self.char_service.word_2_vec(skill_word)
                     if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
                         continue
                     # 1つのスライドの全ての単語で回す
                     for word_with_tfidf in words_with_tfidf:
-                        prs_vec = self.embed_service.word_2_vec(word_with_tfidf[0])
+                        prs_vec = self.char_service.word_2_vec(word_with_tfidf[0])
                         if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
                             continue
                         similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
@@ -312,7 +355,7 @@ class MappingView(View):
         """
 
         words_with_tfidf = [flatter for inner in texts_with_tfidf for flatter in inner]
-        skill_wb = self.ex_service.get_skill_wb()
+        skill_wb = self.ls_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -333,16 +376,16 @@ class MappingView(View):
                 print("row_num: {0} / {1}".format(row_num, ws.max_row))
                 similar_score = 0
                 skill_document = ws.cell(row=row_num, column=1).value
-                skill_text = self.nlp_service.preprocess_document(skill_document)
+                skill_text = self.prepro_service.preprocess_document(skill_document)
 
                 # 1つのスキルの単語で回す
                 for skill_word in skill_text:
-                    skill_vec = self.embed_service.word_2_vec(skill_word)
+                    skill_vec = self.char_service.word_2_vec(skill_word)
                     if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
                         continue
                     # 1つのスライドの全ての単語で回す
                     for word_with_tfidf in words_with_tfidf:
-                        prs_vec = self.embed_service.word_2_vec(word_with_tfidf[0])
+                        prs_vec = self.char_service.word_2_vec(word_with_tfidf[0])
                         if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
                             continue
                         similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
@@ -497,7 +540,7 @@ class MappingView(View):
             sheet_name = "評価項目抜粋(83)"
         elif index == 4:
             sheet_name = "評価項目(293)"
-        correct_wb = self.ex_service.get_correct_wb()
+        correct_wb = self.ls_service.get_correct_wb()
         correct_ws = correct_wb[sheet_name]
 
         # 類似文章の閾値で回す

@@ -13,40 +13,40 @@ from sklearn.model_selection import train_test_split
 from gensim import models
 from scipy import spatial
 
-from research.service import embedding_service
-from research.service import power_point_service, excel_service, nlp_service
+from research.service import characterization_service
+from research.service import material_service, learning_standard_service, preprocessing_service
 from ..models import ITSSCategoryLectureByML, ITSSCategory, ITSSCategoryLectureByNLP
 from ..models import CorrectMap
 
-from ..forms import EmbeddingForm
+from ..forms import MappingForm
 
-pp_service = power_point_service.PowerPointService()
-ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
-                                        "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
-nlp_service = nlp_service.NlpService()
-embed_service_learned = embedding_service.EmbeddingService('research/static/data/bin_model.vec')
+mate_service = material_service.MaterialService()
+learning_standard_service = learning_standard_service.LearningStandardService()
+prepro_service = preprocessing_service.PreprocessingService()
+# char_service_learned = characterization_service.CharacterizationService('research/static/data/bin_model.vec')
+char_service_learned = characterization_service.CharacterizationService()
 
 trained_model = gensim.models.KeyedVectors.load_word2vec_format('research/static/data/bin_model.vec', binary=True)
 
 
 def one_hot_ml(request):
     if not os.path.exists('tmp/np/data_train_bow_all.npy'):
-        k4_documents_list = pp_service.load_by_directory('research/static/data/pptx/K4')
-        k6_documents_list = pp_service.load_by_directory('research/static/data/pptx/K6')
-        # k5_documents_list = self.pp_service.load_by_directory('research/static/data/pptx/K5')
-        k7_documents_list = pp_service.load_by_directory('research/static/data/pptx/K7')
-        k8_documents_list = pp_service.load_by_directory('research/static/data/pptx/K8')
-        k9_documents_list = pp_service.load_by_directory('research/static/data/pptx/K9')
-        k10_documents_list = pp_service.load_by_directory('research/static/data/pptx/K10')
-        # k11_documents_list = pp_service.load_by_directory('research/static/data/pptx/K11')
-        k12_documents_list = pp_service.load_by_directory('research/static/data/pptx/K12')
-        k13_documents_list = pp_service.load_by_directory('research/static/data/pptx/K13')
-        k14_documents_list = pp_service.load_by_directory('research/static/data/pptx/K14')
-        k15_documents_list = pp_service.load_by_directory('research/static/data/pptx/K15')
-        k16_documents_list = pp_service.load_by_directory('research/static/data/pptx/K16')
-        k17_documents_list = pp_service.load_by_directory('research/static/data/pptx/K17')
-        k18_documents_list = pp_service.load_by_directory('research/static/data/pptx/K18')
-        k19_documents_list = pp_service.load_by_directory('research/static/data/pptx/K19')
+        k4_documents_list = mate_service.load_by_directory('research/static/data/pptx/K4')
+        k6_documents_list = mate_service.load_by_directory('research/static/data/pptx/K6')
+        # k5_documents_list = self.mate_service.load_by_directory('research/static/data/pptx/K5')
+        k7_documents_list = mate_service.load_by_directory('research/static/data/pptx/K7')
+        k8_documents_list = mate_service.load_by_directory('research/static/data/pptx/K8')
+        k9_documents_list = mate_service.load_by_directory('research/static/data/pptx/K9')
+        k10_documents_list = mate_service.load_by_directory('research/static/data/pptx/K10')
+        # k11_documents_list = mate_service.load_by_directory('research/static/data/pptx/K11')
+        k12_documents_list = mate_service.load_by_directory('research/static/data/pptx/K12')
+        k13_documents_list = mate_service.load_by_directory('research/static/data/pptx/K13')
+        k14_documents_list = mate_service.load_by_directory('research/static/data/pptx/K14')
+        k15_documents_list = mate_service.load_by_directory('research/static/data/pptx/K15')
+        k16_documents_list = mate_service.load_by_directory('research/static/data/pptx/K16')
+        k17_documents_list = mate_service.load_by_directory('research/static/data/pptx/K17')
+        k18_documents_list = mate_service.load_by_directory('research/static/data/pptx/K18')
+        k19_documents_list = mate_service.load_by_directory('research/static/data/pptx/K19')
 
         all_documents_list = k4_documents_list + k6_documents_list + k7_documents_list + k8_documents_list \
                              + k9_documents_list + k10_documents_list + k12_documents_list + k13_documents_list \
@@ -387,10 +387,10 @@ def one_hot_ml(request):
     print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
     print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))
 
-    embedding_form = EmbeddingForm()
+    mapping_form = MappingForm()
 
     d = {
-        'form': embedding_form,
+        'form': mapping_form,
         'ml_kind': 'BoWによるML',
         'tn': tn_all,
         'fp': fp_all,
@@ -694,10 +694,10 @@ def vec_average_ml(request):
     print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
     print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))
 
-    embedding_form = EmbeddingForm()
+    mapping_form = MappingForm()
 
     d = {
-        'form': embedding_form,
+        'form': mapping_form,
         'ml_kind': 'embedによるML',
         'tn': tn_all,
         'fp': fp_all,
@@ -713,22 +713,22 @@ def vec_average_ml(request):
 
 def make_embed_ml(request):
     if not os.path.exists('tmp/txt/all_words.txt') or not os.path.exists('tmp/np/data_train_make_embed_all.npy'):
-        k4_documents_list = pp_service.load_by_directory('research/static/data/pptx/K4')
-        # k5_documents_list = pp_service.load_by_directory('research/static/data/pptx/K5')
-        k6_documents_list = pp_service.load_by_directory('research/static/data/pptx/K6')
-        k7_documents_list = pp_service.load_by_directory('research/static/data/pptx/K7')
-        k8_documents_list = pp_service.load_by_directory('research/static/data/pptx/K8')
-        k9_documents_list = pp_service.load_by_directory('research/static/data/pptx/K9')
-        k10_documents_list = pp_service.load_by_directory('research/static/data/pptx/K10')
-        # k11_documents_list = pp_service.load_by_directory('research/static/data/pptx/K11')
-        k12_documents_list = pp_service.load_by_directory('research/static/data/pptx/K12')
-        k13_documents_list = pp_service.load_by_directory('research/static/data/pptx/K13')
-        k14_documents_list = pp_service.load_by_directory('research/static/data/pptx/K14')
-        k15_documents_list = pp_service.load_by_directory('research/static/data/pptx/K15')
-        k16_documents_list = pp_service.load_by_directory('research/static/data/pptx/K16')
-        k17_documents_list = pp_service.load_by_directory('research/static/data/pptx/K17')
-        k18_documents_list = pp_service.load_by_directory('research/static/data/pptx/K18')
-        k19_documents_list = pp_service.load_by_directory('research/static/data/pptx/K19')
+        k4_documents_list = mate_service.load_by_directory('research/static/data/pptx/K4')
+        # k5_documents_list = mate_service.load_by_directory('research/static/data/pptx/K5')
+        k6_documents_list = mate_service.load_by_directory('research/static/data/pptx/K6')
+        k7_documents_list = mate_service.load_by_directory('research/static/data/pptx/K7')
+        k8_documents_list = mate_service.load_by_directory('research/static/data/pptx/K8')
+        k9_documents_list = mate_service.load_by_directory('research/static/data/pptx/K9')
+        k10_documents_list = mate_service.load_by_directory('research/static/data/pptx/K10')
+        # k11_documents_list = mate_service.load_by_directory('research/static/data/pptx/K11')
+        k12_documents_list = mate_service.load_by_directory('research/static/data/pptx/K12')
+        k13_documents_list = mate_service.load_by_directory('research/static/data/pptx/K13')
+        k14_documents_list = mate_service.load_by_directory('research/static/data/pptx/K14')
+        k15_documents_list = mate_service.load_by_directory('research/static/data/pptx/K15')
+        k16_documents_list = mate_service.load_by_directory('research/static/data/pptx/K16')
+        k17_documents_list = mate_service.load_by_directory('research/static/data/pptx/K17')
+        k18_documents_list = mate_service.load_by_directory('research/static/data/pptx/K18')
+        k19_documents_list = mate_service.load_by_directory('research/static/data/pptx/K19')
 
         all_documents_list = k4_documents_list + k6_documents_list + k7_documents_list + k8_documents_list \
                              + k9_documents_list + k10_documents_list + k12_documents_list + k13_documents_list \
@@ -829,10 +829,10 @@ def make_embed_ml(request):
     print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
     print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))
 
-    embedding_form = EmbeddingForm()
+    mapping_form = MappingForm()
 
     d = {
-        'form': embedding_form,
+        'form': mapping_form,
         'ml_kind': 'embedによるML',
         'tn': tn_all,
         'fp': fp_all,
@@ -847,22 +847,22 @@ def make_embed_ml(request):
 
 def add_embed_ml(request):
     if not os.path.exists('tmp/np/data_train_add_embed_all.npy'):
-        # k4_documents_list = pp_service.load_by_directory('research/static/data/pptx/K4')
-        # # k5_documents_list = pp_service.load_by_directory('research/static/data/pptx/K5')
-        # k6_documents_list = pp_service.load_by_directory('research/static/data/pptx/K6')
-        # k7_documents_list = pp_service.load_by_directory('research/static/data/pptx/K7')
-        # k8_documents_list = pp_service.load_by_directory('research/static/data/pptx/K8')
-        # k9_documents_list = pp_service.load_by_directory('research/static/data/pptx/K9')
-        # k10_documents_list = pp_service.load_by_directory('research/static/data/pptx/K10')
-        # # k11_documents_list = pp_service.load_by_directory('research/static/data/pptx/K11')
-        # k12_documents_list = pp_service.load_by_directory('research/static/data/pptx/K12')
-        # k13_documents_list = pp_service.load_by_directory('research/static/data/pptx/K13')
-        # k14_documents_list = pp_service.load_by_directory('research/static/data/pptx/K14')
-        # k15_documents_list = pp_service.load_by_directory('research/static/data/pptx/K15')
-        # k16_documents_list = pp_service.load_by_directory('research/static/data/pptx/K16')
-        # k17_documents_list = pp_service.load_by_directory('research/static/data/pptx/K17')
-        # k18_documents_list = pp_service.load_by_directory('research/static/data/pptx/K18')
-        # k19_documents_list = pp_service.load_by_directory('research/static/data/pptx/K19')
+        # k4_documents_list = mate_service.load_by_directory('research/static/data/pptx/K4')
+        # # k5_documents_list = mate_service.load_by_directory('research/static/data/pptx/K5')
+        # k6_documents_list = mate_service.load_by_directory('research/static/data/pptx/K6')
+        # k7_documents_list = mate_service.load_by_directory('research/static/data/pptx/K7')
+        # k8_documents_list = mate_service.load_by_directory('research/static/data/pptx/K8')
+        # k9_documents_list = mate_service.load_by_directory('research/static/data/pptx/K9')
+        # k10_documents_list = mate_service.load_by_directory('research/static/data/pptx/K10')
+        # # k11_documents_list = mate_service.load_by_directory('research/static/data/pptx/K11')
+        # k12_documents_list = mate_service.load_by_directory('research/static/data/pptx/K12')
+        # k13_documents_list = mate_service.load_by_directory('research/static/data/pptx/K13')
+        # k14_documents_list = mate_service.load_by_directory('research/static/data/pptx/K14')
+        # k15_documents_list = mate_service.load_by_directory('research/static/data/pptx/K15')
+        # k16_documents_list = mate_service.load_by_directory('research/static/data/pptx/K16')
+        # k17_documents_list = mate_service.load_by_directory('research/static/data/pptx/K17')
+        # k18_documents_list = mate_service.load_by_directory('research/static/data/pptx/K18')
+        # k19_documents_list = mate_service.load_by_directory('research/static/data/pptx/K19')
         #
         # all_documents_list = k4_documents_list + k6_documents_list + k7_documents_list + k8_documents_list \
         #                      + k9_documents_list + k10_documents_list + k12_documents_list + k13_documents_list \
@@ -986,10 +986,10 @@ def add_embed_ml(request):
     print('tn:{0}, fp:{1}, fn:{2}, tp:{3}'.format(tn_all, fp_all, fn_all, tp_all))
     print('precision:{0}, recall:{1}, f_measure:{2}'.format(precision, recall, f_measure))
 
-    embedding_form = EmbeddingForm()
+    mapping_form = MappingForm()
 
     d = {
-        'form': embedding_form,
+        'form': mapping_form,
         'ml_kind': 'embedによるML',
         'tn': tn_all,
         'fp': fp_all,
@@ -1012,43 +1012,43 @@ def preprocessing(documents):
         前処理をしたtexts(単語の2次元リスト)
     """
     # 文書の前処理
-    # texts = self.nlp_service.documents_2_texts(documents)
+    # texts = self.prepro_service.documents_2_texts(documents)
     # documents = documents.remove('')
     documents = [document for document in documents if document != '']
-    removed_marks_documents = [nlp_service.remove_marks(document) for document in documents]
-    converted_numbers_documents = [nlp_service.convert_numbers(document) for document in
+    removed_marks_documents = [prepro_service.remove_marks(document) for document in documents]
+    converted_numbers_documents = [prepro_service.convert_numbers(document) for document in
                                    removed_marks_documents]
-    extracted_texts = [nlp_service.extract_identified_words(document, '名詞') for document in
+    extracted_texts = [prepro_service.extract_identified_words(document, '名詞') for document in
                        converted_numbers_documents if
-                       nlp_service.extract_identified_words(document, '名詞') != '']
+                       prepro_service.extract_identified_words(document, '名詞') != '']
     # ストップワードの処理、これは独立させたい
     stop_words = ['cid', '0', '00', '000', '0000', '00000', '000000', '0000000', '00000000', '000000000',
                   '0000000000', '00000000000', '000000000000', '0000000000000', '00000000000000', '000000000000000',
                   '0000000000000000', '00000000000000000', '000000000000000000', '0000000000000000000000000']
     extracted_texts_without_stop_word = [[word for word in extracted_text if word not in stop_words] for
                                          extracted_text in extracted_texts]
-    normalized_texts = [[nlp_service.normalize_words(word) for word in text] for text in
+    normalized_texts = [[prepro_service.normalize_words(word) for word in text] for text in
                         extracted_texts_without_stop_word]
     return normalized_texts
 
 
 def make_data_train_by_embed(model):
-    k4_documents_list = pp_service.load_by_directory('research/static/data/pptx/K4')
-    # k5_documents_list = self.pp_service.load_by_directory('research/static/data/pptx/K5')
-    k6_documents_list = pp_service.load_by_directory('research/static/data/pptx/K6')
-    k7_documents_list = pp_service.load_by_directory('research/static/data/pptx/K7')
-    k8_documents_list = pp_service.load_by_directory('research/static/data/pptx/K8')
-    k9_documents_list = pp_service.load_by_directory('research/static/data/pptx/K9')
-    k10_documents_list = pp_service.load_by_directory('research/static/data/pptx/K10')
-    # k11_documents_list = pp_service.load_by_directory('research/static/data/pptx/K11')
-    k12_documents_list = pp_service.load_by_directory('research/static/data/pptx/K12')
-    k13_documents_list = pp_service.load_by_directory('research/static/data/pptx/K13')
-    k14_documents_list = pp_service.load_by_directory('research/static/data/pptx/K14')
-    k15_documents_list = pp_service.load_by_directory('research/static/data/pptx/K15')
-    k16_documents_list = pp_service.load_by_directory('research/static/data/pptx/K16')
-    k17_documents_list = pp_service.load_by_directory('research/static/data/pptx/K17')
-    k18_documents_list = pp_service.load_by_directory('research/static/data/pptx/K18')
-    k19_documents_list = pp_service.load_by_directory('research/static/data/pptx/K19')
+    k4_documents_list = mate_service.load_by_directory('research/static/data/pptx/K4')
+    # k5_documents_list = self.mate_service.load_by_directory('research/static/data/pptx/K5')
+    k6_documents_list = mate_service.load_by_directory('research/static/data/pptx/K6')
+    k7_documents_list = mate_service.load_by_directory('research/static/data/pptx/K7')
+    k8_documents_list = mate_service.load_by_directory('research/static/data/pptx/K8')
+    k9_documents_list = mate_service.load_by_directory('research/static/data/pptx/K9')
+    k10_documents_list = mate_service.load_by_directory('research/static/data/pptx/K10')
+    # k11_documents_list = mate_service.load_by_directory('research/static/data/pptx/K11')
+    k12_documents_list = mate_service.load_by_directory('research/static/data/pptx/K12')
+    k13_documents_list = mate_service.load_by_directory('research/static/data/pptx/K13')
+    k14_documents_list = mate_service.load_by_directory('research/static/data/pptx/K14')
+    k15_documents_list = mate_service.load_by_directory('research/static/data/pptx/K15')
+    k16_documents_list = mate_service.load_by_directory('research/static/data/pptx/K16')
+    k17_documents_list = mate_service.load_by_directory('research/static/data/pptx/K17')
+    k18_documents_list = mate_service.load_by_directory('research/static/data/pptx/K18')
+    k19_documents_list = mate_service.load_by_directory('research/static/data/pptx/K19')
 
     all_documents_list = k4_documents_list + k6_documents_list + k7_documents_list + k8_documents_list \
                          + k9_documents_list + k10_documents_list + k12_documents_list + k13_documents_list \
@@ -1089,7 +1089,7 @@ def make_data_train_by_embed(model):
     for slide in slide_list:
         vector_list = []
         for word in slide:
-            vector_list.append(embed_service_learned.word_2_vec(word, model).tolist())
+            vector_list.append(char_service_learned.word_2_vec(word, model).tolist())
         slide_vector_list.append(vector_list)
 
     print('92 = {}'.format(len(slide_vector_list)))
@@ -1111,7 +1111,7 @@ def make_data_train_by_embed(model):
     #     for text in texts:
     #         for word in text:
     #             # print(word)
-    #             texts_vector_list.append(self.embed_service.word_2_vec(word))
+    #             texts_vector_list.append(self.char_service.word_2_vec(word))
     #     all_texts_vector_list.append(texts_vector_list)
     #
     # np_all_texts_vector_list = np.array(all_texts_vector_list)
@@ -1192,22 +1192,22 @@ def make_data_train_by_embed(model):
 
 
 def map_with_trained_embed_model(request):
-    k4_documents_list = pp_service.load_by_directory('research/static/data/pptx/K4')
-    # k5_documents_list = pp_service.load_by_directory('research/static/data/pptx/K5')
-    k6_documents_list = pp_service.load_by_directory('research/static/data/pptx/K6')
-    k7_documents_list = pp_service.load_by_directory('research/static/data/pptx/K7')
-    k8_documents_list = pp_service.load_by_directory('research/static/data/pptx/K8')
-    k9_documents_list = pp_service.load_by_directory('research/static/data/pptx/K9')
-    k10_documents_list = pp_service.load_by_directory('research/static/data/pptx/K10')
-    # k11_documents_list = pp_service.load_by_directory('research/static/data/pptx/K11')
-    k12_documents_list = pp_service.load_by_directory('research/static/data/pptx/K12')
-    k13_documents_list = pp_service.load_by_directory('research/static/data/pptx/K13')
-    k14_documents_list = pp_service.load_by_directory('research/static/data/pptx/K14')
-    k15_documents_list = pp_service.load_by_directory('research/static/data/pptx/K15')
-    k16_documents_list = pp_service.load_by_directory('research/static/data/pptx/K16')
-    k17_documents_list = pp_service.load_by_directory('research/static/data/pptx/K17')
-    k18_documents_list = pp_service.load_by_directory('research/static/data/pptx/K18')
-    k19_documents_list = pp_service.load_by_directory('research/static/data/pptx/K19')
+    k4_documents_list = mate_service.load_by_directory('research/static/data/pptx/K4')
+    # k5_documents_list = mate_service.load_by_directory('research/static/data/pptx/K5')
+    k6_documents_list = mate_service.load_by_directory('research/static/data/pptx/K6')
+    k7_documents_list = mate_service.load_by_directory('research/static/data/pptx/K7')
+    k8_documents_list = mate_service.load_by_directory('research/static/data/pptx/K8')
+    k9_documents_list = mate_service.load_by_directory('research/static/data/pptx/K9')
+    k10_documents_list = mate_service.load_by_directory('research/static/data/pptx/K10')
+    # k11_documents_list = mate_service.load_by_directory('research/static/data/pptx/K11')
+    k12_documents_list = mate_service.load_by_directory('research/static/data/pptx/K12')
+    k13_documents_list = mate_service.load_by_directory('research/static/data/pptx/K13')
+    k14_documents_list = mate_service.load_by_directory('research/static/data/pptx/K14')
+    k15_documents_list = mate_service.load_by_directory('research/static/data/pptx/K15')
+    k16_documents_list = mate_service.load_by_directory('research/static/data/pptx/K16')
+    k17_documents_list = mate_service.load_by_directory('research/static/data/pptx/K17')
+    k18_documents_list = mate_service.load_by_directory('research/static/data/pptx/K18')
+    k19_documents_list = mate_service.load_by_directory('research/static/data/pptx/K19')
 
     all_document_list = k4_documents_list + k6_documents_list + k7_documents_list + k8_documents_list \
                         + k9_documents_list + k10_documents_list + k12_documents_list + k13_documents_list \
@@ -1242,10 +1242,10 @@ def map_with_trained_embed_model(request):
         tp_all += tp
     precision, recall, f_measure = calculate_evaluation(tn_all, fp_all, fn_all, tp_all)
 
-    embedding_form = EmbeddingForm()
+    mapping_form = MappingForm()
 
     d = {
-        'form': embedding_form,
+        'form': mapping_form,
         'ml_kind': '学習済みモデル',
         'precision': precision,
         'recall': recall,
@@ -1289,16 +1289,16 @@ def predict_with_trained_embed_model(texts):
         print("row_num: {0} / {1}".format(category.id, 13))
         similar_count = 0
         skill_document = category.category
-        skill_text = nlp_service.preprocess_document(skill_document)
+        skill_text = prepro_service.preprocess_document(skill_document)
 
         # 1つのスキルの単語で回す
         for skill_word in skill_text:
-            skill_vec = embed_service_learned.word_2_vec(skill_word, trained_model)
+            skill_vec = char_service_learned.word_2_vec(skill_word, trained_model)
             if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
                 continue
             # 1つのスライドの全ての単語で回す
             for word_with_tfidf in words_with_tfidf:
-                prs_vec = embed_service_learned.word_2_vec(word_with_tfidf[0], trained_model)
+                prs_vec = char_service_learned.word_2_vec(word_with_tfidf[0], trained_model)
                 if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
                     continue
                 similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)

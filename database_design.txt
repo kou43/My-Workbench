@@ -1,0 +1,63 @@
+# Category テーブル
+
+- Category ID**, Category名
+
+# lecture テーブル
+
+- lecture ID**, lecture名
+
+# category - lecture by nlp テーブル
+
+- category-lecture by nlp ID**, category ID*, lecture ID*
+
+# category - lecture by ml テーブル
+
+- category-lecture by ml ID**, category ID*, lecture ID*
+
+
+# content テーブル
+
+- content ID**, content, lecture ID*
+
+
+──────────最終的には以下になるはず──────────
+
+
+# Category テーブル
+
+- Category ID**, Category名
+
+# Subcategory テーブル
+
+- Subcategory ID**, Subcategory名, Category ID*
+
+# Further subcategory テーブル
+
+- Further subcategory ID**, Further Subcategory名, Subcategory ID*, Main evaluation item ID*
+
+# Evaluation item テーブル
+
+- Evaluation item ID**, Evaluation item, Evaluation内容
+
+# Main evaluation item テーブル(サブ)
+
+- Main evaluation item ID**, Evaluation item ID*
+
+# Sub evaluation item テーブル(サブ)
+
+- Sub evaluation item ID**, Evaluation item ID*, Further subcategory ID*
+
+# lecture テーブル
+
+- lecture ID**, lecture名
+
+# evaluation item - lecture テーブル
+
+- item-lecture ID**, Evaluation item ID*, lecture ID*
+
+# content テーブル
+
+- content ID**, content, lecture ID*
+
+**：主キー
+*: 外部キー

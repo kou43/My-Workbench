@@ -43,15 +43,15 @@ urlpatterns = [
     path('dictionary/add/', database_views.dictionary_edit, name='dictionary_add'),
     path('dictionary/mod/<int:database_dictionary_id>/', database_views.dictionary_edit, name='dictionary_mod'),
     path('dictionary/del/<int:database_dictionary_id>/', database_views.dictionary_del, name='dictionary_del'),
-    path('dictionary/make/', database_views.make_dictionary, name='make_dictionary'),
+    path('dictionary/make/', database_views.dictionary_make, name='make_dictionary'),
     path('dictionary/del/all', database_views.dictionary_del_all, name='dictionary_del_all'),
 
     # データベース確認関係(database_views)
     path('itss_category/', database_views.ITSS_category, name='itss_category'),
     path('lecture_list/', database_views.lecture_list, name='lecture_list'),
-    path('correct_map/', database_views.correct_map, name='correct_map'),
-    path('make_correct_map/', database_views.make_correct_map, name='make_correct_map'),
-    path('del_correct_map/', database_views.del_correct_map, name='del_correct_map'),
+    path('correct_map/', database_views.correct_map_list, name='correct_map'),
+    path('make_correct_map/', database_views.correct_map_make, name='make_correct_map'),
+    path('del_correct_map/', database_views.correct_map_del_all, name='del_correct_map'),
 
     # ここからclass view
     path('mapping/', MappingView.as_view(), name='mapping'),

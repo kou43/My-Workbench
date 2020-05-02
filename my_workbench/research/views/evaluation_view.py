@@ -4,14 +4,13 @@ from openpyxl import load_workbook
 from sklearn.metrics import confusion_matrix
 
 from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap
-from research.service import power_point_service, excel_service, nlp_service
+from research.service import material_service, learning_standard_service, preprocessing_service
 
 
 class EvaluationView(View):
-    pp_service = power_point_service.PowerPointService()
-    ex_service = excel_service.ExcelService("research/static/data/xlsx/ITSS+_skill.xlsx",
-                                            "research/static/data/xlsx/ITSS+_correct_mine.xlsx")
-    nlp_service = nlp_service.NlpService()
+    mate_service = material_service.MaterialService()
+    ls_service = learning_standard_service.LearningStandardService()
+    prepro_service = preprocessing_service.PreprocessingService()
 
     def get(self, request):
         wb = load_workbook("tmp/xlsx/on_off_wb.xlsx")
@@ -195,7 +194,7 @@ class EvaluationView(View):
             sheet_name = "評価項目抜粋(83)"
         elif index == 4:
             sheet_name = "評価項目(293)"
-        correct_wb = self.ex_service.get_correct_wb()
+        correct_wb = self.ls_service.get_correct_wb()
         correct_ws = correct_wb[sheet_name]
 
         result_dictionary_list = []

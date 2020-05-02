@@ -1,25 +1,20 @@
 import gensim
 import numpy as np
 
+model = gensim.models.KeyedVectors.load_word2vec_format(
+    'research/static/data/model/embedding_model/bin_model.vec', binary=True)
 
-class EmbeddingService:
+
+# self.model = gensim.models.KeyedVectors.load_word2vec_format('research/my_api/data/entity_vector.model.bin',
+#                                                              binary=True)
+
+class CharacterizationService:
     """
-    分散表現に関する操作を行う
-
-    Attributes:
-        model: ベクトルモデル
+    特徴化に関する操作を行う
     """
 
-    def __init__(self, model_path):
-        """
-        Args:
-            model_path (str): ベクトルモデルのパス
-        """
-        self.model = gensim.models.KeyedVectors.load_word2vec_format(model_path, binary=True)
-        # self.model = gensim.models.KeyedVectors.load_word2vec_format('research/my_api/data/entity_vector.model.bin',
-        #                                                              binary=True)
-
-    def word_2_vec(self, word, model):
+    @staticmethod
+    def word_2_vec(word):
         """
         エラー単語を別処理しながら単語をベクトルに変換する
         Args:
