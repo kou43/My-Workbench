@@ -1,25 +1,17 @@
-import time
-
 import numpy as np
 from django.shortcuts import render
 from django.views import View
-from gensim import corpora
-from gensim import models
-from pptx import Presentation
+from openpyxl import load_workbook
 from scipy import spatial
 
-from ..forms import MappingForm
 from research.service import characterization_service
-from research.service import material_service, learning_standard_service, preprocessing_service, mapping_service
-from ..views import evaluation_view
+from research.service import preprocessing_service, mapping_service
+from ..forms import MappingForm
 
 
 class MappingView(View):
-    mate_service = material_service.MaterialService()
-    ls_service = learning_standard_service.LearningStandardService()
     prepro_service = preprocessing_service.PreprocessingService()
     char_service = characterization_service.CharacterizationService()
-    # char_service = characterization_service.CharacterizationService('research/static/data/bin_model.vec')
     map_service = mapping_service.MappingService()
 
     @staticmethod
@@ -31,7 +23,6 @@ class MappingView(View):
         return render(request, 'research/mapping.html', d)
 
     def post(self, request):
-        start_time = time.time()
         mapping_form = MappingForm(request.POST, request.FILES or None)
         if mapping_form.is_valid():
             material_format = mapping_form.cleaned_data['material_format']
@@ -43,26 +34,63 @@ class MappingView(View):
             mapping_method = mapping_form.cleaned_data['mapping_method']
             weighting = mapping_form.cleaned_data['weighting']
 
-            # 教材と学習基準のパスを設定
-            if learning_standard_type == 'select':
-                learning_standard_path = ''
-            learning_standard_list = ['sample']
-
+            # 教材の呼び出し
             material_texts_dictionary = {}
             if material_type == 'select':
-                destination = open('tmp/pptx/tmp.pptx', 'wb')
-                for chunk in selected_material.chunks():
-                    destination.write(chunk)
-                material_path = 'tmp/pptx/tmp.pptx'
-                # documentsはdictionaryにするの…？documents_dictionary？
+                material_name = str(selected_material)
+                material_path = ''
+                if material_name[-5:] == '.pptx':
+                    destination = open('tmp/material/selected_material.pptx', 'wb')
+                    material_path = 'tmp/material/selected_material.pptx'
+                    for chunk in selected_material.chunks():
+                        destination.write(chunk)
+                if material_name[-4:] == '.pdf':
+                    destination = open('tmp/material/selected_material.pdf', 'wb')
+                    material_path = 'tmp/material/selected_material.pdf'
+                    for chunk in selected_material.chunks():
+                        destination.write(chunk)
                 documents = self.prepro_service.load_material(material_path)
                 preprocessed_texts = self.prepro_service.preprocess(documents)
-                material_texts_dictionary['test'] = preprocessed_texts
-            else:
-                preprocessed_texts = 'sample'
+                material_texts_dictionary['selected_material'] = preprocessed_texts
+            elif material_type == 'smart_se':
+                # ここの処理はデータベースにする必要がある
+                documents_list = self.prepro_service.load_by_directory(
+                    'research/static/data/material/slide/smart_se/K4')
+                for index, documents in enumerate(documents_list):
+                    preprocessed_texts = self.prepro_service.preprocess(documents)
+                    material_texts_dictionary[index + 1] = preprocessed_texts
+            elif material_type == 'hitachi':
+                pass
 
-            self.map_service.map(material_texts_dictionary, learning_standard_list, characterization_method,
-                                 mapping_method)
+            # 学習基準の呼び出し
+            learning_standard_list = []
+            # 現在は縦に一行のエクセルファイルのactiveなwsしか対応していない
+            if learning_standard_type == 'select':
+                destination = open('tmp/learning_standard/selected_learning_standard.xlsx', 'wb')
+                for chunk in selected_learning_standard.chunks():
+                    destination.write(chunk)
+                learning_standard_path = 'tmp/learning_standard/selected_learning_standard.xlsx'
+                learning_standard_wb = load_workbook(learning_standard_path)
+                active_ws = learning_standard_wb.active
+                # スキルで回す
+                for row_num in range(1, active_ws.max_row + 1):
+                    learning_standard_list.append(active_ws.cell(row=row_num, column=1).value)
+            elif learning_standard_type == 'itss':
+                # ここの処理もデータベースに移行
+                learning_standard_wb = load_workbook('research/static/data/learning_standard/itss/ITSS+_skill.xlsx')
+                category_ws = learning_standard_wb['大分類(13)']
+                for row_num in range(1, category_ws.max_row + 1):
+                    learning_standard_list.append(category_ws.cell(row=row_num, column=1).value)
+            elif learning_standard_type == 'icd':
+                pass
+
+            # マッピングの実行
+            print('start mapping')
+            result_dictionary = self.map_service.map(material_texts_dictionary, learning_standard_list,
+                                                     characterization_method,
+                                                     mapping_method)
+            print('mapping done')
+            print('result_dictionary: ', result_dictionary)
 
             # power pointが来た時の処理
             # if selected_material:
@@ -171,7 +199,7 @@ class MappingView(View):
         # スライドをsentence_listにする
         words = [flatter for inner in texts for flatter in inner]  # 1次元リスト、とりあえずwordsはdocumentsを全て単語にしたものとする
 
-        skill_wb = self.ls_service.get_skill_wb()
+        skill_wb = self.prepro_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -267,7 +295,7 @@ class MappingView(View):
         """
 
         words_with_tfidf = [flatter for inner in texts_with_tfidf for flatter in inner]
-        skill_wb = self.ls_service.get_skill_wb()
+        skill_wb = self.prepro_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -355,7 +383,7 @@ class MappingView(View):
         """
 
         words_with_tfidf = [flatter for inner in texts_with_tfidf for flatter in inner]
-        skill_wb = self.ls_service.get_skill_wb()
+        skill_wb = self.prepro_service.get_skill_wb()
 
         # 全てのシートで行うか、時間短縮のために一つのシートで行うか
         # # シートで回す、実行時間が長い
@@ -540,7 +568,7 @@ class MappingView(View):
             sheet_name = "評価項目抜粋(83)"
         elif index == 4:
             sheet_name = "評価項目(293)"
-        correct_wb = self.ls_service.get_correct_wb()
+        correct_wb = self.prepro_service.get_correct_wb()
         correct_ws = correct_wb[sheet_name]
 
         # 類似文章の閾値で回す

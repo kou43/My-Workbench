@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Smart SE{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">Smart SE</h4>
+<a href="{% url 'research:smart_se_word_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
+<a href="{% url 'research:smart_se_word_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Smart SE ID</th>
+        <th scope="col">Word</th>
+        <th scope="col">操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if smart_se_word_list %}
+    {% for w in page_obj %}
+    <tr>
+        <th scope="row">{{ w.id }}</th>
+        <td>{{ w.smart_se_id }}</td>
+        <td>{{ w.word }}</td>
+        <td>
+            <a href="{% url 'research:smart_se_word_mod' smart_se_word_id=w.id %}"
+               class="btn btn-outline-primary btn-sm">修正</a>
+            <a href="{% url 'research:smart_se_word_del' smart_se_word_id=w.id %}"
+               class="btn btn-outline-danger btn-sm">削除</a>
+        </td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+{% endblock content %}

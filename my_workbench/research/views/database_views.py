@@ -5,151 +5,70 @@ from django.shortcuts import render
 from gensim import corpora
 from openpyxl import load_workbook
 
-from ..forms import DictionaryForm
+from ..forms import DictionaryForm, MappingEditForm, SmartSEWordForm
 from ..forms import EmbedMappingForm
 from ..forms import MlMappingForm
+from ..models import CorrectMap
 from ..models import Dictionary
-from ..models import ITSSCategory
 from ..models import ITSSCategoryLectureByML
 from ..models import ITSSCategoryLectureByNLP
-from ..models import SmartSELecture
-from ..models import CorrectMap
+from ..models import SmartSE, SmartSEWord, ITSS, Mapping
 
 
-def ITSS_category(request):
-    categories = ITSSCategory.objects.all().order_by('id')
+# 教材に関するもの
+# Smart SE
+def smart_se_list(request):
+    smart_se_list = SmartSE.objects.all().order_by('id')
     d = {
-        'test': categories,
+        'smart_se_list': smart_se_list,
     }
-    return render(request, 'research/itss_category_list.html', d)
+    return render(request, 'research/smart_se_list.html', d)
 
 
-def result_by_machine_learning(request):
-    results_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
+# Smart SE Word
+def smart_se_word_list(request):
+    smart_se_word_list = SmartSEWord.objects.all().order_by('id')
+    page_obj = paginate_query(request, smart_se_word_list, 15)
     d = {
-        'results_by_machine_learning': results_by_machine_learning,
-    }
-    return render(request, 'research/ml_mapping_list.html', d)
-
-
-def result_by_embedding(request):
-    results_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
-    d = {
-        'results_by_embedding': results_by_embedding,
-    }
-    return render(request, 'research/embed_mapping_list.html', d)
-
-
-def ml_mapping_edit(request, result_by_machine_learning_id=None):
-    if result_by_machine_learning_id:
-        result_by_machine_learning = get_object_or_404(ITSSCategoryLectureByML, pk=result_by_machine_learning_id)
-    else:
-        result_by_machine_learning = ITSSCategoryLectureByML()
-    if request.method == 'POST':
-        form = MlMappingForm(request.POST, instance=result_by_machine_learning)
-        if form.is_valid():
-            result_by_machine_learning = form.save(commit=False)
-            result_by_machine_learning.save()
-            return redirect('research:result_by_machine_learning')
-    else:
-        form = MlMappingForm(instance=result_by_machine_learning)
-    return render(request, 'research/ml_mapping_edit.html',
-                  dict(form=form, selected_id=result_by_machine_learning_id))
-
-
-def ml_mapping_del(request, result_by_machine_learning_id):
-    result_by_machine_learning = get_object_or_404(ITSSCategoryLectureByML, pk=result_by_machine_learning_id)
-    result_by_machine_learning.delete()
-    return redirect('research:result_by_machine_learning')
-
-
-def ml_mapping_del_all(request):
-    result_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
-    for result in result_by_machine_learning:
-        result.delete()
-    return redirect('research:result_by_machine_learning')
-
-
-def embed_mapping_edit(request, result_by_embedding_id=None):
-    if result_by_embedding_id:
-        result_by_embedding = get_object_or_404(ITSSCategoryLectureByNLP, pk=result_by_embedding_id)
-    else:
-        result_by_embedding = ITSSCategoryLectureByNLP()
-    if request.method == 'POST':
-        form = EmbedMappingForm(request.POST, instance=result_by_embedding)
-        if form.is_valid():
-            result_by_embedding = form.save(commit=False)
-            result_by_embedding.save()
-            return redirect('research:result_by_embedding')
-    else:
-        form = EmbedMappingForm(instance=result_by_embedding)
-    return render(request, 'research/embed_mapping_edit.html',
-                  dict(form=form, selected_id=result_by_embedding_id))
-
-
-def embed_mapping_del(request, result_by_embedding_id):
-    result_by_embedding = get_object_or_404(ITSSCategoryLectureByNLP, pk=result_by_embedding_id)
-    result_by_embedding.delete()
-    return redirect('research:result_by_embedding')
-
-
-def embed_mapping_del_all(request):
-    result_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
-    for result in result_by_embedding:
-        result.delete()
-    return redirect('research:result_by_embedding')
-
-
-def lecture_list(request):
-    lectures = SmartSELecture.objects.all().order_by('id')
-    d = {
-        'lectures': lectures,
-    }
-    return render(request, 'research/lecture_list.html', d)
-
-
-def dictionary_list(request):
-    database_dictionary = Dictionary.objects.all().order_by('id')
-    page_obj = paginate_query(request, database_dictionary, 15)
-    d = {
-        'database_dictionary': database_dictionary,
+        'smart_se_word_list': smart_se_word_list,
         'page_obj': page_obj
     }
-    return render(request, 'research/dictionary_list.html', d)
+    return render(request, 'research/smart_se_word_list.html', d)
 
 
-def dictionary_edit(request, database_dictionary_id=None):
-    if database_dictionary_id:
-        database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
+def smart_se_word_edit(request, smart_se_word_id=None):
+    if smart_se_word_id:
+        smart_se_word = get_object_or_404(SmartSEWord, pk=smart_se_word_id)
     else:
-        database_dictionary = Dictionary()
+        smart_se_word = SmartSEWord()
     if request.method == 'POST':
-        form = DictionaryForm(request.POST, instance=database_dictionary)
+        form = SmartSEWordForm(request.POST, instance=smart_se_word)
         if form.is_valid():
             print('入ってるよね')
-            database_dictionary = form.save(commit=False)
-            database_dictionary.save()
-            return redirect('research:dictionary_list')
+            smart_se_word = form.save(commit=False)
+            smart_se_word.save()
+            return redirect('research:smart_se_word_list')
     else:
-        form = DictionaryForm(instance=database_dictionary)
-    return render(request, 'research/dictionary_edit.html',
-                  dict(form=form, selected_id=database_dictionary_id))
+        form = SmartSEWordForm(instance=smart_se_word)
+    return render(request, 'research/smart_se_word_edit.html',
+                  dict(form=form, selected_id=smart_se_word_id))
 
 
-def dictionary_del(request, database_dictionary_id):
-    database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
-    database_dictionary.delete()
-    return redirect('research:dictionary_list')
+def smart_se_word_del(request, smart_se_word_id):
+    smart_se_word = get_object_or_404(SmartSEWord, pk=smart_se_word_id)
+    smart_se_word.delete()
+    return redirect('research:smart_se_word_list')
 
 
-def dictionary_del_all(request):
-    all_database_dictionary = Dictionary.objects.all().order_by('id')
-    for database_dictionary in all_database_dictionary:
-        database_dictionary.delete()
-    return redirect('research:dictionary_list')
+def smart_se_word_del_all(request):
+    smart_se_word_list = SmartSEWord.objects.all().order_by('id')
+    for smart_se_word in smart_se_word_list:
+        smart_se_word.delete()
+    return redirect('research:smart_se_word_list')
 
 
-def dictionary_make(request):
+def smart_se_word_make(request):
+    # 未修正
     dictionary = corpora.Dictionary.load_from_text('tmp/txt/dictionary.txt')
     itervalues = dictionary.itervalues()
     word_set = set()
@@ -169,45 +88,64 @@ def dictionary_make(request):
     return redirect('research:dictionary_list')
 
 
-def paginate_query(request, queryset, count):
-    paginator = Paginator(queryset, count)
-    page = request.GET.get('page')
-    try:
-        page_obj = paginator.page(page)
-    except PageNotAnInteger:
-        page_obj = paginator.page(1)
-    except EmptyPage:
-        page_obj = paginator.page(paginator.num_pages)
-    return page_obj
-
-
-def correct_map_list(request):
-    all_correct_map = CorrectMap.objects.all().order_by('id')
-    page_obj = paginate_query(request, all_correct_map, 15)
+# 学習基準に関するもの
+# ITSS
+def ITSS_list(request):
+    itss_list = ITSS.objects.all().order_by('id')
     d = {
-        "all_correct_map": all_correct_map,
+        'itss_list': itss_list,
+    }
+    return render(request, 'research/itss_list.html', d)
+
+
+# マッピング結果に関するもの
+def mapping_list(request):
+    mapping_list = Mapping.objects.all().order_by('id')
+    d = {
+        'mapping_list': mapping_list,
+    }
+    return render(request, 'research/mapping_list.html', d)
+
+
+def mapping_edit(request, mapping_id=None):
+    if mapping_id:
+        mapping_list = get_object_or_404(Mapping, pk=mapping_id)
+    else:
+        mapping_list = Mapping()
+    if request.method == 'POST':
+        form = MappingEditForm(request.POST, instance=mapping_list)
+        if form.is_valid():
+            mapping_list = form.save(commit=False)
+            mapping_list.save()
+            return redirect('research:mapping_list')
+    else:
+        form = MappingEditForm(instance=mapping_list)
+    return render(request, 'research/mapping_edit.html',
+                  dict(form=form, selected_id=mapping_id))
+
+
+def mapping_del(request, mapping_id):
+    mapping = get_object_or_404(Mapping, pk=mapping_id)
+    mapping.delete()
+    return redirect('research:mapping_list')
+
+
+def mapping_del_all(request):
+    mapping_list = Mapping.objects.all().order_by('id')
+    for mapping in mapping_list:
+        mapping.delete()
+    return redirect('research:mapping_list')
+
+
+# 正解データに関するもの
+def correct_map_list(request):
+    correct_map_list = CorrectMap.objects.all().order_by('id')
+    page_obj = paginate_query(request, correct_map_list, 15)
+    d = {
+        "correct_map_list": correct_map_list,
         "page_obj": page_obj,
     }
     return render(request, 'research/correct_map.html', d)
-
-
-# def correct_map_edit(request, correct_map_id=None):
-#     if correct_map_id:
-#         correct_map = get_object_or_404(Dictionary, pk=correct_map_id)
-#     else:
-#         correct_map = CorrectMap()
-#     if request.method == 'POST':
-#         form = CorrectMapForm(request.POST, instance=correct_map)
-#         if form.is_valid():
-#             correct_map = form.save(commit=False)
-#             correct_map.save()
-#             return redirect('research:correct_map_list')
-#     else:
-#         form = CorrectMapFOrm(instance=correct_map)
-#     return render(request, 'research/correctmap_edit_html', dict(form=form, selected_id=correct_map_id))
-
-
-# def correct_map_del(request, correct_map_id):
 
 
 def correct_map_make(request):
@@ -461,7 +399,7 @@ def correct_map_make(request):
 
     ###ここからがmakeの追記
 
-    all_lecture = SmartSELecture.objects.all().order_by('id')
+    all_lecture = SmartSE.objects.all().order_by('id')
 
     for index_l, lecture in enumerate(all_lecture):
         for index_c, cell_flg in enumerate(label_train[index_l]):
@@ -485,3 +423,244 @@ def correct_map_del_all(request):
     for correct_map in all_correct_map:
         correct_map.delete()
     return redirect('research:correct_map')
+
+
+# 学習モデルのためのdictionaryに関するもの
+def dictionary_list(request):
+    database_dictionary = Dictionary.objects.all().order_by('id')
+    page_obj = paginate_query(request, database_dictionary, 15)
+    d = {
+        'database_dictionary': database_dictionary,
+        'page_obj': page_obj
+    }
+    return render(request, 'research/dictionary_list.html', d)
+
+
+def dictionary_edit(request, database_dictionary_id=None):
+    if database_dictionary_id:
+        database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
+    else:
+        database_dictionary = Dictionary()
+    if request.method == 'POST':
+        form = DictionaryForm(request.POST, instance=database_dictionary)
+        if form.is_valid():
+            print('入ってるよね')
+            database_dictionary = form.save(commit=False)
+            database_dictionary.save()
+            return redirect('research:dictionary_list')
+    else:
+        form = DictionaryForm(instance=database_dictionary)
+    return render(request, 'research/dictionary_edit.html',
+                  dict(form=form, selected_id=database_dictionary_id))
+
+
+def dictionary_del(request, database_dictionary_id):
+    database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
+    database_dictionary.delete()
+    return redirect('research:dictionary_list')
+
+
+def dictionary_del_all(request):
+    all_database_dictionary = Dictionary.objects.all().order_by('id')
+    for database_dictionary in all_database_dictionary:
+        database_dictionary.delete()
+    return redirect('research:dictionary_list')
+
+
+def dictionary_make(request):
+    dictionary = corpora.Dictionary.load_from_text('tmp/txt/dictionary.txt')
+    itervalues = dictionary.itervalues()
+    word_set = set()
+
+    for value in itervalues:
+        word_set.add(value)
+    for word in word_set:
+        try:
+            print(word)
+            database_dictionary = Dictionary()
+            database_dictionary.lecture_id = 1
+            database_dictionary.word = word
+            database_dictionary.save()
+        except Exception as e:
+            print('error')
+
+    return redirect('research:dictionary_list')
+
+
+# ページネーションのメソッド
+def paginate_query(request, queryset, count):
+    paginator = Paginator(queryset, count)
+    page = request.GET.get('page')
+    try:
+        page_obj = paginator.page(page)
+    except PageNotAnInteger:
+        page_obj = paginator.page(1)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages)
+    return page_obj
+
+
+# 以下は過去の産物
+def result_by_machine_learning(request):
+    results_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
+    d = {
+        'results_by_machine_learning': results_by_machine_learning,
+    }
+    return render(request, 'research/ml_mapping_list.html', d)
+
+
+def result_by_embedding(request):
+    results_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
+    d = {
+        'results_by_embedding': results_by_embedding,
+    }
+    return render(request, 'research/embed_mapping_list.html', d)
+
+
+def ml_mapping_edit(request, result_by_machine_learning_id=None):
+    if result_by_machine_learning_id:
+        result_by_machine_learning = get_object_or_404(ITSSCategoryLectureByML, pk=result_by_machine_learning_id)
+    else:
+        result_by_machine_learning = ITSSCategoryLectureByML()
+    if request.method == 'POST':
+        form = MlMappingForm(request.POST, instance=result_by_machine_learning)
+        if form.is_valid():
+            result_by_machine_learning = form.save(commit=False)
+            result_by_machine_learning.save()
+            return redirect('research:result_by_machine_learning')
+    else:
+        form = MlMappingForm(instance=result_by_machine_learning)
+    return render(request, 'research/ml_mapping_edit.html',
+                  dict(form=form, selected_id=result_by_machine_learning_id))
+
+
+def ml_mapping_del(request, result_by_machine_learning_id):
+    result_by_machine_learning = get_object_or_404(ITSSCategoryLectureByML, pk=result_by_machine_learning_id)
+    result_by_machine_learning.delete()
+    return redirect('research:result_by_machine_learning')
+
+
+def ml_mapping_del_all(request):
+    result_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
+    for result in result_by_machine_learning:
+        result.delete()
+    return redirect('research:result_by_machine_learning')
+
+
+def embed_mapping_edit(request, result_by_embedding_id=None):
+    if result_by_embedding_id:
+        result_by_embedding = get_object_or_404(ITSSCategoryLectureByNLP, pk=result_by_embedding_id)
+    else:
+        result_by_embedding = ITSSCategoryLectureByNLP()
+    if request.method == 'POST':
+        form = EmbedMappingForm(request.POST, instance=result_by_embedding)
+        if form.is_valid():
+            result_by_embedding = form.save(commit=False)
+            result_by_embedding.save()
+            return redirect('research:result_by_embedding')
+    else:
+        form = EmbedMappingForm(instance=result_by_embedding)
+    return render(request, 'research/embed_mapping_edit.html',
+                  dict(form=form, selected_id=result_by_embedding_id))
+
+
+def embed_mapping_del(request, result_by_embedding_id):
+    result_by_embedding = get_object_or_404(ITSSCategoryLectureByNLP, pk=result_by_embedding_id)
+    result_by_embedding.delete()
+    return redirect('research:result_by_embedding')
+
+
+def embed_mapping_del_all(request):
+    result_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
+    for result in result_by_embedding:
+        result.delete()
+    return redirect('research:result_by_embedding')
+
+# def dictionary_list(request):
+#     database_dictionary = Dictionary.objects.all().order_by('id')
+#     page_obj = paginate_query(request, database_dictionary, 15)
+#     d = {
+#         'database_dictionary': database_dictionary,
+#         'page_obj': page_obj
+#     }
+#     return render(request, 'research/dictionary_list.html', d)
+#
+#
+# def dictionary_edit(request, database_dictionary_id=None):
+#     if database_dictionary_id:
+#         database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
+#     else:
+#         database_dictionary = Dictionary()
+#     if request.method == 'POST':
+#         form = DictionaryForm(request.POST, instance=database_dictionary)
+#         if form.is_valid():
+#             print('入ってるよね')
+#             database_dictionary = form.save(commit=False)
+#             database_dictionary.save()
+#             return redirect('research:dictionary_list')
+#     else:
+#         form = DictionaryForm(instance=database_dictionary)
+#     return render(request, 'research/dictionary_edit.html',
+#                   dict(form=form, selected_id=database_dictionary_id))
+#
+#
+# def dictionary_del(request, database_dictionary_id):
+#     database_dictionary = get_object_or_404(Dictionary, pk=database_dictionary_id)
+#     database_dictionary.delete()
+#     return redirect('research:dictionary_list')
+#
+#
+# def dictionary_del_all(request):
+#     all_database_dictionary = Dictionary.objects.all().order_by('id')
+#     for database_dictionary in all_database_dictionary:
+#         database_dictionary.delete()
+#     return redirect('research:dictionary_list')
+#
+#
+# def dictionary_make(request):
+#     dictionary = corpora.Dictionary.load_from_text('tmp/txt/dictionary.txt')
+#     itervalues = dictionary.itervalues()
+#     word_set = set()
+#
+#     for value in itervalues:
+#         word_set.add(value)
+#     for word in word_set:
+#         try:
+#             print(word)
+#             database_dictionary = Dictionary()
+#             database_dictionary.lecture_id = 1
+#             database_dictionary.word = word
+#             database_dictionary.save()
+#         except Exception as e:
+#             print('error')
+#
+#     return redirect('research:dictionary_list')
+
+
+# def correct_map_list(request):
+#     all_correct_map = CorrectMap.objects.all().order_by('id')
+#     page_obj = paginate_query(request, all_correct_map, 15)
+#     d = {
+#         "all_correct_map": all_correct_map,
+#         "page_obj": page_obj,
+#     }
+#     return render(request, 'research/correct_map.html', d)
+
+
+# def correct_map_edit(request, correct_map_id=None):
+#     if correct_map_id:
+#         correct_map = get_object_or_404(Dictionary, pk=correct_map_id)
+#     else:
+#         correct_map = CorrectMap()
+#     if request.method == 'POST':
+#         form = CorrectMapForm(request.POST, instance=correct_map)
+#         if form.is_valid():
+#             correct_map = form.save(commit=False)
+#             correct_map.save()
+#             return redirect('research:correct_map_list')
+#     else:
+#         form = CorrectMapFOrm(instance=correct_map)
+#     return render(request, 'research/correctmap_edit_html', dict(form=form, selected_id=correct_map_id))
+
+
+# def correct_map_del(request, correct_map_id):

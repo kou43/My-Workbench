@@ -103,21 +103,15 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:result_by_embedding' %}">
-                        <span data-feather="map"></span>
-                        Embed Mapping
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:result_by_machine_learning' %}">
-                        <span data-feather="map"></span>
-                        ML Mapping
+                    <a class="nav-link" href="{% url 'research:mapping_list' %}">
+                        <span data-feather="file-text"></span>
+                        Mapping Result
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:dictionary_list' %}">
                         <span data-feather="globe"></span>
-                        Dictionary
+                        Dictionary(ML用)
                     </a>
                 </li>
             </ul>
@@ -127,19 +121,25 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:lecture_list' %}">
+                    <a class="nav-link" href="{% url 'research:smart_se_list' %}">
                         <span data-feather="edit-2"></span>
-                        Lecture
+                        Smart SE
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:itss_category' %}">
+                    <a class="nav-link" href="{% url 'research:smart_se_word_list' %}">
+                        <span data-feather="globe"></span>
+                        Smart SE Word
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:itss_list' %}">
                         <span data-feather="file-text"></span>
-                        ITSS Category
+                        ITSS
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:correct_map' %}">
+                    <a class="nav-link" href="{% url 'research:correct_map_list' %}">
                         <span data-feather="file-text"></span>
                         Correct Map
                     </a>
@@ -156,6 +156,9 @@
 </div>
 <script>
       feather.replace()
+
+
+
 
 </script>
 

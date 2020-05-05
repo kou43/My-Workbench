@@ -1,10 +1,16 @@
 from django import forms
 from django.forms import ModelForm
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP
 from research.models import Dictionary
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Mapping, SmartSEWord
 
-from .models import UploadFile
+
+class SmartSEWordForm(ModelForm):
+    """Smrat SE Word編集用のフォーム """
+
+    class Meta:
+        model = SmartSEWord
+        fields = ('smart_se_id', 'word')
 
 
 class MappingForm(forms.Form):
@@ -55,9 +61,11 @@ class MappingForm(forms.Form):
     mapping_method = forms.ChoiceField(
         label='マッピング手法',
         widget=forms.Select,
-        initial='cosine',
+        initial='cosine_word',
         choices=(
-            ('cosine', 'コサイン類似度'),
+            ('word_matching', '単語の一致'),
+            ('cosine_word', 'コサイン類似度(全ての単語で比較)(分散表現のみ)'),
+            ('cosine_average', 'コサイン類似度(教材として比較)'),
             ('random_forest', '機械学習(ランダムフォレスト)'),
             ('cnn', '機械学習(CNN)')
         )
@@ -69,6 +77,7 @@ class MappingForm(forms.Form):
         initial='bow',
         choices=(
             ('bow', 'BoW'),
+            ('tf_idf', 'TF-IDF'),
             ('embedding_learned', '分散表現(学習済み)'),
             ('embedding_make', '分散表現(その場で作成)'),
             ('embedding_append', '分散表現(学習済みに追加)')
@@ -81,10 +90,29 @@ class MappingForm(forms.Form):
         initial='none',
         choices={
             ('none', 'なし'),
-            ('tf_idf', 'TF-IDF'),
             ('bold', '太字を強調')
         }
     )
+
+
+class MappingEditForm(ModelForm):
+    """マッピング結果の編集フォーム"""
+
+    class Meta:
+        model = Mapping
+        fields = ('material_id', 'learning_standard_id',)
+
+
+class DictionaryForm(ModelForm):
+    """データベースにdictionaryを作成するためのフォーム"""
+
+    class Meta:
+        model = Dictionary
+        fields = ('lecture_id', 'word',)
+
+    def __init__(self, *args, **kwargs):
+        super(ModelForm, self).__init__(*args, **kwargs)
+        self.fields['lecture_id'].required = False
 
 
 class MlMappingForm(ModelForm):
@@ -101,25 +129,3 @@ class EmbedMappingForm(ModelForm):
     class Meta:
         model = ITSSCategoryLectureByNLP
         fields = ('lecture_id', 'itss_category_id',)
-
-
-class NewMappingForm(forms.Form):
-    lecture_id = forms.IntegerField
-    itss_caetgory_id = forms.IntegerField
-
-
-class DictionaryForm(ModelForm):
-    """データベースにdictionaryを作成するためのフォーム"""
-
-    class Meta:
-        model = Dictionary
-        fields = ('lecture_id', 'word',)
-
-    def __init__(self, *args, **kwargs):
-        super(ModelForm, self).__init__(*args, **kwargs)
-        self.fields['lecture_id'].required = False
-
-# class SingleUploadModelForm(forms.ModelForm):
-#     class Meta:
-#         model = UploadFile
-#         field = '__all__'

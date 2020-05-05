@@ -1,11 +1,9 @@
-from openpyxl import load_workbook
 from django.shortcuts import render
-from django.views import View
 from openpyxl import load_workbook
 from sklearn.metrics import confusion_matrix
 
 from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap
-from research.service import material_service, learning_standard_service, preprocessing_service
+from research.service import preprocessing_service
 
 
 class EvaluationService:
@@ -25,10 +23,6 @@ class EvaluationService:
         """
         self.skill_path = skill_path
         self.correct_path = correct_path
-
-        mate_service = material_service.MaterialService()
-        ls_service = learning_standard_service.LearningStandardService()
-        prepro_service = preprocessing_service.PreprocessingService()
 
     def get(self, request):
         wb = load_workbook("tmp/xlsx/on_off_wb.xlsx")
@@ -213,7 +207,7 @@ class EvaluationService:
             sheet_name = "評価項目抜粋(83)"
         elif index == 4:
             sheet_name = "評価項目(293)"
-        correct_wb = self.ls_service.get_correct_wb()
+        correct_wb = self.prepro_service.get_correct_wb()
         correct_ws = correct_wb[sheet_name]
 
         result_dictionary_list = []

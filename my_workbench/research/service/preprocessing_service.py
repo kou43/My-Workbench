@@ -48,6 +48,7 @@ class PreprocessingService:
         """
         gensimに合わせたメソッド
         documents(sentence_list)を二次元リストであるtextsに変換する
+
         Args:
             documents: 文章の一次元リスト
 
@@ -172,26 +173,26 @@ class PreprocessingService:
         Args:
             directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
         Returns:
-            documents(文章のリスト)
+            documents_list(ファイルをそれぞれdocumentsにしたリスト)
         """
         files = os.listdir(directory_path)
         files.sort()
-        documents = []
+        documents_list = []
         for file in files:
             if file[-5:] == '.pptx':
                 prs = Presentation(directory_path + "/" + file)
-                one_documents = self.prs_2_documents(prs)
-                documents.append(one_documents)
+                documents = self.prs_2_documents(prs)
+                documents_list.append(documents)
             if file[-4:] == '.pdf':
-                documents.append(self.load_pdf(directory_path + '/' + file))
-        return documents
+                documents_list.append(self.load_pdf(directory_path + '/' + file))
+        return documents_list
 
     def load_material(self, material_path):
         """
         Args:
             material_path (str): 教材(pdf or pptx)のパス
         Returns:
-            document(文章のリスト)
+            documents(文章のリスト)
         """
         # documents = None
         # file = os.listdir(material_path)
@@ -341,7 +342,7 @@ class PreprocessingService:
         # 縦書き文字を横並びで出力する
         laparams.detect_vertical = True
         # デバイスの初期化
-        device = TextConverter(rsrcmgr, outfp, codec='utf-8', laparams=laparams)
+        device = TextConverter(rsrcmgr, outfp, laparams=laparams)
         # テキスト抽出インタプリタインスタンス
         interpreter = PDFPageInterpreter(rsrcmgr, device)
         # 対象ページを読み、テキスト抽出する。（maxpages：0は全ページ）
@@ -440,26 +441,26 @@ class PreprocessingService:
     #     string = re.sub(r'　', '', string)
     #     return string
 
-    # def sentence_2_identified_words(self, sentence, part):
-    #     """
-    #     文章を指定した品詞の単語リストに変換する
-    #
-    #     Args:
-    #         sentence (str): 文章
-    #         part (str): 品詞
-    #
-    #     Returns:
-    #         単語のリスト
-    #     """
-    #     word_list = []
-    #     word_inf_list = self.mecab.parse(sentence).split('\n')
-    #     for i in range(0, len(word_inf_list) - 2):
-    #         one_word_inf = word_inf_list[i].split()
-    #         if len(one_word_inf) < 3:
-    #             continue
-    #         if one_word_inf[3].startswith(part):
-    #             word_list.append(one_word_inf[0])
-    #     return word_list
+    def sentence_2_identified_words(self, sentence, part):
+        """
+        文章を指定した品詞の単語リストに変換する
+
+        Args:
+            sentence (str): 文章
+            part (str): 品詞
+
+        Returns:
+            単語のリスト
+        """
+        word_list = []
+        word_inf_list = self.mecab.parse(sentence).split('\n')
+        for i in range(0, len(word_inf_list) - 2):
+            one_word_inf = word_inf_list[i].split()
+            if len(one_word_inf) < 3:
+                continue
+            if one_word_inf[3].startswith(part):
+                word_list.append(one_word_inf[0])
+        return word_list
 
     # def sentence_2_last_word_list(self, sentence):
     #     """
