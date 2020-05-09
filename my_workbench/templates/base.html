@@ -60,7 +60,7 @@
                 <a class="nav-link dropdown-toggle btn btn-outline-primary" href="#" role="button"
                    data-toggle="dropdown"
                    aria-haspopup="true" aria-expanded="false">
-                    user:{{ user }}
+                    user: {{ user }}
                 </a>
                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                     <a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a>
@@ -121,15 +121,15 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:smart_se_list' %}">
+                    <a class="nav-link" href="{% url 'research:material_list' %}">
                         <span data-feather="edit-2"></span>
-                        Smart SE
+                        Material
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:smart_se_word_list' %}">
+                    <a class="nav-link" href="{% url 'research:material_word_list' %}">
                         <span data-feather="globe"></span>
-                        Smart SE Word
+                        Material Word
                     </a>
                 </li>
                 <li class="nav-item">

@@ -140,6 +140,7 @@ class PreprocessingService:
     def preprocess(self, documents):
         """
         documentsから前処理を行ったtexts(文章ごとに区切りのある単語の2次元リスト)にする処理のまとめ
+
         Args:
             documents: documents(文書のリスト)
         Returns:

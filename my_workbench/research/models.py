@@ -1,27 +1,29 @@
 from django.db import models
 
 
-class SmartSE(models.Model):
-    """Smart SEのテーブル(スライドもシラバスも組み込みたい)(現在は講義を一意に特定できることが大事)"""
+class Material(models.Model):
+    """Materialのテーブル(スライドもシラバスも組み込みたい)"""
 
     class Meta:
         ordering = ['id']
 
+    department = models.CharField('所属', max_length=255)
+    type = models.CharField('形式', max_length=255)
     title = models.CharField('講座名', max_length=255)
     subtitle = models.CharField('表題', max_length=255, null=True, blank=True)
     number = models.IntegerField('授業回数', null=True, blank=True)
 
     def __str__(self):
-        return self.title
+        return self.subtitle
 
 
-class SmartSEWord(models.Model):
-    """Smart SEの教材ごとに含まれている単語のテーブル"""
+class MaterialWord(models.Model):
+    """教材ごとに含まれている単語のテーブル"""
 
     class Meta:
         ordering = ['id']
 
-    smart_se_id = models.IntegerField('Smart SEのID')
+    material_id = models.IntegerField('教材のID')
     word = models.CharField('単語', max_length=255)
 
 
@@ -44,8 +46,8 @@ class Mapping(models.Model):
 
 
 class CorrectMap(models.Model):
-    itss_category_id = models.IntegerField('大分類のID')
-    lecture_id = models.IntegerField('講義のID')
+    material_id = models.IntegerField('教材のID')
+    learning_standard_id = models.IntegerField('学習基準のID')
 
 
 class Dictionary(models.Model):

@@ -1,17 +1,21 @@
 from django.contrib import admin
-from .models import SmartSE, SmartSEWord, ITSS, Mapping, Dictionary, CorrectMap
+from .models import Material, MaterialWord, ITSS, Mapping, Dictionary, CorrectMap
 
 
-class SmartSEAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'subtitle', 'number')
+class MaterialAdmin(admin.ModelAdmin):
+    list_display = ('id', 'department', 'type', 'title', 'subtitle', 'number')
+
+
+class MaterialWordAdmin(admin.ModelAdmin):
+    list_display = ('id', 'material_id', 'word')
 
 
 class ITSSCategoryAdmin(admin.ModelAdmin):
     list_display = ('id', 'classification', 'item')
 
 
-admin.site.register(SmartSE, SmartSEAdmin)
-admin.site.register(SmartSEWord)
+admin.site.register(Material, MaterialAdmin)
+admin.site.register(MaterialWord, MaterialWordAdmin)
 admin.site.register(ITSS, ITSSCategoryAdmin)
 admin.site.register(Mapping)
 admin.site.register(CorrectMap)

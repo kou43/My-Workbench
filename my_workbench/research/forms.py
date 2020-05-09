@@ -2,15 +2,15 @@ from django import forms
 from django.forms import ModelForm
 
 from research.models import Dictionary
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Mapping, SmartSEWord
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Mapping, MaterialWord
 
 
-class SmartSEWordForm(ModelForm):
+class MaterialWordForm(ModelForm):
     """Smrat SE Word編集用のフォーム """
 
     class Meta:
-        model = SmartSEWord
-        fields = ('smart_se_id', 'word')
+        model = MaterialWord
+        fields = ('material_id', 'word')
 
 
 class MappingForm(forms.Form):
@@ -108,11 +108,19 @@ class DictionaryForm(ModelForm):
 
     class Meta:
         model = Dictionary
-        fields = ('lecture_id', 'word',)
+        fields = ('lecture_id', 'word')
 
     def __init__(self, *args, **kwargs):
         super(ModelForm, self).__init__(*args, **kwargs)
         self.fields['lecture_id'].required = False
+
+
+class MaterialWordSearchForm(ModelForm):
+    """教材の単語を検索するフォーム"""
+
+    class Meta:
+        model = MaterialWord
+        fields = ('material_id',)
 
 
 class MlMappingForm(ModelForm):

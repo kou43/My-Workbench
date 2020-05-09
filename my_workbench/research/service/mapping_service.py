@@ -5,6 +5,7 @@ from scipy import spatial
 
 from .characterization_service import CharacterizationService
 from .preprocessing_service import PreprocessingService
+from ..models import Mapping, MaterialWord
 
 
 class MappingService:
@@ -16,17 +17,18 @@ class MappingService:
         self.prepro_service = PreprocessingService()
         self.char_service = CharacterizationService()
 
-    def map(self, material_texts_dictionary, learning_standard_list, characterization_method, mapping_method,
+    def map(self, material_list, learning_standard_list, characterization_method, mapping_method,
             weighting=None):
         """
         指定の教材と学習基準に対し、指定の特徴化手法とマッピング手法を適用する(重み付けの指定も可)
 
         Args:
-            material_texts_dictionary (dictionary): 講義ごとのtexts
-            learning_standard_list (list): 学習基準項目のlist
+            material_list (list[Material]): 講義モデルのリスト
+            learning_standard_list (list[LearningStandard]): 学習基準モデルのリスト
             characterization_method (str): 特徴化手法の指定
             mapping_method (str): マッピング手法の指定
             weighting (str): 重み付けの指定
+
         Returns:
             Mappingのsummaryを返す(appendしやすい形式で)、できるかな、現在(2020/05/03)はdictionaryで返す
         """
@@ -42,24 +44,25 @@ class MappingService:
         if mapping_method == 'cosine_word' and characterization_method == 'embedding_learned':
 
             # データの整形
-            for material_index, key in enumerate(material_texts_dictionary):
+            for material_index, material in enumerate(material_list):
                 result = []
-                print('{0}: {1} / {2}'.format(key, material_index + 1, len(material_texts_dictionary)))
-                material_texts = material_texts_dictionary[key]
-                material_words = [flatter for inner in material_texts for flatter in inner]
+                print('{0}: {1} / {2}'.format(material.subtitle, material_index + 1, len(material_list)))
 
                 # 実際に単語とベクトル化し、コサイン距離で比較する処理
                 # 閾値は直接指定
                 for learning_standard_index, learning_standard in enumerate(learning_standard_list):
                     similar_count = 0
+                    mapping = Mapping()
                     print("index: {0} / {1}".format(learning_standard_index + 1, len(learning_standard_list)))
-                    learning_standard_words = self.prepro_service.sentence_2_identified_words(learning_standard, '名詞')
+                    learning_standard_words = self.prepro_service.sentence_2_identified_words(learning_standard.item,
+                                                                                              '名詞')
                     for learning_standard_word in learning_standard_words:
                         learning_standard_word_vec = self.char_service.word_2_vec(learning_standard_word)
                         if np.allclose(learning_standard_word_vec, np.zeros(300, dtype='float32')):
                             continue
-                        for material_word in material_words:
-                            material_word_vec = self.char_service.word_2_vec(material_word)
+                        material_word_list = MaterialWord.objects.filter(material_id=material.id).order_by('id')
+                        for material_word in material_word_list:
+                            material_word_vec = self.char_service.word_2_vec(material_word.word)
                             if np.allclose(material_word_vec, np.zeros(300, dtype='float32')):
                                 continue
                             similarity = 1 - spatial.distance.cosine(learning_standard_word_vec,
@@ -69,24 +72,26 @@ class MappingService:
                     print('similar_count: {}'.format(similar_count))
                     if similar_count >= 50:
                         correspondence_flag = 1
+                        mapping.material_id = material.id
+                        mapping.learning_standard_id = learning_standard.id
+                        mapping.save()
                     else:
                         correspondence_flag = 0
                     result.append(correspondence_flag)
-                result_dictionary[key] = result
+                result_dictionary[material.subtitle] = result
 
         # 2つ目、教材と学習基準それぞれを１つのベクトルにする。今は分散表現の平均のみ実装。拡張する必要あり。
         elif mapping_method == 'cosine_average' and characterization_method == 'embedding_learned':
-            for material_index, key in enumerate(material_texts_dictionary):
+            for material_index, material in enumerate(material_list):
                 result = []
-                print('{0} {1}/{2}'.format(key, material_index + 1, len(material_texts_dictionary)))
-                material_texts = material_texts_dictionary[key]
-                material_words = [flatter for inner in material_texts for flatter in inner]
-                print('material_words: {}'.format(material_words))
-                material_vec = self.char_service.word_list_2_vec(material_words)
-
+                print('{0} {1}/{2}'.format(material.subtitle, material_index + 1, len(material_list)))
+                material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
+                material_word_list = [material_word.word for material_word in material_word_queryset]
+                material_vec = self.char_service.word_list_2_vec(material_word_list)
                 for learning_standard_index, learning_standard in enumerate(learning_standard_list):
                     print("index: {0} / {1}".format(learning_standard_index + 1, len(learning_standard_list)))
-                    learning_standard_words = self.prepro_service.sentence_2_identified_words(learning_standard, '名詞')
+                    learning_standard_words = self.prepro_service.sentence_2_identified_words(learning_standard.item,
+                                                                                              '名詞')
                     print('learning_standard_words: {}'.format(learning_standard_words))
                     learning_standard_vec = self.char_service.word_list_2_vec(learning_standard_words)
                     similarity = 1 - spatial.distance.cosine(learning_standard_vec,
@@ -94,10 +99,14 @@ class MappingService:
                     print('similarity: {}'.format(similarity))
                     if similarity >= 0.75:
                         correspondence_flag = 1
+                        mapping = Mapping()
+                        mapping.material_id = material.id
+                        mapping.learning_standard_id = learning_standard.id
+                        mapping.save()
                     else:
                         correspondence_flag = 0
                     result.append(correspondence_flag)
-                result_dictionary[key] = result
+                result_dictionary[material.subtitle] = result
 
         elif mapping_method == 'random_forest':
             pass

@@ -13,15 +13,20 @@ urlpatterns = [
 
     # データベース確認関係(database_views)
     # 教材
-    path('smart_se_list/', database_views.smart_se_list, name='smart_se_list'),
-    path('smart_se_word_list/', database_views.smart_se_word_list, name='smart_se_word_list'),
-    path('smart_se_word/add', database_views.smart_se_word_edit, name='smart_se_word_add'),
-    path('smart_se_word/mod/<int:smart_se_word_id>/', database_views.smart_se_word_edit,
-         name='smart_se_word_mod'),
-    path('smart_se_word/del/<int:smart_se_word_id>/', database_views.smart_se_word_del, name='smart_se_word_del'),
-    path('smart_se_word/del/all', database_views.smart_se_word_del_all, name='smart_se_word_del_all'),
+    path('material_list/', database_views.material_list, name='material_list'),
+    path('material/del/all', database_views.material_del_all, name='material_del_all'),
+    path('material_word_list/', database_views.material_word_list, name='material_word_list'),
+    path('material_word/add', database_views.material_word_edit, name='material_word_add'),
+    path('material_word/mod/<int:material_word_id>/', database_views.material_word_edit,
+         name='material_word_mod'),
+    path('material_word/del/<int:material_word_id>/', database_views.material_word_del, name='material_word_del'),
+    path('material_word/del/all', database_views.material_word_del_all, name='material_word_del_all'),
+    path('smart_se/make/', database_views.smart_se_make, name='smart_se_make'),
+    path('smart_se_word/make', database_views.smart_se_word_make, name='smart_se_word_make'),
     # 学習基準
-    path('itss_list/', database_views.ITSS_list, name='itss_list'),
+    path('itss_list/', database_views.itss_list, name='itss_list'),
+    path('itss/make/', database_views.itss_make, name='itss_make'),
+    path('itss/del/all', database_views.itss_del_all, name='itss_del_all'),
     # マッピング結果
     path('mapping_list/', database_views.mapping_list, name='mapping_list'),
     path('mapping/add/', database_views.mapping_edit, name='mapping_add'),
@@ -31,8 +36,8 @@ urlpatterns = [
     path('mapping/del/all', database_views.mapping_del_all, name='mapping_del_all'),
     # 正解マップ
     path('correct_map_list/', database_views.correct_map_list, name='correct_map_list'),
-    path('make_correct_map/', database_views.correct_map_make, name='make_correct_map'),
-    path('del_correct_map/', database_views.correct_map_del_all, name='del_correct_map'),
+    path('correct_map/make', database_views.correct_map_make, name='correct_map_make'),
+    path('correct_map/del', database_views.correct_map_del_all, name='correct_map_del'),
     # 学習モデル用のdictionary
     path('dictionary/', database_views.dictionary_list, name='dictionary_list'),
     path('dictionary/add/', database_views.dictionary_edit, name='dictionary_add'),
