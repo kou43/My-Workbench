@@ -6,6 +6,9 @@ from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, M
 
 
 class MappingForm(forms.Form):
+    """
+    マッピングを行う際のフォーム
+    """
     material_format = forms.ChoiceField(
         label='対象の種類',
         widget=forms.Select,
@@ -88,7 +91,9 @@ class MappingForm(forms.Form):
 
 
 class MaterialWordForm(ModelForm):
-    """Smrat SE Word編集用のフォーム """
+    """
+    Smrat SE Word編集用のフォーム
+    """
 
     class Meta:
         model = MaterialWord
@@ -96,7 +101,9 @@ class MaterialWordForm(ModelForm):
 
 
 class MaterialWordSearchForm(ModelForm):
-    """教材の単語を検索するフォーム"""
+    """
+    教材の単語を検索するフォーム
+    """
 
     class Meta:
         model = MaterialWord
@@ -104,7 +111,9 @@ class MaterialWordSearchForm(ModelForm):
 
 
 class MappingEditForm(ModelForm):
-    """マッピング結果の編集フォーム"""
+    """
+    マッピング結果の編集フォーム
+    """
 
     class Meta:
         model = Mapping
@@ -112,7 +121,9 @@ class MappingEditForm(ModelForm):
 
 
 class DictionaryForm(ModelForm):
-    """データベースにdictionaryを作成するためのフォーム"""
+    """
+    データベースにdictionaryを作成するためのフォーム
+    """
 
     class Meta:
         model = Dictionary
@@ -121,19 +132,3 @@ class DictionaryForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super(ModelForm, self).__init__(*args, **kwargs)
         self.fields['lecture_id'].required = False
-
-
-class MlMappingForm(ModelForm):
-    """手動マッピングのフォーム"""
-
-    class Meta:
-        model = ITSSCategoryLectureByML
-        fields = ('lecture_id', 'itss_category_id',)
-
-
-class EmbedMappingForm(ModelForm):
-    """手動マッピングのフォーム"""
-
-    class Meta:
-        model = ITSSCategoryLectureByNLP
-        fields = ('lecture_id', 'itss_category_id',)

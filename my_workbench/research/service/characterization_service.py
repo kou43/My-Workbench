@@ -2,10 +2,6 @@ import gensim
 import numpy as np
 
 
-# model = gensim.models.KeyedVectors.load_word2vec_format(
-#     'research/static/data/model/embedding_model/bin_model.vec', binary=True)
-
-
 class CharacterizationService:
     """
     特徴化に関する操作を行う
@@ -34,8 +30,8 @@ class CharacterizationService:
         except Exception as e:
             error_word_list.append(word + '\n')
             vec = np.zeros(300, dtype="float32")
-        with open('tmp/txt/error_word(all).txt', 'a', encoding='utf-8') as file:
-            file.writelines(error_word_list)
+        # with open('tmp/txt/error_word(all).txt', 'a', encoding='utf-8') as file:
+        #     file.writelines(error_word_list)
         return vec
 
     def word_list_2_vec(self, word_list):

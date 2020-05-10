@@ -10,7 +10,6 @@ urlpatterns = [
     # ここからviews
     # 基本的なviews
     path('', views.home, name="home"),
-    path('download/<str:kind>/', views.download, name="download"),
 
     # データベース確認関係(database_views)
     # 教材

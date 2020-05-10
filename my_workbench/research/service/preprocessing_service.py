@@ -61,6 +61,7 @@ class PreprocessingService:
     def remove_marks(document):
         """
         記号を取り除く
+
         Args:
             document (str): 処理を行いたい文章
 
@@ -76,6 +77,7 @@ class PreprocessingService:
     def convert_numbers(document):
         """
         数字を0に変換する
+
         Args:
             document (str): 処理を行いたい文章
 
@@ -88,6 +90,7 @@ class PreprocessingService:
     def extract_identified_words(self, document, part):
         """
         特定の品詞のみ抽出する
+
         Args:
             document (str): 処理を行いたい文章
             part (str): 抽出したい品詞
@@ -129,6 +132,7 @@ class PreprocessingService:
     def normalize_words(word):
         """
         単語を正規化する(半角カナを全角カナに変換)
+
         Args:
             word (str): 処理を行いたい単語
 
@@ -144,6 +148,7 @@ class PreprocessingService:
     def preprocess_document(self, document):
         """
         documentを前処理する
+
         Args:
             document (str): 1つの文章
 
@@ -212,19 +217,14 @@ class PreprocessingService:
 
     def load_material(self, material_path):
         """
+        教材(pptx, pdf)をdocumentsにする
+
         Args:
             material_path (str): 教材(pdf or pptx)のパス
+
         Returns:
             documents(文章のリスト)
         """
-        # documents = None
-        # file = os.listdir(material_path)
-        # if file[-5:] == '.pptx':
-        #     prs = Presentation(file)
-        #     documents = self.prs_2_documents(prs)
-        # if file[-4:] == '.pdf':
-        #     documents = self.pdf_2_documents(file)
-        # return documents
 
         documents = None
         if material_path[-5:] == '.pptx':
@@ -240,6 +240,7 @@ class PreprocessingService:
 
         Args:
             material_path (str): 教材(pdf or pptx)のパス
+
         Returns:
             documentsとbold_documents
         """
@@ -255,23 +256,26 @@ class PreprocessingService:
 
     def load_directory_with_bold(self, directory_path):
         """
+        ディレクトリに存在する教材をそれぞれdocumentsにする
+
         Args:
             directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
+
         Returns:
-            documents(文章のリスト)
+            documentsのlist(多分2次元のリスト)
         """
         files = os.listdir(directory_path)
         files.sort()
-        documents = []
+        documents_list = []
         for file in files:
             if file[-5:] == '.pptx':
                 prs = Presentation(directory_path + "/" + file)
                 one_documents, bold_list = self.prs_2_documents_with_bold_list(prs)
                 one_documents += bold_list
-                documents.append(one_documents)
+                documents_list.append(one_documents)
             if file[-4:] == '.pdf':
-                documents.append(self.pdf_2_documents(directory_path + '/' + file))
-        return documents
+                documents_list.append(self.pdf_2_documents(directory_path + '/' + file))
+        return documents_list
 
     # Power Pointに関する処理
     @staticmethod
@@ -301,11 +305,14 @@ class PreprocessingService:
     @staticmethod
     def prs_2_documents_with_bold_list(prs):
         """
+        パワーポイントを読み込んでdocumentsとbold_run_listを返す
 
         Args:
             prs: パワーポイント
 
         Returns:
+            documentsとbold_run_list
+
         """
         documents = []
         bold_run_list = []
@@ -364,8 +371,10 @@ class PreprocessingService:
     def pdf_2_documents(path):
         """
         pdfをloadするメソッド
+
         Args:
             path: pdfファイルのパス
+
         Returns:
             pdfをdocumentとしたファイル
         """
@@ -420,209 +429,3 @@ class PreprocessingService:
         """
         correct_path = "research/static/data/correct_data/smart_se/ITSS+_correct_mine.xlsx"
         return load_workbook(correct_path)
-
-    # @staticmethod
-    # def gensim_test(texts):
-    #     """
-    #     gensimに関する基本的な処理(現在testだがBOWコーパスととTF-IDFモデルを保存)
-    #     ファイルを作成して保持
-    #     ここに(相対)パスを書いているのは良くない
-    #     Args:
-    #         texts: 二次元のtextsリスト(gensimのdictionary形式)
-    #     """
-    #     # 辞書作成、保存
-    #     dictionary = corpora.Dictionary(texts)
-    #     dictionary.save_as_text('research/static/data/corpus/texts.dict.txt')
-    #     dictionary.save_as_text('tmp/texts.dict.txt')
-    #     # textsをbowしたコーパスを作成、保存
-    #     corpus = list(map(dictionary.doc2bow, texts))
-    #     corpora.MmCorpus.serialize('research/static/data/corpus/bag_of_words.mm', corpus)
-    #     corpora.MmCorpus.serialize('tmp/bag_of_words.mm', corpus)
-    #     # tf_idf modelの生成
-    #     model = models.TfidfModel(corpus)
-    #     # corpusへのモデル適用
-    #     corpus_tf_idf = model[corpus]
-    #
-    #     # id->単語へ変換
-    #     texts_tf_idf = []
-    #     for doc in corpus_tf_idf:
-    #         text_tf_idf = []
-    #         for word in doc:
-    #             text_tf_idf.append([dictionary[word[0]], word[1]])
-    #         texts_tf_idf.append(text_tf_idf)
-    #
-    #     # tf-idfのtextを保存
-    #     with open("research/static/data/corpus/tf_idf_words.txt", 'w') as f:
-    #         for txt in texts_tf_idf:
-    #             for word in txt:
-    #                 write = word[0] + ', ' + str(word[1]) + '\n'
-    #                 f.write(write)
-    #
-    #     with open("tmp/tf_idf_words.txt", 'w') as f:
-    #         for txt in texts_tf_idf:
-    #             for word in txt:
-    #                 write = word[0] + ', ' + str(word[1]) + '\n'
-    #                 f.write(write)
-
-    # @staticmethod
-    # def preprocess_string(string):
-    #     """
-    #     文章の前処理を行う
-    #     Args:
-    #         string (str): 前処理を行いたい文章
-    #
-    #     Returns:
-    #         前処理された文章
-    #     """
-    #     string = re.sub(r'[!"“#$%&()*+\-.,/:;<=>?@\[\\\]^_`{|}~]', '', string)
-    #     string = re.sub(r'[\r\t]', '', string)
-    #     string = re.sub(r'　', '', string)
-    #     return string
-
-
-
-    # def sentence_2_last_word_list(self, sentence):
-    #     """
-    #     文章を前処理を済ませた単語リストに変換する
-    #     Args:
-    #         sentence (str): 文章
-    #
-    #     Returns:
-    #         前処理を済ませた単語の一次元リスト
-    #     """
-    #     # 文章の前処理
-    #     preprocessed_sentence = self.preprocess_sentence(sentence)
-    #     # 名詞だけの単語リスト
-    #     identified_word_list = []
-    #     for identified_word in self.sentence_2_identified_words(preprocessed_sentence, '名詞'):
-    #         identified_word_list.append(identified_word)
-    #     # 名詞だけかつ前処理をした単語リスト
-    #     identified_preprocessed_word_list = []
-    #     for identified_word in identified_word_list:
-    #         identified_preprocessed_word_list.append(self.preprocess_word(identified_word))
-    #     # 最終的な単語リスト
-    #     last_word_list = []
-    #     for word in identified_preprocessed_word_list:
-    #         if self.preprocess_word(word) == '':
-    #             continue
-    #         last_word_list.append(self.preprocess_word(word))
-    #
-    #     return last_word_list
-
-    # def documents_2_texts_with_processing(self, sentence_list):
-    #     """
-    #     documents(sentence_list)を二次元のtextsリストに変換する
-    #     Args:
-    #         sentence_list: 文章の一次元リスト
-    #
-    #     Returns:
-    #         二次元のtextsリスト(gensimのdictionary形式)
-    #     """
-    #     preprocessed_sentence_list = [self.preprocess_sentence(sentence) for sentence in sentence_list]
-    #     texts = [self.sentence_2_identified_words(sentence, '名詞') for sentence in
-    #              preprocessed_sentence_list]
-    #     preprocessed_texts = [[self.preprocess_word(word) for word in new_word_list] for new_word_list in
-    #                           texts]
-    #     preprocessed_texts = [list(filter(lambda w: w != '', txt)) for txt in preprocessed_texts]
-    #     return preprocessed_texts
-
-    # def sentence_list_2_last_word_list(self, sentence_list, save_flg):
-    #     """
-    #     文章リストを前処理を済ませた単語リストに変換する(同時にテキストファイルの保存)
-    #     Args:
-    #         sentence_list: 文章の一次元リスト
-    #         save_flg (bool): trueでテキストファイルを保存、falseで何も保存しない
-    #
-    #     Returns:
-    #         前処理を済ませた単語の一次元リスト
-    #     """
-    #     # 文章リストの前処理
-    #     preprocessed_sentence_list = []
-    #     for sentence in sentence_list:
-    #         if type(sentence) is not str:
-    #             continue
-    #         preprocessed_sentence_list.append(self.preprocess_sentence(sentence))
-    #     # 名詞だけの単語リスト
-    #     identified_word_list = []
-    #     for sentence in preprocessed_sentence_list:
-    #         for identified_word in self.sentence_2_identified_words(sentence, '名詞'):
-    #             identified_word_list.append(identified_word)
-    #     # 名詞だけかつ前処理をした単語リスト
-    #     identified_preprocessed_word_list = []
-    #     for identified_word in identified_word_list:
-    #         identified_preprocessed_word_list.append(self.preprocess_word(identified_word))
-    #     # 最終的な単語リスト
-    #     last_word_list = []
-    #     for word in identified_preprocessed_word_list:
-    #         if self.preprocess_word(word) == '':
-    #             continue
-    #         last_word_list.append(self.preprocess_word(word))
-    #     # save_flgがtrueならテキストファイルの保存
-    #     if save_flg:
-    #         self.make_text_file(sentence_list, "sentence")
-    #         self.make_text_file(preprocessed_sentence_list, "preprocessed_sentence")
-    #         self.make_text_file(identified_word_list, "identified_word")
-    #         self.make_text_file(identified_preprocessed_word_list, "identified_preprocessed_word")
-    #         self.make_text_file(last_word_list, "last_word")
-    #
-    #     return last_word_list
-
-    # @staticmethod
-    # def make_text_file(text_list, name):
-    #     """
-    #     一次元stringリスト(改行なし)からテキストファイルを作成する
-    #     Args:
-    #         text_list: 一次元のstringリスト(改行なし)
-    #         name: 保存するテキストファイルの名前
-    #     """
-    #     new_text_list = [txt + '\n' for txt in text_list]
-    #     with open('data/txt/{}.txt'.format(name), 'w', encoding='utf-8') as file:
-    #         file.writelines(new_text_list)
-    #
-    # @staticmethod
-    # def preprocess_sentence(sentence):
-    #     """
-    #     文章の前処理を行う
-    #     Args:
-    #         sentence (str): 前処理を行いたい文章
-    #
-    #     Returns:
-    #         前処理された文章
-    #     """
-    #     sentence = re.sub(r'[!"“#$%&()*+\-.,/:;<=>?@\[\\\]^_`{|}~]', '', sentence)
-    #     sentence = re.sub(r'[\r\t]', '', sentence)
-    #     sentence = re.sub(r'　', '', sentence)
-    #     return sentence
-    #
-    # @staticmethod
-    # def preprocess_word(word):
-    #     """
-    #     単語の前処理を行う
-    #     Args:
-    #         word (str): 前処理を行いたい単語
-    #
-    #     Returns:
-    #         前処理された単語
-    #     """
-    #     word = re.sub(r'[!"“#$%&()*+\-.,/:;<=>?@\[\\\]^_`{|}~・、。＞＜（）･【】「」．：⇓→]', '', word)
-    #     word = re.sub(r'[\n\r\t]', '', word)
-    #     word = re.sub(r'　', '', word)
-    #     return word
-
-    # def gensim_test_2(self, slide_list):
-    #     """
-    #     スライドを保持しているgensimのdictionary_listを作成する処理
-    #     Args:
-    #         slide_list: 文章の二次元リスト(スライド番号を保持)
-    #     """
-    #     # スライドを保持したまま単語リストへ
-    #
-    #     preprocessed_sentence_list = [[self.preprocess_sentence(sentence) for sentence in slide] for slide in
-    #                                   slide_list]
-    #     identified_word_list = [[self.sentence_2_identified_words(sentence, '名詞') for sentence in slide] for
-    #                             slide
-    #                             in preprocessed_sentence_list]
-    #     identified_preprocessed_word_list = [
-    #         [[self.preprocess_word(word) for word in sentence] for sentence in slide] for slide in
-    #         identified_word_list]
-    #     dictionary_list = [corpora.Dictionary(texts) for texts in identified_preprocessed_word_list]

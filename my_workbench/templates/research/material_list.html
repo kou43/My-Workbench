@@ -19,15 +19,15 @@
     </tr>
     </thead>
     <tbody>
-    {% if smart_se_list %}
-    {% for s in smart_se_list %}
+    {% if material_list %}
+    {% for m in material_list %}
     <tr>
-        <th scope="row">{{ s.id }}</th>
-        <td>{{ s.department }}</td>
-        <td>{{ s.type }}</td>
-        <td>{{ s.title }}</td>
-        <td>{{ s.subtitle }}</td>
-        <td>{{ s.number }}</td>
+        <th scope="row">{{ m.id }}</th>
+        <td>{{ m.department }}</td>
+        <td>{{ m.type }}</td>
+        <td>{{ m.title }}</td>
+        <td>{{ m.subtitle }}</td>
+        <td>{{ m.number }}</td>
     </tr>
     {% endfor %}
     {% endif %}

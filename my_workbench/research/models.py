@@ -2,7 +2,9 @@ from django.db import models
 
 
 class Material(models.Model):
-    """Materialのテーブル(スライドもシラバスも組み込みたい)"""
+    """
+    Materialのテーブル(スライドもシラバスも組み込みたい)
+    """
 
     class Meta:
         ordering = ['id']
@@ -18,7 +20,9 @@ class Material(models.Model):
 
 
 class MaterialWord(models.Model):
-    """教材ごとに含まれている単語のテーブル"""
+    """
+    教材ごとに含まれている単語のテーブル
+    """
 
     class Meta:
         ordering = ['id']
@@ -29,7 +33,9 @@ class MaterialWord(models.Model):
 
 
 class ITSS(models.Model):
-    """ITSSの全項目をモデル化"""
+    """
+    ITSSの全項目をモデル化
+    """
 
     class Meta:
         ordering = ['id']
@@ -42,28 +48,40 @@ class ITSS(models.Model):
 
 
 class Mapping(models.Model):
+    """
+    マッピング結果のモデル
+    """
     material_id = models.IntegerField('教材のID')
     learning_standard_id = models.IntegerField('学習基準のID')
 
 
 class CorrectMap(models.Model):
+    """
+    正解マップのモデル
+    """
     material_id = models.IntegerField('教材のID')
     learning_standard_id = models.IntegerField('学習基準のID')
 
 
 class Dictionary(models.Model):
-    """gensimでいうdictionary、存在する全ての単語のテーブル、その単語を含むlectureも保持"""
+    """
+    gensimでいうdictionary、存在する全ての単語のテーブル、その単語を含むlectureも保持
+    """
     lecture_id = models.IntegerField('講義のID')
     word = models.CharField('単語', max_length=255)
 
 
 class ITSSCategoryLectureByNLP(models.Model):
-    """学習済みモデル手法による大分類のマッピング結果"""
+    """
+    学習済みモデル手法による大分類のマッピング結果
+    """
     itss_category_id = models.IntegerField('大分類のID')
     lecture_id = models.IntegerField('講義のID')
 
 
 class ITSSCategoryLectureByML(models.Model):
-    """機械学習手法による大分類のマッピング結果"""
+    """
+    機械学習手法による大分類のマッピング結果
+    """
     itss_category_id = models.IntegerField('大分類のID')
     lecture_id = models.IntegerField('講義のID')

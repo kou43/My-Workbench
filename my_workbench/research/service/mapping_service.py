@@ -11,6 +11,10 @@ from ..models import Mapping, MaterialWord
 class MappingService:
     """
     マッピングに関する操作を行う
+
+    Attributes:
+        prepro_service: 前処理のサービス
+        char_service: 特徴化のサービス
     """
 
     def __init__(self):
@@ -207,104 +211,6 @@ class MappingService:
         print('processing_time: {}'.format(processing_time))
 
         return result_dictionary
-
-
-# def make_number_map_of_similar_sentence(self, texts):
-#     """
-#     １つのパワーポイントにおいて複数の閾値による類似単語の数をマップする(単語によるマッピング)
-#     今は大分類のみ、切り替えは簡単、処理時間が長い
-#     色々な形式を引数としたメソッドも作ろう
-#
-#     Args:
-#         texts: マッピングするtexts(2次元のlist)
-#
-#     Returns:
-#         複数の閾値によりマッピングされたワークブック
-#     """
-#
-#     # スライドをsentence_listにする
-#     words = [flatter for inner in texts for flatter in inner]  # 1次元リスト、とりあえずwordsはdocumentsを全て単語にしたものとする
-#
-#     skill_wb = self.prepro_service.get_skill_wb()
-#
-#     # 全てのシートで行うか、時間短縮のために一つのシートで行うか
-#     # # シートで回す、実行時間が長い
-#     # sheet_names = skill_wb.sheetnames
-#     # for sheet_name in sheet_names:
-#     #     ws = skill_wb[sheet_name]
-#     #     ws.title = "結果(%s)" % sheet_name
-#
-#     # 今は大分類だけのシートで回す、時間短縮のために
-#     for i in range(1, 2):
-#         ws = skill_wb['大分類(13)']
-#         ws.title = "結果(大分類(13))"
-#
-#         # スキルで回す
-#         for row_num in range(1, ws.max_row + 1):
-#             print("row_num: {0} / {1}".format(row_num, ws.max_row))
-#             similar_count1 = 0
-#             similar_count2 = 0
-#             similar_count3 = 0
-#             similar_count4 = 0
-#             similar_count5 = 0
-#             similar_count6 = 0
-#             skill_sentence = ws.cell(row=row_num, column=1).value
-#             skill_word_list = self.prepro_service.document_2_text(skill_sentence)
-#
-#             # 1つのスキルの単語で回す
-#             for skill_word in skill_word_list:
-#                 skill_vec = self.char_service.word_2_vec(skill_word)
-#                 if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
-#                     continue
-#                 # 1つのスライドの全ての単語で回す
-#                 for word in words:
-#                     prs_vec = self.char_service.word_2_vec(word)
-#                     if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
-#                         continue
-#                     similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
-#
-#                     # 今まで全部elifだった・・・
-#                     # if 0.95 <= similarity:
-#                     #     similar_count6 += 1
-#                     # elif 0.90 <= similarity:
-#                     #     similar_count5 += 1
-#                     # elif 0.85 <= similarity:
-#                     #     similar_count4 += 1
-#                     # elif 0.80 <= similarity:
-#                     #     similar_count3 += 1
-#                     # elif 0.75 <= similarity:
-#                     #     similar_count2 += 1
-#                     # elif 0.70 <= similarity:
-#                     #     similar_count1 += 1
-#
-#                     if 0.95 <= similarity:
-#                         similar_count6 += 1
-#                     if 0.90 <= similarity:
-#                         similar_count5 += 1
-#                     if 0.85 <= similarity:
-#                         similar_count4 += 1
-#                     if 0.80 <= similarity:
-#                         similar_count3 += 1
-#                     if 0.75 <= similarity:
-#                         similar_count2 += 1
-#                     if 0.70 <= similarity:
-#                         similar_count1 += 1
-#
-#             ws.cell(row=row_num, column=2).value = similar_count1
-#             ws.cell(row=row_num + 1, column=2).value = 0.70
-#             ws.cell(row=row_num, column=3).value = similar_count2
-#             ws.cell(row=row_num + 1, column=3).value = 0.75
-#             ws.cell(row=row_num, column=4).value = similar_count3
-#             ws.cell(row=row_num + 1, column=4).value = 0.80
-#             ws.cell(row=row_num, column=5).value = similar_count4
-#             ws.cell(row=row_num + 1, column=5).value = 0.85
-#             ws.cell(row=row_num, column=6).value = similar_count5
-#             ws.cell(row=row_num + 1, column=6).value = 0.90
-#             ws.cell(row=row_num, column=7).value = similar_count6
-#             ws.cell(row=row_num + 1, column=7).value = 0.95
-#
-#     skill_wb.close()
-#     return skill_wb
 
 
 def make_number_map_of_similar_sentence_with_tf_idf(self, texts_with_tfidf):

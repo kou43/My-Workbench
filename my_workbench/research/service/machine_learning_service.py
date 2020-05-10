@@ -17,19 +17,30 @@ from research.service import characterization_service
 from research.service import preprocessing_service
 from ..forms import MappingForm
 from ..models import CorrectMap, ITSS, Material, MaterialWord
-from ..models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP
-
-prepro_service = preprocessing_service.PreprocessingService()
-char_service_learned = characterization_service.CharacterizationService()
-
-trained_model = gensim.models.KeyedVectors.load_word2vec_format(
-    'research/static/data/model/embedding_model/bin_model.vec', binary=True)
+from ..models import ITSSCategoryLectureByML
 
 
 class MachineLearningService:
+    """
+    機械学習に関する操作を行う
+
+    Attributes:
+        prepro_service: 前処理のサービス
+        char_service: 特徴化のサービス
+        trained_model: 学習済み分散表現モデル
+    """
+
+    def __init__(self):
+        self.prepro_service = preprocessing_service.PreprocessingService()
+        self.char_service_learned = characterization_service.CharacterizationService()
+        self.trained_model = gensim.models.KeyedVectors.load_word2vec_format(
+            'research/static/data/model/embedding_model/bin_model.vec', binary=True)
 
     @staticmethod
     def one_hot_ml():
+        """
+        BoWで特徴化、Random Forestによる学習モデルの作成、マッピングの予測
+        """
         material_list = Material.objects.filter(department='Smart SE').order_by('id')
         texts = []
         for material in material_list:

@@ -13,9 +13,27 @@ class PreprocessingView(View):
 
     @staticmethod
     def get(request):
+        """
+        前処理の確認用フォームを表示する
+
+        Args:
+            request: リクエストオブジェクト
+
+        Returns:
+            render
+        """
         return render(request, 'research/preprocessing.html')
 
     def post(self, request):
+        """
+        それぞれの前処理を行ったファイルを確認する
+
+        Args:
+            request: リクエストオブジェクト
+
+        Returns:
+            render
+        """
         try:
 
             bold_list = None
@@ -171,12 +189,3 @@ class PreprocessingView(View):
                 'error': e,
             }
             return render(request, 'research/preprocessing.html', d)
-
-# class SingleUploadWithModelView(generic.CreateView):
-#     model = UploadFile
-#     form_class = SingleUploadModelForm
-#     template_name = 'research/upload.html'
-#     success_url = reverse_lazy('research:file_list')
-
-# class FileListView(generic.ListView):
-#     model = UploadFile
