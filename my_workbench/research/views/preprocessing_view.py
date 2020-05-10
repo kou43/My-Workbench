@@ -7,13 +7,8 @@ from pptx import Presentation
 
 from research.service import preprocessing_service
 
-from django.urls import reverse_lazy
-from django.views import generic
-# from ..forms import SingleUploadModelForm
-# from ..models import UploadFile
 
-
-class NlpView(View):
+class PreprocessingView(View):
     prepro_service = preprocessing_service.PreprocessingService()
 
     @staticmethod
@@ -37,12 +32,7 @@ class NlpView(View):
                 destination = open('tmp/material/tmp.pdf', 'wb')
                 for chunk in req_file.chunks():
                     destination.write(chunk)
-                documents = self.prepro_service.load_pdf('tmp/material/tmp.pdf')
-
-            # destination = open('tmp/pptx/tmp.pptx', 'wb')
-            # for chunk in req_file.chunks():
-            #     destination.write(chunk)
-            # prs = Presentation('tmp/pptx/tmp.pptx')
+                documents = self.prepro_service.pdf_2_documents('tmp/material/tmp.pdf')
 
             # 文書の前処理
             # documents, bold_list = self.prepro_service.prs_2_documents_with_bold_list(prs)
@@ -181,7 +171,6 @@ class NlpView(View):
                 'error': e,
             }
             return render(request, 'research/preprocessing.html', d)
-
 
 # class SingleUploadWithModelView(generic.CreateView):
 #     model = UploadFile

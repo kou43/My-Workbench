@@ -79,7 +79,7 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:nlp' %}">
+                    <a class="nav-link" href="{% url 'research:preprocessing' %}">
                         <span data-feather="pen-tool"></span>
                         Preprocessing
                     </a>
@@ -91,8 +91,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:machine_learning' %}">
+                        <span data-feather="cpu"></span>
+                        Machine Learning
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:evaluation' %}">
-                        <span data-feather="compass"></span>
+                        <span data-feather="edit"></span>
                         Evaluation
                     </a>
                 </li>
@@ -110,7 +116,7 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:dictionary_list' %}">
-                        <span data-feather="globe"></span>
+                        <span data-feather="book"></span>
                         Dictionary(ML用)
                     </a>
                 </li>
@@ -134,13 +140,13 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:itss_list' %}">
-                        <span data-feather="file-text"></span>
+                        <span data-feather="compass"></span>
                         ITSS
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:correct_map_list' %}">
-                        <span data-feather="file-text"></span>
+                        <span data-feather="map"></span>
                         Correct Map
                     </a>
                 </li>
@@ -156,6 +162,8 @@
 </div>
 <script>
       feather.replace()
+
+
 
 
 

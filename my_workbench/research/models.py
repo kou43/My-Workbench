@@ -25,6 +25,7 @@ class MaterialWord(models.Model):
 
     material_id = models.IntegerField('教材のID')
     word = models.CharField('単語', max_length=255)
+    word_style = models.CharField('単語のスタイル', max_length=255, null=True, blank=True)
 
 
 class ITSS(models.Model):

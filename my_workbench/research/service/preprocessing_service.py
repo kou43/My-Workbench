@@ -26,7 +26,6 @@ class PreprocessingService:
         self.mecab = MeCab.Tagger("-Ochasen -d research/static/data/mecab-ipadic-neologd/")
 
     # 言語の前処理(MeCab, gensim(多分増える))
-
     def document_2_text(self, document):
         """
         文章を単語リストに変換する(単純な分かち書き)
@@ -46,8 +45,7 @@ class PreprocessingService:
 
     def documents_2_texts(self, documents):
         """
-        gensimに合わせたメソッド
-        documents(sentence_list)を二次元リストであるtextsに変換する
+        gensimに合わせたメソッド、documents(sentence_list)を二次元リストであるtextsに変換する
 
         Args:
             documents: 文章の一次元リスト
@@ -58,6 +56,7 @@ class PreprocessingService:
         texts = [self.document_2_text(document) for document in documents]
         return texts
 
+    # 前処理関係
     @staticmethod
     def remove_marks(document):
         """
@@ -105,6 +104,27 @@ class PreprocessingService:
             node = node.next
         return word_list
 
+    def sentence_2_identified_words(self, sentence, part):
+        """
+        文章を指定した品詞の単語リストに変換する
+
+        Args:
+            sentence (str): 文章
+            part (str): 品詞
+
+        Returns:
+            単語のリスト
+        """
+        word_list = []
+        word_inf_list = self.mecab.parse(sentence).split('\n')
+        for i in range(0, len(word_inf_list) - 2):
+            one_word_inf = word_inf_list[i].split()
+            if len(one_word_inf) < 3:
+                continue
+            if one_word_inf[3].startswith(part):
+                word_list.append(one_word_inf[0])
+        return word_list
+
     @staticmethod
     def normalize_words(word):
         """
@@ -134,23 +154,23 @@ class PreprocessingService:
         converted_numbers_document = self.convert_numbers(removed_marks_document)
         extracted_text = self.extract_identified_words(converted_numbers_document, '名詞')
         normalized_text = [self.normalize_words(word) for word in extracted_text]
+        preprocessed_text = normalized_text
 
-        return normalized_text
+        return preprocessed_text
 
-    def preprocess(self, documents):
+    def preprocess_documents(self, documents):
         """
         documentsから前処理を行ったtexts(文章ごとに区切りのある単語の2次元リスト)にする処理のまとめ
 
         Args:
             documents: documents(文書のリスト)
+
         Returns:
             preprocessed_texts(単語の2次元リスト)
         """
         # 文書の前処理
-        # texts = self.prepro_service.documents_2_texts(documents)
-        # documents = documents.remove('')
-        documents = [document for document in documents if document != '']
-        removed_marks_documents = [self.remove_marks(document) for document in documents]
+        valid_documents = [document for document in documents if document != '']
+        removed_marks_documents = [self.remove_marks(document) for document in valid_documents]
         converted_numbers_documents = [self.convert_numbers(document) for document in
                                        removed_marks_documents]
         extracted_texts = [self.extract_identified_words(document, '名詞') for document in
@@ -168,11 +188,13 @@ class PreprocessingService:
         return preprocessed_texts
 
     # 教材に関する処理
-
-    def load_by_directory(self, directory_path):
+    def load_directory(self, directory_path):
         """
+        ディレクトリの中にあるファイルをそれぞれdocumentsにする
+
         Args:
             directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
+
         Returns:
             documents_list(ファイルをそれぞれdocumentsにしたリスト)
         """
@@ -185,7 +207,7 @@ class PreprocessingService:
                 documents = self.prs_2_documents(prs)
                 documents_list.append(documents)
             if file[-4:] == '.pdf':
-                documents_list.append(self.load_pdf(directory_path + '/' + file))
+                documents_list.append(self.pdf_2_documents(directory_path + '/' + file))
         return documents_list
 
     def load_material(self, material_path):
@@ -201,7 +223,7 @@ class PreprocessingService:
         #     prs = Presentation(file)
         #     documents = self.prs_2_documents(prs)
         # if file[-4:] == '.pdf':
-        #     documents = self.load_pdf(file)
+        #     documents = self.pdf_2_documents(file)
         # return documents
 
         documents = None
@@ -209,10 +231,29 @@ class PreprocessingService:
             prs = Presentation(material_path)
             documents = self.prs_2_documents(prs)
         if material_path[-4:] == '.pdf':
-            documents = self.load_pdf(material_path)
+            documents = self.pdf_2_documents(material_path)
         return documents
 
-    def load_by_directory_with_bold(self, directory_path):
+    def load_material_with_bold(self, material_path):
+        """
+        教材をdocumentsにする(pptxのみ太字を倍の重み付け)
+
+        Args:
+            material_path (str): 教材(pdf or pptx)のパス
+        Returns:
+            documentsとbold_documents
+        """
+
+        documents = None
+        bold_documents = []
+        if material_path[-5:] == '.pptx':
+            prs = Presentation(material_path)
+            documents, bold_documents = self.prs_2_documents_with_bold_list(prs)
+        if material_path[-4:] == '.pdf':
+            documents = self.pdf_2_documents(material_path)
+        return documents, bold_documents
+
+    def load_directory_with_bold(self, directory_path):
         """
         Args:
             directory_path (str): 教材(pdf or pptx)が入ったディレクトリのパス
@@ -229,11 +270,10 @@ class PreprocessingService:
                 one_documents += bold_list
                 documents.append(one_documents)
             if file[-4:] == '.pdf':
-                documents.append(self.load_pdf(directory_path + '/' + file))
+                documents.append(self.pdf_2_documents(directory_path + '/' + file))
         return documents
 
     # Power Pointに関する処理
-
     @staticmethod
     def prs_2_documents(prs):
         """
@@ -261,13 +301,11 @@ class PreprocessingService:
     @staticmethod
     def prs_2_documents_with_bold_list(prs):
         """
-        パワーポイントをdocumentに変換する
 
         Args:
             prs: パワーポイント
 
         Returns:
-            document(文章の1次元リスト)
         """
         documents = []
         bold_run_list = []
@@ -306,7 +344,7 @@ class PreprocessingService:
         return pages
 
     # @staticmethod
-    # def load_by_directory(pptx_directory_path):
+    # def load_directory(pptx_directory_path):
     #     """
     #     Args:
     #         pptx_directory_path (str): パワーポイントが入ったディレクトリのパス
@@ -322,9 +360,8 @@ class PreprocessingService:
     #     return prs_list
 
     # PDFに関する処理
-
     @staticmethod
-    def load_pdf(path):
+    def pdf_2_documents(path):
         """
         pdfをloadするメソッド
         Args:
@@ -361,28 +398,28 @@ class PreprocessingService:
 
         return ret
 
-    skill_path = "research/static/data/learning_standard/itss/ITSS+_skill.xlsx",
-    correct_path = "research/static/data/correct_data/smart_se/ITSS+_correct_mine.xlsx"
-
     # Excelに関する処理
-
-    def get_skill_wb(self):
+    @staticmethod
+    def get_skill_wb():
         """
         評価基準のワークブックを取得する
 
         Returns:
             評価基準のワークブック
         """
-        return load_workbook("research/static/data/learning_standard/itss/ITSS+_skill.xlsx")
+        skill_path = "research/static/data/learning_standard/itss/ITSS+_skill.xlsx"
+        return load_workbook(skill_path)
 
-    def get_correct_wb(self):
+    @staticmethod
+    def get_correct_wb():
         """
         正解が記述されたワークブックを取得する
 
         Returns:
             正解が記述されたワークブック
         """
-        return load_workbook(self.correct_path)
+        correct_path = "research/static/data/correct_data/smart_se/ITSS+_correct_mine.xlsx"
+        return load_workbook(correct_path)
 
     # @staticmethod
     # def gensim_test(texts):
@@ -442,26 +479,7 @@ class PreprocessingService:
     #     string = re.sub(r'　', '', string)
     #     return string
 
-    def sentence_2_identified_words(self, sentence, part):
-        """
-        文章を指定した品詞の単語リストに変換する
 
-        Args:
-            sentence (str): 文章
-            part (str): 品詞
-
-        Returns:
-            単語のリスト
-        """
-        word_list = []
-        word_inf_list = self.mecab.parse(sentence).split('\n')
-        for i in range(0, len(word_inf_list) - 2):
-            one_word_inf = word_inf_list[i].split()
-            if len(one_word_inf) < 3:
-                continue
-            if one_word_inf[3].startswith(part):
-                word_list.append(one_word_inf[0])
-        return word_list
 
     # def sentence_2_last_word_list(self, sentence):
     #     """

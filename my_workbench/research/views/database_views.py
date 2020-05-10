@@ -32,6 +32,7 @@ def material_word_list(request):
         department = models.CharField('所属', max_length=255)
         material_id = models.IntegerField('教材のID')
         word = models.CharField('単語', max_length=255)
+        word_style = models.CharField('単語のスタイル', max_length=255, null=True, blank=True)
 
     if request.GET.get('material_id'):
         material_word_list = MaterialWord.objects.filter(material_id=request.GET.get('material_id')).order_by('id')
@@ -44,6 +45,7 @@ def material_word_list(request):
         material_word_dto.department = Material.objects.filter(id=material_word.material_id)[0].department
         material_word_dto.material_id = material_word.material_id
         material_word_dto.word = material_word.word
+        material_word_dto.word_style = material_word.word_style
         material_word_dto_list.append(material_word_dto)
 
     page_obj = paginate_query(request, material_word_dto_list, 15)
@@ -120,42 +122,27 @@ def smart_se_word_make(request):
     material_list = Material.objects.filter(department='Smart SE').order_by('id')
     for index, material in enumerate(material_list):
         print('smart se: {0}/{1}'.format(index + 1, len(material_list)))
-        documents = prepro_service.load_material(
+        documents, bold_documents = prepro_service.load_material_with_bold(
             'research/static/data/material/slide/smart_se/{0}/{1}'.format(material.title, material.subtitle))
-        texts = prepro_service.preprocess(documents)
+        texts = prepro_service.preprocess_documents(documents)
+        bold_texts = prepro_service.preprocess_documents(bold_documents)
         words = [word for text in texts for word in text]
+        bold_words = [bold_word for bold_text in bold_texts for bold_word in bold_text]
+        for bold_word in bold_words:
+            print(bold_word)
+            if bold_word in words:
+                print('入っている(必ず表示)')
+                words.remove(bold_word)
+                smart_se_word = MaterialWord()
+                smart_se_word.material_id = material.id
+                smart_se_word.word = bold_word
+                smart_se_word.word_style = 'bold'
+                smart_se_word.save()
         for word in words:
             smart_se_word = MaterialWord()
             smart_se_word.material_id = material.id
             smart_se_word.word = word
             smart_se_word.save()
-
-    # smart_se_words_dictionary = {}
-    # prepro_service = PreprocessingService()
-    # for i in range(4, 6):
-    #     print('directory: {0}/{1}'.format(i, 19))
-    #     if i != 5 and i != 11:
-    #         file_list = os.listdir('research/static/data/material/slide/smart_se/K{}'.format(i))
-    #         arranged_file_list = [file for file in file_list if
-    #                               os.path.splitext(file)[1] == '.pptx' or os.path.splitext(file)[1] == '.pdf']
-    #         arranged_file_list.sort()
-    #         for index, file in enumerate(arranged_file_list):
-    #             print('making smart se words dictionary: {0}/{1}'.format(index + 1, len(arranged_file_list)))
-    #             documents = prepro_service.load_material(
-    #                 'research/static/data/material/slide/smart_se/K{0}/{1}'.format(i, file))
-    #             texts = prepro_service.documents_2_texts(documents)
-    #             words = [word for text in texts for word in text]
-    #             smart_se_words_dictionary[file] = words
-    #
-    # print(smart_se_words_dictionary)
-    #
-    # smart_se_list = Material.objects.all().order_by('id')
-    # for index, smart_se in enumerate(smart_se_list):
-    #     for word in smart_se_words_dictionary[smart_se.subtitle]:
-    #         smart_se_word = MaterialWord()
-    #         smart_se_word.smart_se_id = smart_se.id
-    #         smart_se_word.word = word
-    #         smart_se_word.save()
 
     return redirect('research:material_word_list')
 
@@ -439,7 +426,7 @@ def correct_map_make(request):
     # np.save('tmp/np_label_list.npy', np_label_list)
     # new_label_list = np.load('tmp/np_label_list.npy').tolist()
 
-    smart_se_list = Material.objects.all().order_by('id')
+    smart_se_list = Material.objects.filter(department='Smart SE').order_by('id')
     print('len(smart_se_list): {}'.format(len(smart_se_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')

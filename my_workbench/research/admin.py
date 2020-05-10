@@ -7,7 +7,7 @@ class MaterialAdmin(admin.ModelAdmin):
 
 
 class MaterialWordAdmin(admin.ModelAdmin):
-    list_display = ('id', 'material_id', 'word')
+    list_display = ('id', 'material_id', 'word', 'word_style')
 
 
 class ITSSCategoryAdmin(admin.ModelAdmin):

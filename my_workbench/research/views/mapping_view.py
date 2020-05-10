@@ -48,15 +48,29 @@ class MappingView(View):
                     material_path = 'tmp/material/selected_material.pdf'
                     for chunk in selected_material.chunks():
                         destination.write(chunk)
-                documents = self.prepro_service.load_material(material_path)
-                preprocessed_texts = self.prepro_service.preprocess(documents)
+                if weighting == 'bold':
+                    documents, bold_documents = self.prepro_service.load_material_with_bold(material_path)
+                else:
+                    documents = self.prepro_service.load_material(material_path)
+                    bold_documents = []
+                preprocessed_texts = self.prepro_service.preprocess_documents(documents)
+                preprocessed_bold_texts = self.prepro_service.preprocess_documents(bold_documents)
                 words = [word for text in preprocessed_texts for word in text]
+                bold_words = [bold_word for bold_text in preprocessed_bold_texts for bold_word in bold_text]
                 material = Material()
                 material.department = 'select'
                 material.type = material_type
                 material.subtitle = material_name
                 material.save()
                 material_list.append(material)
+                for bold_word in bold_words:
+                    if bold_word in words:
+                        words.remove(bold_word)
+                        material_word = MaterialWord()
+                        material_word.material_id = material.id
+                        material_word.word = bold_word
+                        material_word.word_style = 'bold'
+                        material_word.save()
                 for word in words:
                     material_word = MaterialWord()
                     material_word.material_id = material.id
@@ -89,80 +103,9 @@ class MappingView(View):
             print('start mapping')
             result_dictionary = self.map_service.map(material_list, learning_standard_list,
                                                      characterization_method,
-                                                     mapping_method)
+                                                     mapping_method, weighting)
             print('mapping done')
             print('result_dictionary: ', result_dictionary)
-
-            # power pointが来た時の処理
-            # if selected_material:
-            #     destination = open('tmp/pptx/tmp.pptx', 'wb')
-            #     for chunk in selected_material.chunks():
-            #         destination.write(chunk)
-            #     prs = Presentation('tmp/pptx/tmp.pptx')
-
-            # documents = self.mate_service.prs_2_documents(prs)
-            # removed_marks_documents = [self.prepro_service.remove_marks(document) for document in documents]
-            # converted_numbers_documents = [self.prepro_service.convert_numbers(document) for document in
-            #                                removed_marks_documents]
-            # extracted_texts = [self.prepro_service.extract_identified_words(document, '名詞') for document in
-            #                    converted_numbers_documents]
-            # normalized_texts = [[self.prepro_service.normalize_words(word) for word in text] for text in extracted_texts]
-
-            # wb = self.make_number_map_of_similar_sentence(normalized_texts)
-            # wb.save('tmp/xlsx/wb.xlsx')
-            # on_off_wb = self.number_map_2_on_off_map(wb)
-            # on_off_wb.save('tmp/xlsx/on_off_wb.xlsx')
-            #
-            # # gensimに関する処理
-            # # 辞書作成、保存
-            # dictionary = corpora.Dictionary(normalized_texts)
-            # # textsをbowしたコーパスを作成、保存
-            # corpus = list(map(dictionary.doc2bow, normalized_texts))
-            # # tf_idf modelの生成
-            # model = models.TfidfModel(corpus)
-            # # corpusへのモデル適用
-            # corpus_tf_idf = model[corpus]
-            #
-            # # id->単語へ変換
-            # texts_tf_idf = []
-            # for doc in corpus_tf_idf:
-            #     text_tf_idf = []
-            #     for word in doc:
-            #         text_tf_idf.append([dictionary[word[0]], word[1]])
-            #     texts_tf_idf.append(text_tf_idf)
-            #
-            # tf_idf_wb = self.make_number_map_of_similar_sentence_with_tf_idf(texts_tf_idf)
-            # tf_idf_wb.save('tmp/xlsx/tf_idf_wb.xlsx')
-            # tf_idf_on_off_wb = self.number_map_2_on_off_map(tf_idf_wb)
-            # tf_idf_on_off_wb.save('tmp/xlsx/tf_idf_on_off_wb.xlsx')
-            #
-            # # 画面表示のための処理
-            # tf_idf_ws_table = []
-            # tf_idf_ws = tf_idf_wb.worksheets[0]
-            # for row_index in range(tf_idf_ws.max_row):
-            #     row = [cell.value for cell in tuple(tf_idf_ws.rows)[row_index]]
-            #     tf_idf_ws_table.append(row)
-            #
-            # # 処理時間の計算
-            # end_time = time.time()
-            # processing_time = end_time - start_time
-            #
-            # with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
-            #     error_word_list = file.readlines()
-            #
-            # e = evaluation_view.EvaluationView()
-            # evaluation_dictionary = e.evaluate(wb)
-            #
-            # d = {
-            #     'form': mapping_form,
-            #     'mapping_file': mapping_file,
-            #     'power_point_processing': power_point_processing,
-            #     'tf_idf_ws_table': tf_idf_ws_table,
-            #     'processing_time': processing_time,
-            #     'error_word_list': error_word_list,
-            #     'evaluation_dictionary': evaluation_dictionary,
-            # }
-            # power pointの処理ここまで
 
             mapping_dictionary = {
                 'form': mapping_form,
@@ -174,6 +117,7 @@ class MappingView(View):
                 'characterization_method': characterization_method,
                 'mapping_method': mapping_method,
                 'weighting': weighting,
+                'result_dictionary': result_dictionary,
             }
 
             return render(request, 'research/mapping.html', mapping_dictionary)

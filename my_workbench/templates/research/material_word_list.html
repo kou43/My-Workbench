@@ -23,6 +23,7 @@
         <th scope="col">Department</th>
         <th scope="col">Material ID</th>
         <th scope="col">Word</th>
+        <th scope="col">Word Style</th>
         <th scope="col">操作</th>
     </tr>
     </thead>
@@ -34,6 +35,7 @@
         <td>{{ w.department }}</td>
         <td>{{ w.material_id }}</td>
         <td>{{ w.word }}</td>
+        <td>{{ w.word_style }}</td>
         <td>
             <a href="{% url 'research:material_word_mod' material_word_id=w.id %}"
                class="btn btn-outline-primary btn-sm">修正</a>

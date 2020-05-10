@@ -5,14 +5,6 @@ from research.models import Dictionary
 from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Mapping, MaterialWord
 
 
-class MaterialWordForm(ModelForm):
-    """Smrat SE Word編集用のフォーム """
-
-    class Meta:
-        model = MaterialWord
-        fields = ('material_id', 'word')
-
-
 class MappingForm(forms.Form):
     material_format = forms.ChoiceField(
         label='対象の種類',
@@ -27,11 +19,11 @@ class MappingForm(forms.Form):
     material_type = forms.ChoiceField(
         label='マッピング対象',
         widget=forms.Select,
-        initial='select',
+        initial='smart_se',
         choices=(
-            ('select', '教材を指定'),
             ('smart_se', 'Smart SE'),
-            ('hitachi', '日立研修')
+            ('hitachi', '日立研修'),
+            ('select', '教材を指定')
         ),
     )
 
@@ -61,7 +53,7 @@ class MappingForm(forms.Form):
     mapping_method = forms.ChoiceField(
         label='マッピング手法',
         widget=forms.Select,
-        initial='cosine_word',
+        initial='cosine_average',
         choices=(
             ('word_matching', '単語の一致'),
             ('cosine_word', 'コサイン類似度(全ての単語で比較)(分散表現のみ)'),
@@ -74,7 +66,7 @@ class MappingForm(forms.Form):
     characterization_method = forms.ChoiceField(
         label='特徴化手法',
         widget=forms.Select,
-        initial='bow',
+        initial='embedding_learned',
         choices=(
             ('bow', 'BoW'),
             ('tf_idf', 'TF-IDF'),
@@ -90,9 +82,25 @@ class MappingForm(forms.Form):
         initial='none',
         choices={
             ('none', 'なし'),
-            ('bold', '太字を強調')
+            ('bold', '太字を強調(現在pptxのみ)')
         }
     )
+
+
+class MaterialWordForm(ModelForm):
+    """Smrat SE Word編集用のフォーム """
+
+    class Meta:
+        model = MaterialWord
+        fields = ('material_id', 'word')
+
+
+class MaterialWordSearchForm(ModelForm):
+    """教材の単語を検索するフォーム"""
+
+    class Meta:
+        model = MaterialWord
+        fields = ('material_id',)
 
 
 class MappingEditForm(ModelForm):
@@ -113,14 +121,6 @@ class DictionaryForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super(ModelForm, self).__init__(*args, **kwargs)
         self.fields['lecture_id'].required = False
-
-
-class MaterialWordSearchForm(ModelForm):
-    """教材の単語を検索するフォーム"""
-
-    class Meta:
-        model = MaterialWord
-        fields = ('material_id',)
 
 
 class MlMappingForm(ModelForm):
