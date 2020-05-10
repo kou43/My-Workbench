@@ -60,7 +60,7 @@
                 <a class="nav-link dropdown-toggle btn btn-outline-primary" href="#" role="button"
                    data-toggle="dropdown"
                    aria-haspopup="true" aria-expanded="false">
-                    user:{{ user }}
+                    user: {{ user }}
                 </a>
                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                     <a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a>
@@ -79,7 +79,7 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:nlp' %}">
+                    <a class="nav-link" href="{% url 'research:preprocessing' %}">
                         <span data-feather="pen-tool"></span>
                         Preprocessing
                     </a>
@@ -91,8 +91,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:machine_learning' %}">
+                        <span data-feather="cpu"></span>
+                        Machine Learning
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:evaluation' %}">
-                        <span data-feather="compass"></span>
+                        <span data-feather="edit"></span>
                         Evaluation
                     </a>
                 </li>
@@ -103,21 +109,15 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:result_by_embedding' %}">
-                        <span data-feather="map"></span>
-                        Embed Mapping
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:result_by_machine_learning' %}">
-                        <span data-feather="map"></span>
-                        ML Mapping
+                    <a class="nav-link" href="{% url 'research:mapping_list' %}">
+                        <span data-feather="file-text"></span>
+                        Mapping Result
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:dictionary_list' %}">
-                        <span data-feather="globe"></span>
-                        Dictionary
+                        <span data-feather="book"></span>
+                        Dictionary(ML用)
                     </a>
                 </li>
             </ul>
@@ -127,20 +127,26 @@
             </h6>
             <ul class="nav flex-column mb-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:lecture_list' %}">
+                    <a class="nav-link" href="{% url 'research:material_list' %}">
                         <span data-feather="edit-2"></span>
-                        Lecture
+                        Material
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:itss_category' %}">
-                        <span data-feather="file-text"></span>
-                        ITSS Category
+                    <a class="nav-link" href="{% url 'research:material_word_list' %}">
+                        <span data-feather="globe"></span>
+                        Material Word
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'research:correct_map' %}">
-                        <span data-feather="file-text"></span>
+                    <a class="nav-link" href="{% url 'research:itss_list' %}">
+                        <span data-feather="compass"></span>
+                        ITSS
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:correct_map_list' %}">
+                        <span data-feather="map"></span>
                         Correct Map
                     </a>
                 </li>
@@ -156,6 +162,11 @@
 </div>
 <script>
       feather.replace()
+
+
+
+
+
 
 </script>
 

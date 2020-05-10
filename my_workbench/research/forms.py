@@ -1,46 +1,126 @@
 from django import forms
 from django.forms import ModelForm
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP
 from research.models import Dictionary
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, Mapping, MaterialWord
 
-from .models import UploadFile
 
+class MappingForm(forms.Form):
+    material_format = forms.ChoiceField(
+        label='対象の種類',
+        widget=forms.Select,
+        initial='slide',
+        choices=(
+            ('slide', '授業スライド'),
+            ('syllabus', 'シラバス')
+        ),
+    )
 
-class EmbeddingForm(forms.Form):
-    mapping_file = forms.FileField(
+    material_type = forms.ChoiceField(
         label='マッピング対象',
-    )
-
-    power_point_processing = forms.ChoiceField(
-        label='パワーポイントの言語処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
+        widget=forms.Select,
+        initial='smart_se',
         choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
+            ('smart_se', 'Smart SE'),
+            ('hitachi', '日立研修'),
+            ('select', '教材を指定')
         ),
     )
 
-    excel_processing = forms.ChoiceField(
-        label='エクセルの言語処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
+    selected_material = forms.FileField(
+        label='対象教材(Power Point or PDF)',
+        widget=forms.FileInput,
+        required=False,
+    )
+
+    learning_standard_type = forms.ChoiceField(
+        label='学習基準',
+        widget=forms.Select,
+        initial='itss',
         choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
+            ('itss', 'ITSS+(IoTソリューション領域(要確認))(大分類)'),
+            ('icd', 'iCD'),
+            ('select', '学習基準を指定'),
         ),
     )
 
-    itss_processing = forms.ChoiceField(
-        label='ITSSの処理',
-        widget=forms.RadioSelect,
-        initial='way_1',
-        choices=(
-            ('way_1', '方法1'),
-            ('way_2', '方法2')
-        ),
+    selected_learning_standard = forms.FileField(
+        label='対象学習基準(Excel)',
+        widget=forms.FileInput,
+        required=False,
     )
+
+    mapping_method = forms.ChoiceField(
+        label='マッピング手法',
+        widget=forms.Select,
+        initial='cosine_average',
+        choices=(
+            ('word_matching', '単語の一致'),
+            ('cosine_word', 'コサイン類似度(全ての単語で比較)(分散表現のみ)'),
+            ('cosine_average', 'コサイン類似度(教材として比較)'),
+            ('random_forest', '機械学習(ランダムフォレスト)'),
+            ('cnn', '機械学習(CNN)')
+        )
+    )
+
+    characterization_method = forms.ChoiceField(
+        label='特徴化手法',
+        widget=forms.Select,
+        initial='embedding_learned',
+        choices=(
+            ('bow', 'BoW'),
+            ('tf_idf', 'TF-IDF'),
+            ('embedding_learned', '分散表現(学習済み)'),
+            ('embedding_make', '分散表現(その場で作成)'),
+            ('embedding_append', '分散表現(学習済みに追加)')
+        )
+    )
+
+    weighting = forms.ChoiceField(
+        label='重み付け',
+        widget=forms.Select,
+        initial='none',
+        choices={
+            ('none', 'なし'),
+            ('bold', '太字を強調(現在pptxのみ)')
+        }
+    )
+
+
+class MaterialWordForm(ModelForm):
+    """Smrat SE Word編集用のフォーム """
+
+    class Meta:
+        model = MaterialWord
+        fields = ('material_id', 'word')
+
+
+class MaterialWordSearchForm(ModelForm):
+    """教材の単語を検索するフォーム"""
+
+    class Meta:
+        model = MaterialWord
+        fields = ('material_id',)
+
+
+class MappingEditForm(ModelForm):
+    """マッピング結果の編集フォーム"""
+
+    class Meta:
+        model = Mapping
+        fields = ('material_id', 'learning_standard_id',)
+
+
+class DictionaryForm(ModelForm):
+    """データベースにdictionaryを作成するためのフォーム"""
+
+    class Meta:
+        model = Dictionary
+        fields = ('lecture_id', 'word')
+
+    def __init__(self, *args, **kwargs):
+        super(ModelForm, self).__init__(*args, **kwargs)
+        self.fields['lecture_id'].required = False
 
 
 class MlMappingForm(ModelForm):
@@ -57,26 +137,3 @@ class EmbedMappingForm(ModelForm):
     class Meta:
         model = ITSSCategoryLectureByNLP
         fields = ('lecture_id', 'itss_category_id',)
-
-
-class NewMappingForm(forms.Form):
-    lecture_id = forms.IntegerField
-    itss_caetgory_id = forms.IntegerField
-
-
-class DictionaryForm(ModelForm):
-    """データベースにdictionaryを作成するためのフォーム"""
-
-    class Meta:
-        model = Dictionary
-        fields = ('lecture_id', 'word',)
-
-    def __init__(self, *args, **kwargs):
-        super(ModelForm, self).__init__(*args, **kwargs)
-        self.fields['lecture_id'].required = False
-
-
-# class SingleUploadModelForm(forms.ModelForm):
-#     class Meta:
-#         model = UploadFile
-#         field = '__all__'

@@ -5,6 +5,9 @@
 {% block content %}
 <h4 class="mt-4 border-bottom">dictionaryの一覧</h4>
 
+<h5 class="mt-5 border-bottom">辞書の作成の参照元が間違っている、指定できるようにしたほうが無難</h5>
+
+
 <a href="{% url 'research:dictionary_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
 <a href="{% url 'research:dictionary_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
 <a href="{% url 'research:make_dictionary'　%}" class="btn btn-outline-primary btn-sm my-3">辞書を作成する</a>

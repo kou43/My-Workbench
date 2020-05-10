@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}機械学習に関する処理{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">機械学習に関する処理</h4>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-primary">実行</button>
+</form>
+
+{% if ml_kind %}
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>種類</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>{{ ml_kind }}</td>
+            <td>{{ precision }}</td>
+            <td>{{ recall }}</td>
+            <td>{{ f_measure }}</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock content %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}マッピング結果{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">マッピング結果</h4>
+
+<a href="{% url 'research:mapping_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
+<a href="{% url 'research:mapping_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">教材のID</th>
+        <th scope="col">学習基準のID</th>
+        <th scope="col">操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if mapping_list %}
+    {% for m in mapping_list %}
+    <tr>
+        <th scope="row">{{ m.id }}</th>
+        <td>{{ m.material_id }}</td>
+        <td>{{ m.learning_standard_id }}</td>
+        <td>
+            <a href="{% url 'research:mapping_mod' mapping_id=m.id %}" class="btn btn-outline-primary btn-sm">修正</a>
+            <a href="{% url 'research:mapping_del' mapping_id=m.id %}" class="btn btn-outline-danger btn-sm">削除</a>
+        </td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+
+{% endblock content %}
