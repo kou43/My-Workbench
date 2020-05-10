@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}マッピングの実行{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">マッピングの実行</h4>
+
+<h6 class="mt-6">【マッピングフォーム】</h6>
+<form method="POST" action="" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <label>{{ form.material_format.label }}</label>
+    {{ form.material_format }}
+
+    <label>{{ form.material_type.label }}</label>
+    {{ form.material_type }}
+
+    {{ form.errors.selected_material }}
+    {{ form.selected_material }}<br>
+
+    <label>{{ form.learning_standard_type.label }}</label>
+    {{ form.learning_standard_type }}
+
+    {{ form.selected_learning_standard }}<br>
+
+    <label>{{ form.characterization_method.label }}</label>
+    {{ form.characterization_method }}
+
+    <label>{{ form.mapping_method.label }}</label>
+    {{ form.mapping_method }}
+
+    <label>{{ form.weighting.label }}</label>
+    {{ form.weighting }}<br>
+
+    <input type="submit" value="送信">
+</form>
+
+<br>
+
+{% if material_type %}
+<table class="table table-bordered">
+    <thead>
+    <tr>
+        <th>対象の種類</th>
+        <th>マッピング対象</th>
+        {% if selected_material %}
+        <th>選択された教材</th>
+        {% endif %}
+        <th>学習基準</th>
+        {% if selected_learning_standard %}
+        <th>選択された学習基準</th>
+        {% endif %}
+        <th>特徴化手法</th>
+        <th>マッピング手法</th>
+        <th>重み付け</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>{{ material_format }}</td>
+        <td>{{ material_type }}</td>
+        {% if selected_material %}
+        <td>{{ selected_material }}</td>
+        {% endif %}
+        <td>{{ learning_standard_type }}</td>
+        {% if selected_learning_standard %}
+        <td>{{ selected_learning_standard }}</td>
+        {% endif %}
+        <td>{{ characterization_method }}</td>
+        <td>{{ mapping_method }}</td>
+        <td>{{ weighting }}</td>
+    </tr>
+    </tbody>
+</table>
+{% endif %}
+
+{% if result_dictionary %}
+{% for key, value in result_dictionary.items %}
+{{ key }} - {{ value }}<br>
+{% endfor %}
+{% endif %}
+
+{% if tf_idf_ws_table %}
+<h5 class="my-3 ml-3">処理結果</h5>
+<h6 class="my-3 ml-3">ファイル名: {{ mapping_file }}</h6>
+<h6 class="my-3 ml-3">処理時間: {{ processing_time }}</h6>
+
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th></th>
+            <th>0.70</th>
+            <th>0.75</th>
+            <th>0.80</th>
+            <th>0.85</th>
+            <th>0.90</th>
+            <th>0.95</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in tf_idf_ws_table %}
+        <tr>
+            {% for cell in row %}
+            <td>{{ cell }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if error_word_list %}
+<h6 class="my-3 ml-3">Error words</h6>
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead></thead>
+        <tbody></tbody>
+        <tr>
+            <td>Error words</td>
+            <td>{{ error_word_list }}</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
+{% if evaluation_dictionary %}
+{% for key, list in evaluation_dictionary.items %}
+<h6 class="my-3 ml-3">マーキング基準: {{ key }}</h6>
+<div class="table-responsive">
+    <table class="table table-borderd">
+        <thead>
+        <tr>
+            <th>similar_criterion</th>
+            <th>TP</th>
+            <th>FP</th>
+            <th>FN</th>
+            <th>TN</th>
+            <th>precision</th>
+            <th>recall</th>
+            <th>f_measure</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for d in list %}
+        <tr>
+            <td>{{ d.similar_criterion }}</td>
+            <td>{{ d.TP }}</td>
+            <td>{{ d.FP }}</td>
+            <td>{{ d.FN }}</td>
+            <td>{{ d.TN }}</td>
+            <td>{{ d.precision }}</td>
+            <td>{{ d.recall }}</td>
+            <td>{{ d.f_measure }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+{% endif %}
+
+{% endblock content %}

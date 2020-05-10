@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}正解のマップ{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">正解のマップ</h4>
+<a href="{% url 'research:correct_map_make'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する</a>
+<a href="{% url 'research:correct_map_del'　%}" class="btn btn-danger btn-sm my-3">全削除</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">教材のID</th>
+        <th scope="col">学習基準のID</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if correct_map_list %}
+    {% for correct_map in page_obj %}
+    <tr>
+        <th scope="row">{{ correct_map.id }}</th>
+        <td>{{ correct_map.material_id }}</td>
+        <td>{{ correct_map.learning_standard_id }}</td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+
+
+<div>
+    <nav aria-label="Page navigation example">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.previous_page_number }}">前</a>
+            </li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">前</div>
+            </li>
+            {% endif %}
+
+            <!--            {% for link_page in page_obj.paginator.page_range %}-->
+            <!--                {% if link_page %}-->
+            <!--                    {% if link_page == page_obj.number %}-->
+            <!--                        <li class="disabled"><div class="page-link text-secondary d-inline-block disabled" href="#">{{ link_page }}</div></li>-->
+            <!--                    {% else %}-->
+            <!--                        <li><a class="page-link text-primary d-inline-block" href="?page={{ link_page }}">{{ link_page }}</a></li>-->
+            <!--                    {% endif %}-->
+            <!--                {% else %}-->
+            <!--                    <li class="disabled"><a class="page-link text-secondary d-inline-block text-muted" href="#">・・・</a></li>-->
+            <!--                {% endif %}-->
+            <!--            {% endfor %}-->
+
+            {% if page_obj.has_next %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.next_page_number }}">次</a></li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">次</div>
+            </li>
+            {% endif %}
+        </ul>
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+    </nav>
+</div>
+
+{% endblock content %}

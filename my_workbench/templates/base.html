@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head lang="ja">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="{% static 'research/css/bootstrap.min.css' %}">
+
+    {% block extra_head %}{% endblock %}
+    <title>{% block title %}{% endblock title %}</title>
+</head>
+<body>
+<script src="{% static 'research/js/feather.min.js' %}"></script>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="{% url 'sample:home' %}">My Workbench</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="studyNavbarDropdown" role="button"
+                   data-toggle="dropdown"
+                   aria-haspopup="true" aria-expanded="false">
+                    Study
+                </a>
+                <div class="dropdown-menu" aria-labelledby="studyNavbarDropdown">
+                    <a class="dropdown-item" href="{% url 'sample:index' %}">Samples</a>
+                    <a class="dropdown-item" href="{% url 'sample:book_list' %}">Book</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'study:ml' %}">ML</a>
+                    <a class="dropdown-item" href="{% url 'study:js' %}">JavaScript</a>
+                    <a class="dropdown-item" href="{% url 'study:scraping' %}">Scraping</a>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'research:home' %}">Research</a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="othersNavbarDropdown" role="button"
+                   data-toggle="dropdown"
+                   aria-haspopup="true" aria-expanded="false">
+                    Others
+                </a>
+                <div class="dropdown-menu" aria-labelledby="othersNavbarDropdown">
+                    <a class="dropdown-item" href="#"
+                       onclick="location.href = 'http://' + 'localhost' + ':8888' + '/wordpress/'">
+                        WordPress</a>
+                    <a class="dropdown-item" href="#"
+                       onclick="location.href = 'http://' + 'localhost' + ':8888' + '/main.php/'">
+                        PHP</a>
+                </div>
+            </li>
+        </ul>
+        <ul class="navbar-nav">
+            <li class="dropdown">
+                <a class="nav-link dropdown-toggle btn btn-outline-primary" href="#" role="button"
+                   data-toggle="dropdown"
+                   aria-haspopup="true" aria-expanded="false">
+                    user: {{ user }}
+                </a>
+                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a>
+                    <a href="../../accounts/logout" class="dropdown-item">Logout</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="row">
+    <nav class="col-md-2 d-none d-md-block bg-light sidebar">
+        <div class="sidebar-sticky">
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                <span>Research</span>
+            </h6>
+            <ul class="nav flex-column mb-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:preprocessing' %}">
+                        <span data-feather="pen-tool"></span>
+                        Preprocessing
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:mapping' %}">
+                        <span data-feather="map-pin"></span>
+                        Mapping
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:machine_learning' %}">
+                        <span data-feather="cpu"></span>
+                        Machine Learning
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:evaluation' %}">
+                        <span data-feather="edit"></span>
+                        Evaluation
+                    </a>
+                </li>
+            </ul>
+
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                <span>Database Edit</span>
+            </h6>
+            <ul class="nav flex-column mb-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:mapping_list' %}">
+                        <span data-feather="file-text"></span>
+                        Mapping Result
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:dictionary_list' %}">
+                        <span data-feather="book"></span>
+                        Dictionary(ML用)
+                    </a>
+                </li>
+            </ul>
+
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                <span>Database Confirm</span>
+            </h6>
+            <ul class="nav flex-column mb-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:material_list' %}">
+                        <span data-feather="edit-2"></span>
+                        Material
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:material_word_list' %}">
+                        <span data-feather="globe"></span>
+                        Material Word
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:itss_list' %}">
+                        <span data-feather="compass"></span>
+                        ITSS
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:correct_map_list' %}">
+                        <span data-feather="map"></span>
+                        Correct Map
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-4">
+        {% block content %}
+        {{ content }}
+        {% endblock %}
+    </main>
+</div>
+<script>
+      feather.replace()
+
+
+
+
+
+
+</script>
+
+<script src="{% static 'research/js/jquery-3.4.1.min.js' %}"></script>
+<script src="{% static 'research/js/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
