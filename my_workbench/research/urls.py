@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import views, database_views
+from .views import views, database_views, material_views
 from .views.evaluation_view import EvaluationView
 from .views.machine_learning_view import MachineLearningView
 from .views.mapping_view import MappingView
@@ -11,18 +11,23 @@ urlpatterns = [
     # 基本的なviews
     path('', views.home, name="home"),
 
-    # データベース確認関係(database_views)
+    # データベース確認関係
     # 教材
-    path('material_list/', database_views.material_list, name='material_list'),
-    path('material/del/all', database_views.material_del_all, name='material_del_all'),
-    path('material_word_list/', database_views.material_word_list, name='material_word_list'),
-    path('material_word/add', database_views.material_word_edit, name='material_word_add'),
-    path('material_word/mod/<int:material_word_id>/', database_views.material_word_edit,
+    path('material_list/', material_views.material_list, name='material_list'),
+    path('material/del/all', material_views.material_del_all, name='material_del_all'),
+    path('material_page_list/', material_views.material_page_list, name='material_page_list'),
+    path('material_sentence_list/', material_views.material_sentence_list, name='material_sentence_list'),
+    path('material_word_list/', material_views.material_word_list, name='material_word_list'),
+    path('material_word/add', material_views.material_word_edit, name='material_word_add'),
+    path('material_word/mod/<int:material_word_id>/', material_views.material_word_edit,
          name='material_word_mod'),
-    path('material_word/del/<int:material_word_id>/', database_views.material_word_del, name='material_word_del'),
-    path('material_word/del/all', database_views.material_word_del_all, name='material_word_del_all'),
-    path('smart_se/make/', database_views.smart_se_make, name='smart_se_make'),
-    path('smart_se_word/make', database_views.smart_se_word_make, name='smart_se_word_make'),
+    path('material_word/del/<int:material_word_id>/', material_views.material_word_del, name='material_word_del'),
+    path('material_word/del/all', material_views.material_word_del_all, name='material_word_del_all'),
+    path('material_page/del/all', material_views.material_page_del_all, name='material_page_del_all'),
+    path('material_sentence/del/all', material_views.material_sentence_del_all, name='material_sentence_del_all'),
+    path('smart_se/make/', material_views.smart_se_make, name='smart_se_make'),
+    path('smart_se_word/make', material_views.smart_se_word_make, name='smart_se_word_make'),
+    path('smart_se/make/table', material_views.make_smart_se_table, name='smart_se_make_table'),
     # 学習基準
     path('itss_list/', database_views.itss_list, name='itss_list'),
     path('itss/make/', database_views.itss_make, name='itss_make'),
@@ -38,6 +43,8 @@ urlpatterns = [
     path('correct_map_list/', database_views.correct_map_list, name='correct_map_list'),
     path('correct_map/make', database_views.correct_map_make, name='correct_map_make'),
     path('correct_map/del', database_views.correct_map_del_all, name='correct_map_del'),
+    path('method_list/', database_views.method_list, name='method_list'),
+    path('method/del/all', database_views.method_del_all, name='method_del_all'),
     # 学習モデル用のdictionary
     path('dictionary/', database_views.dictionary_list, name='dictionary_list'),
     path('dictionary/add/', database_views.dictionary_edit, name='dictionary_add'),

@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.views import View
 
+from research.forms import MachineLearningForm
 from research.service import machine_learning_service
 
 ml_service = machine_learning_service.MachineLearningService()
@@ -8,11 +9,20 @@ ml_service = machine_learning_service.MachineLearningService()
 
 class MachineLearningView(View):
     def get(self, request):
-        return render(request, 'research/machine_learning.html')
+        machine_learning_form = MachineLearningForm()
+        d = {
+            'machine_learning_form': machine_learning_form
+        }
+        return render(request, 'research/machine_learning.html', d)
 
     def post(self, request):
-        ml_service.one_hot_ml()
-        return render(request, 'research/machine_learning.html')
+        if request.POST.get('model_kind') == 'bow':
+            ml_service.one_hot_ml()
+        machine_learning_form = MachineLearningForm()
+        d = {
+            'machine_learning_form': machine_learning_form
+        }
+        return render(request, 'research/machine_learning.html', d)
 
 
 def vec_average_ml(request):

@@ -5,7 +5,7 @@ from openpyxl import load_workbook
 from research.service import characterization_service
 from research.service import preprocessing_service, mapping_service
 from ..forms import MappingForm
-from ..models import Material, ITSS, MaterialWord
+from ..models import Material, ITSS, MaterialWord, Method
 
 
 class MappingView(View):
@@ -95,7 +95,7 @@ class MappingView(View):
                     material_word.word = word
                     material_word.save()
             elif material_type == 'smart_se':
-                material_list = Material.objects.filter(department='Smart SE').order_by('id')
+                material_list = Material.objects.filter(department='smart_se').order_by('id')
             elif material_type == 'hitachi':
                 pass
 
@@ -117,11 +117,23 @@ class MappingView(View):
             elif learning_standard_type == 'icd':
                 pass
 
+            # 手法の保存
+            method = Method()
+            method.material_format = material_format
+            method.material_type = material_type
+            method.selected_material = selected_material
+            method.learning_standard_type = learning_standard_type
+            method.selected_learning_standard = selected_learning_standard
+            method.mapping_method = mapping_method
+            method.characterization_method = characterization_method
+            method.weighting = weighting
+            method.save()
+
             # マッピングの実行
             print('start mapping')
-            result_dictionary = self.map_service.map(material_list, learning_standard_list,
-                                                     characterization_method,
-                                                     mapping_method, weighting)
+
+            result_dictionary = self.map_service.map(material_list, learning_standard_list, method)
+
             print('mapping done')
             print('result_dictionary: ', result_dictionary)
 
@@ -136,6 +148,7 @@ class MappingView(View):
                 'mapping_method': mapping_method,
                 'weighting': weighting,
                 'result_dictionary': result_dictionary,
+                'method_id': method.id,
             }
 
             return render(request, 'research/mapping.html', mapping_dictionary)

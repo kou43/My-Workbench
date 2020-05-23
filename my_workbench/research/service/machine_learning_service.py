@@ -41,7 +41,7 @@ class MachineLearningService:
         """
         BoWで特徴化、Random Forestによる学習モデルの作成、マッピングの予測
         """
-        material_list = Material.objects.filter(department='Smart SE').order_by('id')
+        material_list = Material.objects.filter(department='smart_se').order_by('id')
         texts = []
         for material in material_list:
             material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')

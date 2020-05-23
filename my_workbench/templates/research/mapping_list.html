@@ -13,6 +13,7 @@
         <th scope="col">ID</th>
         <th scope="col">教材のID</th>
         <th scope="col">学習基準のID</th>
+        <th scope="col">手法のID</th>
         <th scope="col">操作</th>
     </tr>
     </thead>
@@ -23,6 +24,7 @@
         <th scope="row">{{ m.id }}</th>
         <td>{{ m.material_id }}</td>
         <td>{{ m.learning_standard_id }}</td>
+        <td>{{ m.method_id }}</td>
         <td>
             <a href="{% url 'research:mapping_mod' mapping_id=m.id %}" class="btn btn-outline-primary btn-sm">修正</a>
             <a href="{% url 'research:mapping_del' mapping_id=m.id %}" class="btn btn-outline-danger btn-sm">削除</a>

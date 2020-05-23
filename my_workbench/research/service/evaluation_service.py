@@ -1,6 +1,7 @@
 from sklearn.metrics import confusion_matrix
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, ITSS, \
+    Method, Material
 
 
 class EvaluationService:
@@ -8,27 +9,76 @@ class EvaluationService:
     評価に関する操作を行う
     """
 
-    def evaluate(self, wb):
+    def evaluate(self, method_id):
         """
-        これ自体でマッピング結果の部分を読んで綺麗な評価結果を返す処理を作成予定
+        evaluationテーブルを作成する
 
         Args:
-            wb: 評価したいワークブック
+            method_id: 手法のID
 
         Returns:
-            評価のマップ
+            evaluationのモデル
         """
-        sheet_names = wb.sheetnames
 
-        evaluation_dictionary = {1: self.evaluate_ws(wb[sheet_names[5]], 0)}
+        # mapping_list = Mapping.objects.filter(method_id=method_id).order_by('id')
+        # material_id_set = {mapping.material_id for mapping in mapping_list}
+        method = Method.objects.filter(id=method_id).order_by('id')
 
-        marking_criterion = 5
-        for sheet_name in sheet_names[6:16]:
-            evaluate_dictionary_list = self.evaluate_ws(wb[sheet_name], 0)
-            evaluation_dictionary[marking_criterion] = evaluate_dictionary_list
-            marking_criterion += 5
+        tn_all, fp_all, fn_all, tp_all = 0, 0, 0, 0
 
-        return evaluation_dictionary
+        if method[0].material_type == 'smart_se' and method[0].learning_standard_type == 'itss':
+            smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
+            itss_list = ITSS.objects.all().order_by('id')
+            # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
+            # このループ1回で13のカウントを行う必要がある
+            for smart_se in smart_se_list:
+                tn, fp, fn, tp = 0, 0, 0, 0
+                correct_map_list = CorrectMap.objects.filter(material_id=smart_se.id).order_by('id')
+                correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+
+                mapping_list = Mapping.objects.filter(material_id=smart_se.id, method_id=method_id).order_by('id')
+                for mapping in mapping_list:
+                    if mapping.learning_standard_id in correct_learning_standard_list:
+                        tp += 1
+                        correct_learning_standard_list.remove(mapping.learning_standard_id)
+                    else:
+                        fp += 1
+                # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+                fn += len(correct_learning_standard_list)
+                # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+                tn += len(itss_list) - tp - fp - fn
+                tn_all += tn
+                fp_all += fp
+                fn_all += fn
+                tp_all += tp
+
+        # for mapping in mapping_list:
+        #     correct_map_list = CorrectMap.objects.filter(material_id=mapping.material_id).order_by('id')
+        #     correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+        #     # はじめに、マッピング結果を元にループを回して、それが正解データと一致すればTP、しなければFPとしてカウント
+        #     if mapping.learning_standard_id in correct_learning_standard_list:
+        #         tp += 1
+        #         correct_learning_standard_list.remove(mapping.learning_standard_id)
+        #     else:
+        #         fp += 1
+        #     # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+        #     fn += len(correct_learning_standard_list)
+        #     # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+        # itss_list = ITSS.objects.all().order_by('id')
+        # tn = len(itss_list) * len(material_id_set) - tp - fp - fn
+
+        evaluation = Evaluation()
+        evaluation.method_id = method_id
+        precision, recall, f_measure = self.calculate_evaluation(tn_all, fp_all, fn_all, tp_all)
+        evaluation.tn = tn_all
+        evaluation.fp = fp_all
+        evaluation.fn = fn_all
+        evaluation.tp = tp_all
+        evaluation.precision = precision
+        evaluation.recall = recall
+        evaluation.f_measure = f_measure
+        evaluation.save()
+        return evaluation
 
     def evaluate_ws(self, ws, index):
         """

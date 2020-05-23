@@ -3,125 +3,100 @@
 {% block title %}マッピングの評価{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">Evaluation</h4>
+<h4 class="mt-4 border-bottom">マッピングの評価</h4>
 
-<h5 class="mt-4 border-bottom">Mixed_result</h5>
+<form method="post">
+    {% csrf_token %}
+    {{ evaluation_form }}
+    <button type="submit" class="btn btn-outline-primary btn-sm my-3">評価の実行</button>
+</form>
 
-結果の重ね合わせ
-{{ mixed_result_dictionary }}
-<br>
-<br>
-重ならなかった結果
-{{ error_result_dictionary }}
-<br>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="del_all" value="1">
+    <button type="submit" class="btn btn-danger btn-sm my-3">全て削除</button>
+</form>
 
-<div class="table-responsive">
-    <table class="table table-borderd">
-        <thead>
-        <tr>
-            <th>種類</th>
-            <th>precision</th>
-            <th>recall</th>
-            <th>f_measure</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>重ね合わせ</td>
-            <td>{{ mixed_precision }}</td>
-            <td>{{ mixed_recall }}</td>
-            <td>{{ mixed_f_measure }}</td>
-        </tr>
-        <tr>
-            <td>機械学習</td>
-            <td>{{ ml_precision }}</td>
-            <td>{{ ml_recall }}</td>
-            <td>{{ ml_f_measure }}</td>
-        </tr>
-        <tr>
-            <td>分散表現</td>
-            <td>{{ embed_precision }}</td>
-            <td>{{ embed_recall }}</td>
-            <td>{{ embed_f_measure }}</td>
-        </tr>
-        </tbody>
-    </table>
-</div>
+<h5>評価テーブル</h5>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">手法のID</th>
+        <th scope="col">TN</th>
+        <th scope="col">FP</th>
+        <th scope="col">FN</th>
+        <th scope="col">TP</th>
+        <th scope="col">精度</th>
+        <th scope="col">再現率</th>
+        <th scope="col">F値</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if evaluation_list %}
+    {% for e in evaluation_list %}
+    <tr>
+        <th scope="row">{{ e.id }}</th>
+        <td>{{ e.method_id }}</td>
+        <td>{{ e.tn }}</td>
+        <td>{{ e.fp }}</td>
+        <td>{{ e.fn }}</td>
+        <td>{{ e.tp }}</td>
+        <td>{{ e.precision }}</td>
+        <td>{{ e.recall }}</td>
+        <td>{{ e.f_measure }}</td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
 
-<br>
-<br>
-
-<h5>分散表現によるマッピング結果(過去のもの)</h5>
-<hr>
-
-
-
-{% if evaluation_dictionary %}
-{% for key, list in evaluation_dictionary.items %}
-<h6 class="my-3 ml-3">マーキング基準: {{ key }}</h6>
-<div class="table-responsive">
-    <table class="table table-borderd">
-        <thead>
-        <tr>
-            <th>similar_criterion</th>
-            <th>TP</th>
-            <th>FP</th>
-            <th>FN</th>
-            <th>TN</th>
-            <th>precision</th>
-            <th>recall</th>
-            <th>f_measure</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for d in list %}
-        <tr>
-            <td>{{ d.similar_criterion }}</td>
-            <td>{{ d.TP }}</td>
-            <td>{{ d.FP }}</td>
-            <td>{{ d.FN }}</td>
-            <td>{{ d.TN }}</td>
-            <td>{{ d.precision }}</td>
-            <td>{{ d.recall }}</td>
-            <td>{{ d.f_measure }}</td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endfor %}
+{% if mapping_list %}
+<h5>マッピング結果</h5>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">教材のID</th>
+        <th scope="col">学習基準のID</th>
+        <th scope="col">手法のID</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for m in mapping_list %}
+    <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.material_id }}</td>
+        <td>{{ m.learning_standard_id }}</td>
+        <td>{{ m.method_id }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
 {% endif %}
 
-<script type="text/javascript">
-            function myFetch(event) {
-                // HTMLでの送信をキャンセル　これをしないとページがリフレッシュされる
-                event.preventDefault();
+{% if correct_map_list %}
+<h5>正解データ</h5>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">教材のID</th>
+        <th scope="col">学習基準のID</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for correct_map in correct_map_list %}
+    {% for c in correct_map %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.material_id }}</td>
+        <td>{{ c.learning_standard_id }}</td>
+    </tr>
+    {% endfor %}
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
 
-                let fd = new FormData( document.getElementById('upload_form') );
-
-                fetch("/hogeURL", {
-                    // ファイルを送信
-                    method: "POST",
-                    body: fd
-                }).then(response => response.blob())
-                .then(myBlob => {
-                    // サーバからのレスポンスが完了
-                    // サーバ処理でエラーが起きてもここに来る
-                    console.log('完了');
-
-                    // 内部的にBlobオブジェクトに対するリンクを生成＆クリックしてダウンロード
-                    let a = document.createElement("a");
-                    a.style = "display: none";
-                    a.href = URL.createObjectURL(myBlob);
-                    a.download = 'ダウンロード用ファイル名';
-                    document.body.appendChild(a);
-                    a.click();
-                }).catch(function(error) {
-                    console.log('エラー:', error.message);
-
-                });
-            }
-
-
-</script>
 {% endblock content %}

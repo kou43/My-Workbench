@@ -59,10 +59,11 @@ class MappingForm(forms.Form):
         initial='cosine_average',
         choices=(
             ('word_matching', '単語の一致'),
-            ('cosine_word', 'コサイン類似度(全ての単語で比較)(分散表現のみ)'),
-            ('cosine_average', 'コサイン類似度(教材として比較)'),
+            ('cosine_word', 'コサイン類似度(全ての単語で比較)(機械学習以外)'),
+            ('cosine_average', 'コサイン類似度(ベクトルの平均)'),
             ('random_forest', '機械学習(ランダムフォレスト)'),
-            ('cnn', '機械学習(CNN)')
+            ('cnn', '機械学習(CNN)'),
+            ('threshold', '(閾値の確認)')
         )
     )
 
@@ -118,6 +119,43 @@ class MappingEditForm(ModelForm):
     class Meta:
         model = Mapping
         fields = ('material_id', 'learning_standard_id',)
+
+
+class MachineLearningForm(forms.Form):
+    """
+    機械学習に関するフォーム
+    """
+    model_kind = forms.ChoiceField(
+        label='作成するモデル',
+        widget=forms.Select,
+        initial='bow',
+        choices={
+            ('bow', 'BoW'),
+            ('tf_idf', 'TF-IDF'),
+            ('embedding_learned', '分散表現(学習済み)'),
+            ('embedding_make', '分散表現(その場で作成)'),
+            ('embedding_append', '分散表現(学習済みに追加)')
+        }
+    )
+
+    weighting = forms.ChoiceField(
+        label='重み付け',
+        widget=forms.Select,
+        initial='none',
+        choices={
+            ('none', 'なし'),
+            ('bold', '太字を強調(現在pptxのみ)')
+        }
+    )
+
+
+class EvaluationForm(forms.Form):
+    """
+    評価に関するフォーム
+    """
+    method_id = forms.IntegerField(
+        label='手法のID',
+    )
 
 
 class DictionaryForm(ModelForm):

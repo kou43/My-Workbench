@@ -1,221 +1,15 @@
 import os
 
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db import models
 from django.shortcuts import get_object_or_404, redirect
 from django.shortcuts import render
 from gensim import corpora
 from openpyxl import load_workbook
 
-from ..forms import DictionaryForm, MappingEditForm, MaterialWordForm, MaterialWordSearchForm
-from ..models import CorrectMap
+from ..forms import DictionaryForm, MappingEditForm
+from ..models import CorrectMap, Method
 from ..models import Dictionary
-from ..models import Material, MaterialWord, ITSS, Mapping
-from ..service.preprocessing_service import PreprocessingService
-
-
-# # 教材に関するもの
-def material_list(request):
-    """
-    教材のリストを表示する
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        render
-    """
-    material_list = Material.objects.all().order_by('id')
-    d = {
-        'material_list': material_list,
-    }
-    return render(request, 'research/material_list.html', d)
-
-
-def material_word_list(request):
-    """
-    教材に含まれる単語のリストを表示する
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        render
-    """
-
-    class MaterialWordDto(models.Model):
-        department = models.CharField('所属', max_length=255)
-        material_id = models.IntegerField('教材のID')
-        word = models.CharField('単語', max_length=255)
-        word_style = models.CharField('単語のスタイル', max_length=255, null=True, blank=True)
-
-    if request.GET.get('material_id'):
-        material_word_list = MaterialWord.objects.filter(material_id=request.GET.get('material_id')).order_by('id')
-    else:
-        material_word_list = MaterialWord.objects.all().order_by('id')[0:100]
-    material_word_dto_list = []
-    for material_word in material_word_list:
-        material_word_dto = MaterialWordDto()
-        material_word_dto.id = material_word.id
-        material_word_dto.department = Material.objects.filter(id=material_word.material_id)[0].department
-        material_word_dto.material_id = material_word.material_id
-        material_word_dto.word = material_word.word
-        material_word_dto.word_style = material_word.word_style
-        material_word_dto_list.append(material_word_dto)
-
-    page_obj = paginate_query(request, material_word_dto_list, 15)
-    material_word_search_form = MaterialWordSearchForm()
-    d = {
-        'material_word_dto_list': material_word_dto_list,
-        'page_obj': page_obj,
-        'material_word_search_form': material_word_search_form,
-    }
-    return render(request, 'research/material_word_list.html', d)
-
-
-def material_del_all(request):
-    """
-    教材を全て削除する
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        redirect
-    """
-    material_list = Material.objects.all().order_by('id')
-    for material in material_list:
-        material.delete()
-    return redirect('research:material_list')
-
-
-def material_word_edit(request, material_word_id=None):
-    """
-    教材に含まれる単語を編集する
-
-    Args:
-        request: リクエストオブジェクト
-        material_word_id: 単語のID
-
-    Returns:
-        render
-    """
-    if material_word_id:
-        material_word = get_object_or_404(MaterialWord, pk=material_word_id)
-    else:
-        material_word = MaterialWord()
-    if request.method == 'POST':
-        form = MaterialWordForm(request.POST, instance=material_word)
-        if form.is_valid():
-            print('入ってるよね')
-            material_word = form.save(commit=False)
-            material_word.save()
-            return redirect('research:material_word_list')
-    else:
-        form = MaterialWordForm(instance=material_word)
-    return render(request, 'research/material_word_edit.html',
-                  dict(form=form, selected_id=material_word_id))
-
-
-def material_word_del(request, material_word_id):
-    """
-    教材に含まれる単語を削除する
-
-    Args:
-        request: リクエストオブジェクト
-        material_word_id: 単語のiD
-
-    Returns:
-        redirect
-    """
-    material_word = get_object_or_404(MaterialWord, pk=material_word_id)
-    material_word.delete()
-    return redirect('research:material_word_list')
-
-
-def material_word_del_all(request):
-    """
-    教材に含まれる単語を全て削除する
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        redirect
-    """
-    material_word_list = MaterialWord.objects.all().order_by('id')
-    for material_word in material_word_list:
-        material_word.delete()
-    return redirect('research:material_word_list')
-
-
-# Make関係
-# Smart SE
-def smart_se_make(request):
-    """
-    Smart SEの教材をテーブルに保存
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        redirect
-    """
-    for i in range(4, 20):
-        if i != 5 and i != 11:
-            file_list = os.listdir('research/static/data/material/slide/smart_se/K{}'.format(i))
-            arranged_file_list = [file for file in file_list if
-                                  os.path.splitext(file)[1] == '.pptx' or os.path.splitext(file)[1] == '.pdf']
-            arranged_file_list.sort()
-            for file_index, file in enumerate(arranged_file_list):
-                material = Material()
-                material.department = 'Smart SE'
-                material.type = 'slide'
-                material.title = 'K{}'.format(i)
-                material.subtitle = file
-                material.number = file_index + 1
-                material.save()
-    return redirect('research:material_list')
-
-
-# Smart SE Word
-def smart_se_word_make(request):
-    """
-    Smart SEに含まれる単語をテーブルに保存
-
-    Args:
-        request: リクエストオブジェクト
-
-    Returns:
-        redirect
-    """
-    prepro_service = PreprocessingService()
-    material_list = Material.objects.filter(department='Smart SE').order_by('id')
-    for index, material in enumerate(material_list):
-        print('smart se: {0}/{1}'.format(index + 1, len(material_list)))
-        documents, bold_documents = prepro_service.load_material_with_bold(
-            'research/static/data/material/slide/smart_se/{0}/{1}'.format(material.title, material.subtitle))
-        texts = prepro_service.preprocess_documents(documents)
-        bold_texts = prepro_service.preprocess_documents(bold_documents)
-        words = [word for text in texts for word in text]
-        bold_words = [bold_word for bold_text in bold_texts for bold_word in bold_text]
-        for bold_word in bold_words:
-            print(bold_word)
-            if bold_word in words:
-                print('入っている(必ず表示)')
-                words.remove(bold_word)
-                smart_se_word = MaterialWord()
-                smart_se_word.material_id = material.id
-                smart_se_word.word = bold_word
-                smart_se_word.word_style = 'bold'
-                smart_se_word.save()
-        for word in words:
-            smart_se_word = MaterialWord()
-            smart_se_word.material_id = material.id
-            smart_se_word.word = word
-            smart_se_word.save()
-
-    return redirect('research:material_word_list')
+from ..models import Material, ITSS, Mapping
 
 
 # # 学習基準に関するもの
@@ -562,10 +356,12 @@ def correct_map_make(request):
     # np.save('tmp/np_label_list.npy', np_label_list)
     # new_label_list = np.load('tmp/np_label_list.npy').tolist()
 
-    smart_se_list = Material.objects.filter(department='Smart SE').order_by('id')
+    smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
     print('len(smart_se_list): {}'.format(len(smart_se_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
+    itss = ITSS.objects.all().order_by('id')
+    learning_standard_base_id = itss[0].id
     for smart_se_index, smart_se in enumerate(smart_se_list):
         for flg_index, flg in enumerate(label_list[smart_se_index]):
             # print('index_l:{0}, index_c:{1}, label_train[index_l]:{2}, cell_flg:{3}'.format(index_l, index_c,
@@ -575,7 +371,7 @@ def correct_map_make(request):
                 try:
                     correct_map = CorrectMap()
                     correct_map.material_id = smart_se.id
-                    correct_map.learning_standard_id = flg_index + 1
+                    correct_map.learning_standard_id = flg_index + learning_standard_base_id
                     correct_map.save()
                 except Exception as e:
                     print('正解マップ作成時のエラーです')
@@ -612,8 +408,22 @@ def dictionary_list(request):
     """
     database_dictionary = Dictionary.objects.all().order_by('id')
     page_obj = paginate_query(request, database_dictionary, 15)
+
+    class StaticData:
+        np = []
+        embedding_model = []
+        machine_learning_model = []
+        dictionary = []
+
+    static_data = StaticData()
+    static_data.np = os.listdir('research/static/data/np')
+    static_data.embedding_model = os.listdir('research/static/data/model/embedding_model')
+    static_data.machine_learning_model = os.listdir('research/static/data/model/machine_learning_model')
+    static_data.dictionary = os.listdir('research/static/data/dictionary')
+
     d = {
         'database_dictionary': database_dictionary,
+        'static_data': static_data,
         'page_obj': page_obj
     }
     return render(request, 'research/dictionary_list.html', d)
@@ -706,6 +516,40 @@ def dictionary_make(request):
             print('error')
 
     return redirect('research:dictionary_list')
+
+
+# マッピング手法のセットを保存
+def method_list(request):
+    """
+    マッピング手法のリストを表示する
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        render
+    """
+    method_list = Method.objects.all().order_by('id')
+    d = {
+        'method_list': method_list
+    }
+    return render(request, 'research/method_list.html', d)
+
+
+def method_del_all(request):
+    """
+    マッピング手法のリストを削除する
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+    method_list = Method.objects.all().order_by('id')
+    for method in method_list:
+        method.delete()
+    return redirect('research:method_list')
 
 
 # ページネーションのメソッド

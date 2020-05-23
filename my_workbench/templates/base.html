@@ -115,6 +115,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:method_list' %}">
+                        <span data-feather="send"></span>
+                        Method
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="{% url 'research:dictionary_list' %}">
                         <span data-feather="book"></span>
                         Dictionary(ML用)
@@ -130,6 +136,18 @@
                     <a class="nav-link" href="{% url 'research:material_list' %}">
                         <span data-feather="edit-2"></span>
                         Material
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:material_page_list' %}">
+                        <span data-feather="globe"></span>
+                        Material Page
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:material_sentence_list' %}">
+                        <span data-feather="globe"></span>
+                        Material Sentence
                     </a>
                 </li>
                 <li class="nav-item">
@@ -162,6 +180,9 @@
 </div>
 <script>
       feather.replace()
+
+
+
 
 
 

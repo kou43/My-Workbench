@@ -105,6 +105,7 @@ class PreprocessingService:
             if hinshi == part:
                 word_list.append(node.surface)
             node = node.next
+        word_list = [word for word in word_list if word != '']
         return word_list
 
     def sentence_2_identified_words(self, sentence, part):

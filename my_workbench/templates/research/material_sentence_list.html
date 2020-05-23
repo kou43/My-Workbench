@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Material Sentence{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">Material Sentence</h4>
+<a href="{% url 'research:material_sentence_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Material ID</th>
+        <th scope="col">Page ID</th>
+        <th scope="col">Sentence</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if material_sentence_list %}
+    {% for s in material_sentence_list %}
+    <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.material_id }}</td>
+        <td>{{ s.material_page_id }}</td>
+        <td>{{ s.sentence }}</td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+{% endblock content %}
