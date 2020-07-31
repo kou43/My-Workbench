@@ -14,14 +14,20 @@
 <h5 class="mt-5">先頭100件を表示</h5>
 <a href="{% url 'research:material_word_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
 <a href="{% url 'research:material_word_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
-<a href="{% url 'research:smart_se_word_make' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
-    Wordのテーブルを作成(ローカル)</a>
+<a href="{% url 'research:smart_se_word_make' %}" class="btn btn-outline-primary btn-sm my-3 disabled">Smart SE
+    Wordのテーブルを作成</a>
+<a href="{% url 'research:make_smart_se_slide_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
+    全体のテーブルを作成(slide)</a>
+<a href="{% url 'research:make_smart_se_syllabus_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
+    全体のテーブルを作成(syllabus)</a>
 <table class="table table-striped table-bordered">
     <thead>
     <tr>
         <th scope="col">ID</th>
         <th scope="col">Department</th>
         <th scope="col">Material ID</th>
+        <th scope="col">Material Page ID</th>
+        <th scope="col">Material Sentence ID</th>
         <th scope="col">Word</th>
         <th scope="col">Word Style</th>
         <th scope="col">操作</th>
@@ -34,6 +40,8 @@
         <th scope="row">{{ w.id }}</th>
         <td>{{ w.department }}</td>
         <td>{{ w.material_id }}</td>
+        <td>{{ w.material_page_id }}</td>
+        <td>{{ w.material_sentence_id }}</td>
         <td>{{ w.word }}</td>
         <td>{{ w.word_style }}</td>
         <td>

@@ -41,6 +41,7 @@
 <table class="table table-bordered">
     <thead>
     <tr>
+        <th>手法のID</th>
         <th>対象の種類</th>
         <th>マッピング対象</th>
         {% if selected_material %}
@@ -57,6 +58,7 @@
     </thead>
     <tbody>
     <tr>
+        <td>{{ method_id }}</td>
         <td>{{ material_format }}</td>
         <td>{{ material_type }}</td>
         {% if selected_material %}

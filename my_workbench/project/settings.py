@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts.apps.AccountsConfig',
     'research',
-    'sample',
     'study',
     'bootstrap4',
 ]
@@ -58,7 +57,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'project.urls'
 
-LOGIN_REDIRECT_URL = '/sample/'
+LOGIN_REDIRECT_URL = '/research/'
 
 TEMPLATES = [
     {

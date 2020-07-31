@@ -3,11 +3,15 @@
 {% block title %}機械学習に関する処理{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">機械学習に関する処理</h4>
+<h4 class="mt-4 border-bottom">機械学習に関する処理(モデルの作成)</h4>
 
 <form method="post">
     {% csrf_token %}
-    <button type="submit" class="btn btn-outline-primary">実行</button>
+    <label>{{ machine_learning_form.model_kind.label }}</label>
+    {{ machine_learning_form.model_kind }}
+    <label>{{ machine_learning_form.weighting.label }}</label>
+    {{ machine_learning_form.weighting }}
+    <button type="submit" class="btn btn-outline-primary">送信</button>
 </form>
 
 {% if ml_kind %}

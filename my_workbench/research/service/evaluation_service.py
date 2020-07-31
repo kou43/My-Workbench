@@ -1,190 +1,116 @@
-from django.shortcuts import render
-from openpyxl import load_workbook
+import pickle
+
 from sklearn.metrics import confusion_matrix
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap
-from research.service import preprocessing_service
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, ITSS, \
+    Method, Material
 
 
 class EvaluationService:
     """
-    エクセルに関する操作を行う
-
-    Attributes:
-        skill_path: 評価基準だけのワークブックのパス
-        correct_path: 人手の正解が記述されたワークブックのパス
+    評価に関する操作を行う
     """
 
-    def __init__(self, skill_path, correct_path):
+    def evaluate(self, method_id):
         """
+        evaluationテーブルを作成する
+
         Args:
-            skill_path (str): 評価基準ワークブックのパス
-            correct_path (str): 正解ワークブックのパス
-        """
-        self.skill_path = skill_path
-        self.correct_path = correct_path
+            method_id: 手法のID
 
-    def get(self, request):
-        wb = load_workbook("tmp/xlsx/on_off_wb.xlsx")
-        ws = wb.worksheets[0]
-        # evaluation_dictionary = self.evaluate(wb)
-
-        # selected_ml_mapping = ITSSCategoryLectureByML.objects.filter(lecture_id=9)
-        # mapped_itss_category_id_list = []
-        # for ml_mapping in selected_ml_mapping:
-        #     mapped_itss_category_id_list.append(ml_mapping.itss_category_id)
-        # self.evaluate_with_database(9, mapped_itss_category_id_list)
-        #
-
-        test_lecture_id = [49, 18, 65, 28, 52, 54, 38, 41, 24, 29]
-
-        # 重ね合わせの結果
-        mixed_tn_all = mixed_fp_all = mixed_fn_all = mixed_tp_all = 0
-        result_dictionary = self.mix_result()
-        for key in result_dictionary['mixed_result_dictionary'].keys():
-            tn, fp, fn, tp = self.evaluate_with_database(key, result_dictionary['mixed_result_dictionary'][key])
-            mixed_tn_all += tn
-            mixed_fp_all += fp
-            mixed_fn_all += fn
-            mixed_tp_all += tp
-
-        # オール0のつじつま合わせ
-        for lecture_id in test_lecture_id:
-            if not lecture_id in result_dictionary['mixed_result_dictionary'].keys():
-                print('オールゼロは{}'.format(lecture_id))
-                print('keysは{}'.format(result_dictionary.keys()))
-                tmp = [0] * 13
-                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
-                correct_itss_category_id_list = []
-                for correct_map in selected_correct_map:
-                    correct_itss_category_id_list.append(correct_map.itss_category_id)
-                correct_list = [0] * 13
-                for index in correct_itss_category_id_list:
-                    correct_list[index - 1] = 1
-                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
-                mixed_tn_all += tn
-                mixed_fp_all += fp
-                mixed_fn_all += fn
-                mixed_tp_all += tp
-
-        mixed_precision, mixed_recall, mixed_f_measure = self.calculate_evaluation(mixed_tn_all, mixed_fp_all,
-                                                                                   mixed_fn_all, mixed_tp_all)
-
-        # 機械学習の結果
-        ml_tn_all = ml_fp_all = ml_fn_all = ml_tp_all = 0
-        ml_result = ITSSCategoryLectureByML.objects.all().order_by('id')
-        ml_result_dictionary = {}
-        for result in ml_result:
-            if result.lecture_id in ml_result_dictionary.keys():
-                ml_result_dictionary[result.lecture_id].append(result.itss_category_id)
-                ml_result_dictionary[result.lecture_id] = list(set(ml_result_dictionary[result.lecture_id]))
-            else:
-                itss_list = [result.itss_category_id]
-                ml_result_dictionary[result.lecture_id] = itss_list
-        for key in ml_result_dictionary.keys():
-            tn, fp, fn, tp = self.evaluate_with_database(key, ml_result_dictionary[key])
-            ml_tn_all += tn
-            ml_fp_all += fp
-            ml_fn_all += fn
-            ml_tp_all += tp
-        # オール0のつじつま合わせ
-        for lecture_id in test_lecture_id:
-            if not lecture_id in ml_result_dictionary.keys():
-                tmp = [0] * 13
-                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
-                correct_itss_category_id_list = []
-                for correct_map in selected_correct_map:
-                    correct_itss_category_id_list.append(correct_map.itss_category_id)
-                correct_list = [0] * 13
-                for index in correct_itss_category_id_list:
-                    correct_list[index - 1] = 1
-                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
-                ml_tn_all += tn
-                ml_fp_all += fp
-                ml_fn_all += fn
-                ml_tp_all += tp
-
-        ml_precision, ml_recall, ml_f_measure = self.calculate_evaluation(ml_tn_all, ml_fp_all, ml_fn_all,
-                                                                          ml_tp_all)
-
-        # 分散表現の結果
-        embed_tn_all = embed_fp_all = embed_fn_all = embed_tp_all = 0
-        embed_result = ITSSCategoryLectureByNLP.objects.all().order_by('id')
-        embed_result_dictionary = {}
-        for result in embed_result:
-            if result.lecture_id in embed_result_dictionary.keys():
-                embed_result_dictionary[result.lecture_id].append(result.itss_category_id)
-            else:
-                itss_list = [result.itss_category_id]
-                embed_result_dictionary[result.lecture_id] = itss_list
-        for key in embed_result_dictionary.keys():
-            tn, fp, fn, tp = self.evaluate_with_database(key, embed_result_dictionary[key])
-            embed_tn_all += tn
-            embed_fp_all += fp
-            embed_fn_all += fn
-            embed_tp_all += tp
-        # オール0のつじつま合わせ
-        for lecture_id in test_lecture_id:
-            if not lecture_id in embed_result_dictionary.keys():
-                tmp = [0] * 13
-                selected_correct_map = CorrectMap.objects.filter(lecture_id=lecture_id)
-                correct_itss_category_id_list = []
-                for correct_map in selected_correct_map:
-                    correct_itss_category_id_list.append(correct_map.itss_category_id)
-                correct_list = [0] * 13
-                for index in correct_itss_category_id_list:
-                    correct_list[index - 1] = 1
-                tn, fp, fn, tp = confusion_matrix(correct_list, tmp).ravel()
-                embed_tn_all += tn
-                embed_fp_all += fp
-                embed_fn_all += fn
-                embed_tp_all += tp
-        embed_precision, embed_recall, embed_f_measure = self.calculate_evaluation(embed_tn_all, embed_fp_all,
-                                                                                   embed_fn_all, embed_tp_all)
-
-        d = {
-            # 'evaluation_dictionary': evaluation_dictionary,
-            'mixed_result_dictionary': result_dictionary['mixed_result_dictionary'],
-            'error_result_dictionary': result_dictionary['error_result_dictionary'],
-            'mixed_precision': mixed_precision,
-            'mixed_recall': mixed_recall,
-            'mixed_f_measure': mixed_f_measure,
-            'ml_precision': ml_precision,
-            'ml_recall': ml_recall,
-            'ml_f_measure': ml_f_measure,
-            'embed_precision': embed_precision,
-            'embed_recall': embed_recall,
-            'embed_f_measure': embed_f_measure,
-        }
-
-        return render(request, 'research/evaluation.html', d)
-
-    def post(self, request):
-        d = {
-            'sample': 'hello',
-        }
-
-        return render(request, 'research/preprocessing.html', d)
-
-    def evaluate(self, wb):
-        """
-        これ自体でマッピング結果の部分を読んで綺麗な評価結果を返す処理を作成予定
-        Args:
-            wb: 評価したいワークブック
         Returns:
-            評価のマップ
+            evaluationのモデル
         """
-        sheet_names = wb.sheetnames
 
-        evaluation_dictionary = {1: self.evaluate_ws(wb[sheet_names[5]], 0)}
+        # mapping_list = Mapping.objects.filter(method_id=method_id).order_by('id')
+        # material_id_set = {mapping.material_id for mapping in mapping_list}
+        method = Method.objects.filter(id=method_id).order_by('id')
 
-        marking_criterion = 5
-        for sheet_name in sheet_names[6:16]:
-            evaluate_dictionary_list = self.evaluate_ws(wb[sheet_name], 0)
-            evaluation_dictionary[marking_criterion] = evaluate_dictionary_list
-            marking_criterion += 5
+        tn_all, fp_all, fn_all, tp_all = 0, 0, 0, 0
 
-        return evaluation_dictionary
+        if method[0].material_type == 'smart_se' and method[0].mapping_method == 'random_forest':
+            f = open('research/static/data/numerical_value/learned_material_id_bow_list.txt', 'rb')
+            learned_material_id_bow_list = pickle.load(f)
+            material_list = Material.objects.all().order_by('id')
+            material_list = [material for material in material_list if
+                             material.id not in learned_material_id_bow_list]
+            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
+            # このループ1回で13のカウントを行う必要がある
+            for smart_se in material_list:
+                tn, fp, fn, tp = 0, 0, 0, 0
+                correct_map_list = CorrectMap.objects.filter(material_id=smart_se.id).order_by('id')
+                correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+
+                mapping_list = Mapping.objects.filter(material_id=smart_se.id, method_id=method_id).order_by('id')
+                for mapping in mapping_list:
+                    if mapping.learning_standard_id in correct_learning_standard_list:
+                        tp += 1
+                        correct_learning_standard_list.remove(mapping.learning_standard_id)
+                    else:
+                        fp += 1
+                # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+                fn += len(correct_learning_standard_list)
+                # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+                tn += len(itss_list) - tp - fp - fn
+                tn_all += tn
+                fp_all += fp
+                fn_all += fn
+                tp_all += tp
+
+        elif method[0].material_type == 'smart_se' and method[0].learning_standard_type == 'itss':
+            smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
+            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
+            # このループ1回で13のカウントを行う必要がある
+            for smart_se in smart_se_list:
+                tn, fp, fn, tp = 0, 0, 0, 0
+                correct_map_list = CorrectMap.objects.filter(material_id=smart_se.id).order_by('id')
+                correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+
+                mapping_list = Mapping.objects.filter(material_id=smart_se.id, method_id=method_id).order_by('id')
+                for mapping in mapping_list:
+                    if mapping.learning_standard_id in correct_learning_standard_list:
+                        tp += 1
+                        correct_learning_standard_list.remove(mapping.learning_standard_id)
+                    else:
+                        fp += 1
+                # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+                fn += len(correct_learning_standard_list)
+                # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+                tn += len(itss_list) - tp - fp - fn
+                tn_all += tn
+                fp_all += fp
+                fn_all += fn
+                tp_all += tp
+
+        # for mapping in mapping_list:
+        #     correct_map_list = CorrectMap.objects.filter(material_id=mapping.material_id).order_by('id')
+        #     correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+        #     # はじめに、マッピング結果を元にループを回して、それが正解データと一致すればTP、しなければFPとしてカウント
+        #     if mapping.learning_standard_id in correct_learning_standard_list:
+        #         tp += 1
+        #         correct_learning_standard_list.remove(mapping.learning_standard_id)
+        #     else:
+        #         fp += 1
+        #     # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+        #     fn += len(correct_learning_standard_list)
+        #     # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+        # itss_list = ITSS.objects.all().order_by('id')
+        # tn = len(itss_list) * len(material_id_set) - tp - fp - fn
+
+        evaluation = Evaluation()
+        evaluation.method_id = method_id
+        precision, recall, f_measure = self.calculate_evaluation(tn_all, fp_all, fn_all, tp_all)
+        evaluation.tn = tn_all
+        evaluation.fp = fp_all
+        evaluation.fn = fn_all
+        evaluation.tp = tp_all
+        evaluation.precision = precision
+        evaluation.recall = recall
+        evaluation.f_measure = f_measure
+        evaluation.save()
+        return evaluation
 
     def evaluate_ws(self, ws, index):
         """
@@ -193,6 +119,7 @@ class EvaluationService:
         Args:
             ws: 評価したいシート
             index (int): 使用する正解ワークシートのindex
+
         Returns:
             評価結果のdictionaryのリスト
         """
@@ -277,6 +204,9 @@ class EvaluationService:
 
     @staticmethod
     def mix_result():
+        """
+        結果の重ね合わせ
+        """
         results_by_embedding = ITSSCategoryLectureByNLP.objects.all().order_by('id')
         results_by_machine_learning = ITSSCategoryLectureByML.objects.all().order_by('id')
 
@@ -346,9 +276,11 @@ class EvaluationService:
     def evaluate_with_database(lecture_id, mapped_itss_category_id_list):
         """
         これが全ての評価の大元になるメソッド、スライド１つと、それをマップした大分類のidのリストを渡すことで、データベースにあるcorrect_mapと比較して評価してくれる
+
         Args:
             lecture_id: マッピングした(評価したい)講義のid
             mapped_itss_category_id_list: その講義について、それをマップした大分類のidのリスト、これをcorrect_mapと比較する
+
         Returns:
             itssのエクセルで言う1つのcolumnについて評価することになるので、今回は大分類なので、13個のcellについてTPやらFNやらをまとめたdictionary?を返す
         """
@@ -399,6 +331,17 @@ class EvaluationService:
 
     @staticmethod
     def calculate_evaluation(tn, fp, fn, tp):
+        """
+        精度、再現性、F値を計算する
+        Args:
+            tn: true negative
+            fp: false positive
+            fn: false negative
+            tp: true positive
+
+        Returns:
+            precision, recall, f_measure
+        """
         if tp + fp != 0:
             precision = tp / (tp + fp)  # precision 打った正解予想のうち当たっている率、正確性
         else:
