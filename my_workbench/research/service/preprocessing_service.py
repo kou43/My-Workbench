@@ -13,6 +13,8 @@ from pdfminer.pdfinterp import PDFResourceManager, PDFPageInterpreter
 from pdfminer.pdfpage import PDFPage
 from pptx import Presentation
 
+from research.models import MaterialWord, MaterialSentence
+
 
 class PreprocessingService:
     """
@@ -24,6 +26,14 @@ class PreprocessingService:
 
     def __init__(self):
         self.mecab = MeCab.Tagger("-Ochasen -d research/static/data/mecab-ipadic-neologd/")
+        stop_words = ['cid', '0', '00', '000', '0000', '00000', '000000', '0000000', '00000000', '000000000',
+                      '0000000000', '00000000000', '000000000000', '0000000000000', '00000000000000', '000000000000000',
+                      '0000000000000000', '00000000000000000', '000000000000000000', '0000000000000000000000000']
+        stop_words_append = ['0回', '座', '学', '演習', '年度', '科目', '領域', '分類', 'K', '概要', '担当者', '鷲崎弘宜', '岡崎', '正一', '大黒',
+                             '篤', '以下', '準備', '学習', '前提', '履修', '最終', '内平', '直志', 'WASEDA', 'NEO', '教室', '早稲田大学', '開講',
+                             '計画', '場所', '時数', 'コマ', '到達', '目標', '名', '内容', '理解', 'こと', '増倉', '孝一', 'ミネルヴァ書房', '著',
+                             'ID', '領', '域', '分', '類']
+        self.all_stop_words = stop_words + stop_words_append
 
     # 言語の前処理(MeCab, gensim(多分増える))
     def document_2_text(self, document):
@@ -159,7 +169,13 @@ class PreprocessingService:
         removed_marks_document = self.remove_marks(document)
         converted_numbers_document = self.convert_numbers(removed_marks_document)
         extracted_text = self.extract_identified_words(converted_numbers_document, '名詞')
-        normalized_text = [self.normalize_words(word) for word in extracted_text]
+        # normalized_text = [self.normalize_words(word) for word in extracted_text]
+        # preprocessed_text = normalized_text
+
+        # ストップワードの処理、これは独立させたい
+        stop_words = self.all_stop_words
+        extracted_text_without_stop_word = [word for word in extracted_text if word not in stop_words]
+        normalized_text = [self.normalize_words(word) for word in extracted_text_without_stop_word]
         preprocessed_text = normalized_text
 
         return preprocessed_text
@@ -182,15 +198,14 @@ class PreprocessingService:
         extracted_texts = [self.extract_identified_words(document, '名詞') for document in
                            converted_numbers_documents if
                            self.extract_identified_words(document, '名詞') != '']
-        # ストップワードの処理、これは独立させたい
-        stop_words = ['cid', '0', '00', '000', '0000', '00000', '000000', '0000000', '00000000', '000000000',
-                      '0000000000', '00000000000', '000000000000', '0000000000000', '00000000000000', '000000000000000',
-                      '0000000000000000', '00000000000000000', '000000000000000000', '0000000000000000000000000']
+        stop_words = self.all_stop_words
         extracted_texts_without_stop_word = [[word for word in extracted_text if word not in stop_words] for
                                              extracted_text in extracted_texts]
         normalized_texts = [[self.normalize_words(word) for word in text] for text in
                             extracted_texts_without_stop_word]
         preprocessed_texts = normalized_texts
+        preprocessed_texts = [preprocessed_text for preprocessed_text in preprocessed_texts if
+                              len(preprocessed_text) != 0]
         return preprocessed_texts
 
     # 教材に関する処理
@@ -277,6 +292,36 @@ class PreprocessingService:
             if file[-4:] == '.pdf':
                 documents_list.append(self.pdf_2_documents(directory_path + '/' + file))
         return documents_list
+
+    @staticmethod
+    def get_material_words(material_id):
+        """
+        教材のIDから、教材中に含まれる全ての単語のリストを取得する
+
+        Args:
+            material_id: 教材のID
+
+        Returns:
+            words(単語の1次元リスト)
+        """
+        material_word_list = MaterialWord.objects.filter(material_id=material_id).order_by('id')
+        material_words = [material_word.word for material_word in material_word_list]
+        return material_words
+
+    def get_material_texts(self, material_id):
+        """
+        教材のIDから、教材のtextsを取得する
+
+        Args:
+            material_id: 教材のID
+
+        Returns:
+            texts(2次元リスト)
+        """
+        material_sentence_list = MaterialSentence.objects.filter(material_id=material_id).order_by('id')
+        material_documents = [material_sentence.sentence for material_sentence in material_sentence_list]
+        material_texts = self.documents_2_texts(material_documents)
+        return material_texts
 
     # Power Pointに関する処理
     @staticmethod

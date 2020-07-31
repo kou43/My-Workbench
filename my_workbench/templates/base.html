@@ -13,7 +13,7 @@
 <script src="{% static 'research/js/feather.min.js' %}"></script>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" href="{% url 'sample:home' %}">My Workbench</a>
+    <a class="navbar-brand" href="{% url 'research:home' %}">My Workbench</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -28,9 +28,6 @@
                     Study
                 </a>
                 <div class="dropdown-menu" aria-labelledby="studyNavbarDropdown">
-                    <a class="dropdown-item" href="{% url 'sample:index' %}">Samples</a>
-                    <a class="dropdown-item" href="{% url 'sample:book_list' %}">Book</a>
-                    <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="{% url 'study:ml' %}">ML</a>
                     <a class="dropdown-item" href="{% url 'study:js' %}">JavaScript</a>
                     <a class="dropdown-item" href="{% url 'study:scraping' %}">Scraping</a>
@@ -166,6 +163,12 @@
                     <a class="nav-link" href="{% url 'research:correct_map_list' %}">
                         <span data-feather="map"></span>
                         Correct Map
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'research:hitachi_material_list' %}">
+                        <span data-feather="feather"></span>
+                        Hitachi
                     </a>
                 </li>
             </ul>

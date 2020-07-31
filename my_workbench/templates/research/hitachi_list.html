@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Hitachi{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">Hitachi関係の処理(tmp)</h4>
+
+<a href="{% url 'research:make_hitachi_table'　%}"
+   class="btn btn-outline-primary btn-sm my-3">Hitachiの教材テーブルを作成</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">所属</th>
+        <th scope="col">形式</th>
+        <th scope="col">ファイル形式</th>
+        <th scope="col">講義名</th>
+        <th scope="col">コースコード</th>
+        <th scope="col">URL</th>
+    </tr>
+    </thead>
+    {% if hitachi_material_list %}
+    <tbody>
+    {% for m in hitachi_material_list %}
+    <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.department }}</td>
+        <td>{{ m.type }}</td>
+        <td>{{ m.file_type }}</td>
+        <td>{{ m.title }}</td>
+        <td>{{ m.subtitle }}</td>
+        <td>{{ m.notes }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% endif %}
+</table>
+
+
+{% endblock content %}

@@ -63,6 +63,8 @@ class PreprocessingView(View):
             normalized_texts = [[self.prepro_service.normalize_words(word) for word in text] for text in
                                 extracted_texts]
 
+            preprocessed_texts = self.prepro_service.preprocess_documents(documents)
+
             print(bold_list)
 
             # 各文書の保存
@@ -93,14 +95,14 @@ class PreprocessingView(View):
                 dense_list.append(dense)
 
             # 1つのスライドに含まれる全ての文章ごとの特徴ベクトル(1つ目のスライドは478個
-            data_train = dense_list
-            # print(data_train[477])
-
-            # 正解のラベル
-            list1 = [1] * 200
-            list2 = [2] * 200
-            list3 = [3] * 78
-            label_train = list1 + list2 + list3
+            # data_train = dense_list
+            # # print(data_train[477])
+            #
+            # # 正解のラベル
+            # list1 = [1] * 200
+            # list2 = [2] * 200
+            # list3 = [3] * 78
+            # label_train = list1 + list2 + list3
 
             # estimator = RandomForestClassifier()
             #
@@ -172,6 +174,7 @@ class PreprocessingView(View):
                 'converted_numbers_documents': converted_numbers_documents,
                 'extracted_texts': extracted_texts,
                 'normalized_texts': normalized_texts,
+                'preprocessed_texts': preprocessed_texts,
 
                 'dictionary': dictionary,
                 'corpus': corpus,

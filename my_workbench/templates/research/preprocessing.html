@@ -38,6 +38,9 @@
         <a href="#normalized_texts_result" class="nav-link" data-toggle="tab">normalized_texts</a>
     </li>
     <li class="nav-item">
+        <a href="#preprocessed_texts_result" class="nav-link" data-toggle="tab">preprocessed_texts(他の処理で主に使用)</a>
+    </li>
+    <li class="nav-item">
         <a href="#texts_tf_idf_result" class="nav-link" data-toggle="tab">texts_tf_idf</a>
     </li>
     <li class="nav-item">
@@ -175,6 +178,27 @@
             </table>
         </div>
     </div>
+    <div id="preprocessed_texts_result" class="tab-pane">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead></thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">処理内容</td>
+                    <td>preprocessed_documents(他の処理で主に使用)</td>
+                </tr>
+                <tr>
+                    <td class="text-center">ファイル名</td>
+                    <td>{{ title }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center">内容</td>
+                    <td>{{ preprocessed_texts }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
     <div id="texts_tf_idf_result" class="tab-pane">
         <div class="table-responsive">
             <table class="table table-bordered">
@@ -290,6 +314,7 @@
 
                 });
             }
+
 
 
 

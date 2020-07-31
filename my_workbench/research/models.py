@@ -15,6 +15,7 @@ class Material(models.Model):
     title = models.CharField('講座名', max_length=255)
     subtitle = models.CharField('表題', max_length=255, null=True, blank=True)
     number = models.IntegerField('授業回数', null=True, blank=True)
+    notes = models.CharField('備考', max_length=255, null=True, blank=True)
 
     def __str__(self):
         return self.subtitle

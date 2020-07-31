@@ -1,3 +1,5 @@
+import pickle
+
 from sklearn.metrics import confusion_matrix
 
 from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, ITSS, \
@@ -26,9 +28,39 @@ class EvaluationService:
 
         tn_all, fp_all, fn_all, tp_all = 0, 0, 0, 0
 
-        if method[0].material_type == 'smart_se' and method[0].learning_standard_type == 'itss':
+        if method[0].material_type == 'smart_se' and method[0].mapping_method == 'random_forest':
+            f = open('research/static/data/numerical_value/learned_material_id_bow_list.txt', 'rb')
+            learned_material_id_bow_list = pickle.load(f)
+            material_list = Material.objects.all().order_by('id')
+            material_list = [material for material in material_list if
+                             material.id not in learned_material_id_bow_list]
+            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
+            # このループ1回で13のカウントを行う必要がある
+            for smart_se in material_list:
+                tn, fp, fn, tp = 0, 0, 0, 0
+                correct_map_list = CorrectMap.objects.filter(material_id=smart_se.id).order_by('id')
+                correct_learning_standard_list = [correct_map.learning_standard_id for correct_map in correct_map_list]
+
+                mapping_list = Mapping.objects.filter(material_id=smart_se.id, method_id=method_id).order_by('id')
+                for mapping in mapping_list:
+                    if mapping.learning_standard_id in correct_learning_standard_list:
+                        tp += 1
+                        correct_learning_standard_list.remove(mapping.learning_standard_id)
+                    else:
+                        fp += 1
+                # 次に、正解データの残りが存在すれば、FNとしてカウントできる
+                fn += len(correct_learning_standard_list)
+                # 最後に、ITSS全ての個数からTP, FP, FNを引いてTNを出す(この処理は要修正)
+                tn += len(itss_list) - tp - fp - fn
+                tn_all += tn
+                fp_all += fp
+                fn_all += fn
+                tp_all += tp
+
+        elif method[0].material_type == 'smart_se' and method[0].learning_standard_type == 'itss':
             smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
-            itss_list = ITSS.objects.all().order_by('id')
+            itss_list = ITSS.objects.filter(classification='category').order_by('id')
             # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
             # このループ1回で13のカウントを行う必要がある
             for smart_se in smart_se_list:

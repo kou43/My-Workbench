@@ -14,10 +14,12 @@
 <h5 class="mt-5">先頭100件を表示</h5>
 <a href="{% url 'research:material_word_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
 <a href="{% url 'research:material_word_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
-<a href="{% url 'research:smart_se_word_make' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
-    Wordのテーブルを作成(ローカル)</a>
-<a href="{% url 'research:smart_se_make_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
-    全体のテーブルを作成(ローカル)</a>
+<a href="{% url 'research:smart_se_word_make' %}" class="btn btn-outline-primary btn-sm my-3 disabled">Smart SE
+    Wordのテーブルを作成</a>
+<a href="{% url 'research:make_smart_se_slide_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
+    全体のテーブルを作成(slide)</a>
+<a href="{% url 'research:make_smart_se_syllabus_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
+    全体のテーブルを作成(syllabus)</a>
 <table class="table table-striped table-bordered">
     <thead>
     <tr>

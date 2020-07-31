@@ -33,7 +33,7 @@ def itss_list(request):
 
 def itss_make(request):
     """
-    ローカルのITSS(excel)を読み込んでITSSのテーブルを作成
+    ローカルのITSS(excel)を読み込んでITSSの大分類のテーブルを作成
 
     Args:
         request: リクエストオブジェクト
@@ -45,7 +45,7 @@ def itss_make(request):
     ws = wb['大分類(13)']
     for row_num in range(1, ws.max_row + 1):
         itss = ITSS()
-        itss.classification = '大分類'
+        itss.classification = 'category'
         itss.item = ws.cell(row=row_num, column=1).value
         itss.save()
 
@@ -68,6 +68,27 @@ def itss_del_all(request):
     return redirect('research:itss_list')
 
 
+def itss_sub_category_make(request):
+    """
+    ローカルのITSS(excel)を読み込んでITSSの中分類のテーブルを作成
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+    wb = load_workbook('research/static/data/learning_standard/itss/ITSS+_skill.xlsx')
+    ws = wb['中分類(31)']
+    for row_num in range(1, ws.max_row + 1):
+        itss = ITSS()
+        itss.classification = 'sub_category'
+        itss.item = ws.cell(row=row_num, column=1).value
+        itss.save()
+
+    return redirect('research:itss_list')
+
+
 # # マッピング結果に関するもの
 def mapping_list(request):
     """
@@ -80,8 +101,10 @@ def mapping_list(request):
         render
     """
     mapping_list = Mapping.objects.all().order_by('id')
+    page_obj = paginate_query(request, mapping_list, 15)
     d = {
         'mapping_list': mapping_list,
+        'page_obj': page_obj,
     }
     return render(request, 'research/mapping_list.html', d)
 
@@ -165,9 +188,9 @@ def correct_map_list(request):
     return render(request, 'research/correct_map.html', d)
 
 
-def correct_map_make(request):
+def make_category_correct_map(request):
     """
-    所定の場所にある正解マップ(excel)を読み込んで大分類の正解マップを作成する
+    所定の場所にある正解マップ(excel)を読み込んで大分類の正解マップ(slide)を作成する
 
     Args:
         request: リクエストオブジェクト
@@ -352,25 +375,167 @@ def correct_map_make(request):
                 label.append(1)
         label_list.append(label)
 
-    # np_label_list = np.array(label_list)
-    # np.save('tmp/np_label_list.npy', np_label_list)
-    # new_label_list = np.load('tmp/np_label_list.npy').tolist()
+    # np_label_list = numerical_value.array(label_list)
+    # numerical_value.save('tmp/np_label_list.npy', np_label_list)
+    # new_label_list = numerical_value.load('tmp/np_label_list.npy').tolist()
 
-    smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
+    smart_se_list = Material.objects.filter(department='smart_se', type='slide').order_by('id')
     print('len(smart_se_list): {}'.format(len(smart_se_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
-    itss = ITSS.objects.all().order_by('id')
-    learning_standard_base_id = itss[0].id
+    itss_category_list = ITSS.objects.filter(classification='category').order_by('id')
+    learning_standard_base_id = itss_category_list[0].id
     for smart_se_index, smart_se in enumerate(smart_se_list):
         for flg_index, flg in enumerate(label_list[smart_se_index]):
-            # print('index_l:{0}, index_c:{1}, label_train[index_l]:{2}, cell_flg:{3}'.format(index_l, index_c,
-            #                                                                                 label_train[index_l],
-            #                                                                                 cell_flg))
             if flg == 1:
                 try:
                     correct_map = CorrectMap()
                     correct_map.material_id = smart_se.id
+                    correct_map.learning_standard_id = flg_index + learning_standard_base_id
+                    correct_map.save()
+                except Exception as e:
+                    print('正解マップ作成時のエラーです')
+
+    return redirect('research:correct_map_list')
+
+
+def make_sub_category_correct_map(request):
+    """
+    所定の場所にある正解マップ(excel)を読み込んで中分類の正解マップ(slide)を作成する
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+
+    label_list = []
+
+    for index in range(4, 20):
+        if index == 5 or index == 11:
+            continue
+        correct_wb = load_workbook(
+            'research/static/data/correct_data/smart_se/itss/sub_category/K{}_sub_category.xlsx'.format(index))
+        correct_ws = correct_wb['中分類(31)']
+
+        for column_num in range(2, correct_ws.max_column + 1):
+            label = []
+            for row_num in range(2, correct_ws.max_row + 1):
+                if correct_ws.cell(row=row_num, column=column_num).value is None:
+                    label.append(0)
+                else:
+                    label.append(1)
+            label_list.append(label)
+
+    smart_se_syllabus_list = Material.objects.filter(department='smart_se', type='slide').order_by('id')
+    print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
+    print('len(label_list): {}'.format(len(label_list)))
+    print('idを手動で合わせている処理です、注意してください。')
+    itss_sub_category_list = ITSS.objects.filter(classification='sub_category').order_by('id')
+    learning_standard_base_id = itss_sub_category_list[0].id
+    for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
+        for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):
+            if flg == 1:
+                try:
+                    correct_map = CorrectMap()
+                    correct_map.material_id = smart_se_syllabus.id
+                    correct_map.learning_standard_id = flg_index + learning_standard_base_id
+                    correct_map.save()
+                except Exception as e:
+                    print('正解マップ作成時のエラーです')
+
+    return redirect('research:correct_map_list')
+
+
+def make_category_correct_map_syllabus(request):
+    """
+    所定の場所にある正解マップ(excel)を読み込んで大分類の正解マップ(syllabus)を作成する
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+    label_list = []
+
+    for index in range(4, 20):
+        if index == 5 or index == 11:
+            continue
+        correct_wb = load_workbook(
+            'research/static/data/correct_data/smart_se/itss/category_for_syllabus/K{}_category_for_syllabus.xlsx'.format(
+                index))
+        correct_ws = correct_wb['大分類(13)']
+
+        label = []
+        for row_num in range(2, correct_ws.max_row + 1):
+            if correct_ws.cell(row=row_num, column=2).value is None:
+                label.append(0)
+            else:
+                label.append(1)
+        label_list.append(label)
+
+    smart_se_syllabus_list = Material.objects.filter(department='smart_se', type='syllabus').order_by('id')
+    print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
+    print('len(label_list): {}'.format(len(label_list)))
+    print('idを手動で合わせている処理です、注意してください。')
+    itss_category_list = ITSS.objects.filter(classification='category').order_by('id')
+    learning_standard_base_id = itss_category_list[0].id
+    for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
+        for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):
+            if flg == 1:
+                try:
+                    correct_map = CorrectMap()
+                    correct_map.material_id = smart_se_syllabus.id
+                    correct_map.learning_standard_id = flg_index + learning_standard_base_id
+                    correct_map.save()
+                except Exception as e:
+                    print('正解マップ作成時のエラーです')
+
+    return redirect('research:correct_map_list')
+
+
+def make_sub_category_correct_map_syllabus(request):
+    """
+    所定の場所にある正解マップ(excel)を読み込んで中分類の正解マップ(syllabus)を作成する
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+    label_list = []
+
+    for index in range(4, 20):
+        if index == 5 or index == 11:
+            continue
+        correct_wb = load_workbook(
+            'research/static/data/correct_data/smart_se/itss/sub_category_for_syllabus/K{}_sub_category_for_syllabus.xlsx'.format(
+                index))
+        correct_ws = correct_wb.active
+
+        label = []
+        for row_num in range(2, correct_ws.max_row + 1):
+            if correct_ws.cell(row=row_num, column=2).value is None:
+                label.append(0)
+            else:
+                label.append(1)
+        label_list.append(label)
+
+    smart_se_syllabus_list = Material.objects.filter(department='smart_se', type='syllabus').order_by('id')
+    print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
+    print('len(label_list): {}'.format(len(label_list)))
+    print('idを手動で合わせている処理です、注意してください。')
+    itss_sub_category_list = ITSS.objects.filter(classification='sub_category').order_by('id')
+    learning_standard_base_id = itss_sub_category_list[0].id
+    for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
+        for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):
+            if flg == 1:
+                try:
+                    correct_map = CorrectMap()
+                    correct_map.material_id = smart_se_syllabus.id
                     correct_map.learning_standard_id = flg_index + learning_standard_base_id
                     correct_map.save()
                 except Exception as e:
@@ -416,7 +581,7 @@ def dictionary_list(request):
         dictionary = []
 
     static_data = StaticData()
-    static_data.np = os.listdir('research/static/data/np')
+    static_data.np = os.listdir('research/static/data/numerical_value')
     static_data.embedding_model = os.listdir('research/static/data/model/embedding_model')
     static_data.machine_learning_model = os.listdir('research/static/data/model/machine_learning_model')
     static_data.dictionary = os.listdir('research/static/data/dictionary')

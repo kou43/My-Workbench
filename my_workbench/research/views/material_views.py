@@ -292,9 +292,9 @@ def smart_se_word_make(request):
     return redirect('research:material_word_list')
 
 
-def make_smart_se_table(request):
+def make_smart_se_slide_table(request):
     """
-    １つの教材をデータベースに格納する処理のまとめ
+    Smart SEのスライドをデータベースに格納する処理のまとめ
 
     Args:
         request: リクエストオブジェクト
@@ -431,6 +431,91 @@ def make_smart_se_table(request):
                     outfp.close()
                     # 空白と改行をとりさり一塊のテキストとして返す
                     ret = ret.split('\n')
+
+    return redirect('research:material_word_list')
+
+
+def make_smart_se_syllabus_table(request):
+    """
+    Smart SEのシラバスをデータベースに格納する処理のまとめ
+
+    Args:
+        request: リクエストオブジェクト
+    """
+    prepro_service = preprocessing_service.PreprocessingService()
+
+    for index in range(4, 20):
+        if index == 5 or index == 11:
+            continue
+        file_path = 'research/static/data/material/syllabus/smart_se/2020/syllabus2020_K{}.pdf'.format(index)
+        syllabus_documents = prepro_service.load_material(
+            'research/static/data/material/syllabus/smart_se/2020/syllabus2020_K{}.pdf'.format(index))
+        syllabus_texts = prepro_service.preprocess_documents(syllabus_documents)
+
+        material = Material()
+        material.department = 'smart_se'
+        material.type = 'syllabus'
+        material.file_type = 'pdf'
+        material.title = 'K{}'.format(index)
+        material.subtitle = 'syllabus2020_K{}.pdf'.format(index)
+        material.number = 0
+        material.save()
+
+        fp = open(file_path, 'rb')
+        # リソースマネージャインスタンス
+        rsrcmgr = PDFResourceManager()
+
+        # パラメータインスタンス
+        laparams = LAParams()
+        # 縦書き文字を横並びで出力する
+        laparams.detect_vertical = True
+
+        # 対象ページを読み、テキスト抽出する。（maxpages：0は全ページ）
+        for page in PDFPage.get_pages(fp, pagenos=None, maxpages=0, password=None, caching=True,
+                                      check_extractable=True):
+
+            material_page = MaterialPage()
+            material_page.material_id = material.id
+            material_page.save()
+
+            # 出力先インスタンス
+            outfp = StringIO()
+            # デバイスの初期化
+            device = TextConverter(rsrcmgr, outfp, laparams=laparams)
+            # テキスト抽出インタプリタインスタンス
+            interpreter = PDFPageInterpreter(rsrcmgr, device)
+
+            interpreter.process_page(page)
+            # 取得したテキストをすべて読みだす
+            ret = outfp.getvalue()
+
+            documents = ret.split()
+            for document in documents:
+                material_sentence = MaterialSentence()
+                material_sentence.material_id = material.id
+                material_sentence.material_page_id = material_page.id
+                material_sentence.sentence = document
+                material_sentence.save()
+
+                text = prepro_service.preprocess_document(document)
+                if text is not None:
+                    for word in text:
+                        material_word = MaterialWord()
+                        material_word.material_id = material.id
+                        material_word.material_page_id = material_page.id
+                        material_word.material_sentence_id = material_sentence.id
+                        material_word.word = word
+                        try:
+                            material_word.save()
+                        except:
+                            print('error')
+
+            # 後始末をしておく
+            fp.close()
+            device.close()
+            outfp.close()
+            # 空白と改行をとりさり一塊のテキストとして返す
+            ret = ret.split('\n')
 
     return redirect('research:material_word_list')
 

@@ -1,3 +1,5 @@
+import os
+import pickle
 import time
 
 import numpy as np
@@ -6,8 +8,9 @@ from scipy import spatial
 
 from .characterization_service import CharacterizationService
 from .evaluation_service import EvaluationService
+from .machine_learning_service import MachineLearningService
 from .preprocessing_service import PreprocessingService
-from ..models import Mapping, MaterialWord, Method
+from ..models import Mapping, MaterialWord, Method, Material, ITSS
 
 
 class MappingService:
@@ -23,6 +26,7 @@ class MappingService:
         self.prepro_service = PreprocessingService()
         self.char_service = CharacterizationService()
         self.evalu_service = EvaluationService()
+        self.ml_service = MachineLearningService()
 
     def map(self, material_list, learning_standard_list, method):
         """
@@ -37,8 +41,6 @@ class MappingService:
             Mappingのsummaryを返す(appendしやすい形式で)、できるかな、現在(2020/05/03)はdictionaryで返す
         """
 
-
-
         characterization_method = method.characterization_method
         mapping_method = method.mapping_method
         weighting = method.weighting
@@ -50,8 +52,11 @@ class MappingService:
         result_dictionary = {}
 
         # これは手動で閾値を確認するための処理
-        if method.mapping_method == 'threshold':
-            self.check_threshold(material_list, learning_standard_list, method)
+        if method.mapping_method == 'threshold' and method.characterization_method == 'embedding_learned':
+            self.check_embedding_threshold(material_list, learning_standard_list, method)
+        # これは手動で閾値を確認するための処理
+        if method.mapping_method == 'threshold' and method.characterization_method == 'bow':
+            self.check_bow_threshold(material_list, learning_standard_list, method)
         # mapping_methodのifの中に特徴化手法のifを用意している。条件分岐はもっと汎用的にするべき。
         elif mapping_method == 'cosine_word':
             if characterization_method == 'embedding_learned':
@@ -99,32 +104,91 @@ class MappingService:
                 pass
 
         elif mapping_method == 'cosine_average':
-            material_vec_list, learning_standard_vec_list = self.char_service.material_list_and_learning_standard_list_2_each_vec_list(
-                material_list,
-                learning_standard_list,
-                characterization_method,
-                weighting)
-            for material_index, material_vec in enumerate(material_vec_list):
-                result = []
-                print('material: {0}/{1}'.format(material_index + 1, len(material_list)))
-                for learning_standard_index, learning_standard_vec in enumerate(learning_standard_vec_list):
-                    print("index: {0} / {1}".format(learning_standard_index + 1, len(learning_standard_list)))
-                    similarity = 1 - spatial.distance.cosine(learning_standard_vec,
-                                                             material_vec)
-                    print('similarity: {}'.format(similarity))
-                    if similarity >= 0.75:
-                        correspondence_flag = 1
-                        mapping = Mapping()
-                        mapping.material_id = material_list[material_index].id
-                        mapping.learning_standard_id = learning_standard_list[learning_standard_index].id
-                        mapping.method_id = method.id
-                        mapping.save()
-                    else:
-                        correspondence_flag = 0
-                    result.append(correspondence_flag)
-                result_dictionary[material_list[material_index].subtitle] = result
+            if characterization_method == 'embedding_learned':
+                material_vec_list, learning_standard_vec_list = self.char_service.material_list_and_learning_standard_list_2_each_vec_list(
+                    material_list,
+                    learning_standard_list,
+                    characterization_method,
+                    weighting)
+                for material_index, material_vec in enumerate(material_vec_list):
+                    result = []
+                    print('material: {0}/{1}'.format(material_index + 1, len(material_list)))
+                    for learning_standard_index, learning_standard_vec in enumerate(learning_standard_vec_list):
+                        print("index: {0} / {1}".format(learning_standard_index + 1, len(learning_standard_list)))
+                        similarity = 1 - spatial.distance.cosine(learning_standard_vec,
+                                                                 material_vec)
+                        print('similarity: {}'.format(similarity))
+                        if similarity >= 0.53:
+                            correspondence_flag = 1
+                            mapping = Mapping()
+                            mapping.material_id = material_list[material_index].id
+                            mapping.learning_standard_id = learning_standard_list[learning_standard_index].id
+                            mapping.method_id = method.id
+                            mapping.save()
+                        else:
+                            correspondence_flag = 0
+                        result.append(correspondence_flag)
+                    result_dictionary[material_list[material_index].subtitle] = result
+            elif characterization_method == 'bow' and material_list[0].department == 'smart_se':
+                if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
+                    smart_se_material_list = Material.objects.filter(department='smart_se').order_by('id')
+                    itss_list = ITSS.objects.filter(classification='category').order_by('id')
+                    material_texts = []
+                    for smart_se_material in smart_se_material_list:
+                        material_word_queryset = MaterialWord.objects.filter(material_id=smart_se_material.id).order_by(
+                            'id')
+                        material_words = [material_word.word for material_word in material_word_queryset]
+                        material_texts.append(material_words)
+                    itss_documents = [itss.item for itss in itss_list]
+                    itss_texts = self.prepro_service.preprocess_documents(itss_documents)
+                    all_texts = material_texts + itss_texts
+                    dictionary = corpora.Dictionary(all_texts)
+                    dictionary.save_as_text('research/static/data/dictionary/smart_se_itss_dictionary.txt')
+                else:
+                    dictionary = corpora.Dictionary.load_from_text(
+                        'research/static/data/dictionary/smart_se_itss_dictionary.txt')
+                for material in material_list:
+                    material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
+                    material_words = [material_word.word for material_word in material_word_queryset]
+                    material_vec = list(
+                        matutils.corpus2dense([dictionary.doc2bow(material_words)], num_terms=len(dictionary)).T[0])
+                    for learning_standard in learning_standard_list:
+                        learning_standard_words = self.prepro_service.sentence_2_identified_words(
+                            learning_standard.item, '名詞')
+                        learning_standard_vec = list(
+                            matutils.corpus2dense([dictionary.doc2bow(learning_standard_words)],
+                                                  num_terms=len(dictionary)).T[0])
+                        similarity = 1 - spatial.distance.cosine(learning_standard_vec, material_vec)
+                        print(similarity)
+                        if similarity >= 0:  # あろうことか閾値は0の時に最も良い結果になった。これは全て対応ありとして計算したものが数値としても最も良いことになる。結果として下限が分かったのは良い。
+                            mapping = Mapping()
+                            mapping.material_id = material.id
+                            mapping.learning_standard_id = learning_standard.id
+                            mapping.method_id = method.id
+                            mapping.save()
+                        else:
+                            pass
+            elif characterization_method == 'tf_idf':
+                pass
 
         elif mapping_method == 'random_forest':
+            if characterization_method == 'embedding_learned':
+                f = open('research/static/data/numerical_value/learned_material_id_embedding_list.txt', 'rb')
+                learned_material_id_embedding_list = pickle.load(f)
+                material_list = [material for material in material_list if
+                                 material.id not in learned_material_id_embedding_list]
+                self.ml_service.predict(material_list, characterization_method, method)
+            elif characterization_method == 'bow':
+                # 現在Smart SEのみ対応
+                # 渡すmaterial_listは限定しなければならない、学習に用いたものではならない
+                f = open('research/static/data/numerical_value/learned_material_id_bow_list.txt', 'rb')
+                learned_material_id_bow_list = pickle.load(f)
+                material_list = [material for material in material_list if
+                                 material.id not in learned_material_id_bow_list]
+                print('excludeしたmaterial_listのlen: {}'.format(len(material_list)))
+                self.ml_service.predict(material_list, characterization_method, method)
+            elif characterization_method == 'tf_idf':
+                pass
             # ここはモデルの選択だけで済む気がするので、ifを使わず直接指定できるかもしれない
             pass
         else:
@@ -212,7 +276,7 @@ class MappingService:
 
         return result_dictionary
 
-    def check_threshold(self, material_list, learning_standard_list, method):
+    def check_embedding_threshold(self, material_list, learning_standard_list, method):
         characterization_method = method.characterization_method
         weighting = method.weighting
         material_vec_list, learning_standard_vec_list = self.char_service.material_list_and_learning_standard_list_2_each_vec_list(
@@ -290,6 +354,83 @@ class MappingService:
                 #         print('optimized_similar_word_threshold: {}'.format(optimized_similar_word_threshold))
         return optimum_method_id
 
+    def check_bow_threshold(self, material_list, learning_standard_list, method):
+        characterization_method = method.characterization_method
+        weighting = method.weighting
+        max_f_measure = 0
+        optimum_method_id = None
+
+        if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
+            smart_se_material_list = Material.objects.filter(department='smart_se').order_by('id')
+            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            material_texts = []
+            for smart_se_material in smart_se_material_list:
+                material_word_queryset = MaterialWord.objects.filter(material_id=smart_se_material.id).order_by(
+                    'id')
+                material_words = [material_word.word for material_word in material_word_queryset]
+                material_texts.append(material_words)
+            itss_documents = [itss.item for itss in itss_list]
+            itss_texts = self.prepro_service.preprocess_documents(itss_documents)
+            all_texts = material_texts + itss_texts
+            dictionary = corpora.Dictionary(all_texts)
+            dictionary.save_as_text('research/static/data/dictionary/smart_se_itss_dictionary.txt')
+        else:
+            dictionary = corpora.Dictionary.load_from_text(
+                'research/static/data/dictionary/smart_se_itss_dictionary.txt')
+
+        material_vec_list = []
+        learning_standard_vec_list = []
+        for material in material_list:
+            material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
+            material_words = [material_word.word for material_word in material_word_queryset]
+            material_vec = list(
+                matutils.corpus2dense([dictionary.doc2bow(material_words)], num_terms=len(dictionary)).T[0])
+            material_vec_list.append(material_vec)
+        for learning_standard in learning_standard_list:
+            learning_standard_words = self.prepro_service.sentence_2_identified_words(
+                learning_standard.item, '名詞')
+            learning_standard_vec = list(
+                matutils.corpus2dense([dictionary.doc2bow(learning_standard_words)],
+                                      num_terms=len(dictionary)).T[0])
+            learning_standard_vec_list.append(learning_standard_vec)
+
+        for check_similarity in range(0, 51):
+            similarity_threshold = 0.5 - check_similarity * 0.01
+            print('similarity_threshold: {}'.format(similarity_threshold))
+
+            tmp_method = Method()
+            tmp_method.material_format = method.material_format
+            tmp_method.material_type = method.material_type
+            tmp_method.selected_material = method.selected_material
+            tmp_method.learning_standard_type = method.learning_standard_type
+            tmp_method.selected_learning_standard = method.selected_learning_standard
+            tmp_method.mapping_method = method.mapping_method
+            tmp_method.characterization_method = characterization_method
+            tmp_method.weighting = weighting
+            tmp_method.similarity_threshold = similarity_threshold
+            tmp_method.save()
+
+            for material_index, material_vec in enumerate(material_vec_list):
+                for learning_standard_index, learning_standard_vec in enumerate(learning_standard_vec_list):
+                    similarity = 1 - spatial.distance.cosine(learning_standard_vec,
+                                                             material_vec)
+
+                    if similarity >= similarity_threshold:
+                        mapping = Mapping()
+                        mapping.material_id = material_list[material_index].id
+                        mapping.learning_standard_id = learning_standard_list[learning_standard_index].id
+                        mapping.method_id = tmp_method.id
+                        mapping.save()
+
+            evaluation = self.evalu_service.evaluate(tmp_method.id)
+            if evaluation.f_measure > max_f_measure:
+                max_f_measure = evaluation.f_measure
+                optimized_similarity_threshold = similarity_threshold
+                optimum_method_id = tmp_method.id
+                print('max_f_measure: {}'.format(max_f_measure))
+                print('optimized_similarity_threshold: {}'.format(optimized_similarity_threshold))
+        return optimum_method_id
+
 
 # def make_number_map_of_similar_sentence_with_tf_idf(self, texts_with_tfidf):
 #     """
@@ -335,12 +476,12 @@ class MappingService:
 #             # 1つのスキルの単語で回す
 #             for skill_word in skill_text:
 #                 skill_vec = self.char_service.word_2_vec(skill_word)
-#                 if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
+#                 if numerical_value.allclose(skill_vec, numerical_value.zeros(300, dtype="float32")):
 #                     continue
 #                 # 1つのスライドの全ての単語で回す
 #                 for word_with_tfidf in words_with_tfidf:
 #                     prs_vec = self.char_service.word_2_vec(word_with_tfidf[0])
-#                     if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
+#                     if numerical_value.allclose(prs_vec, numerical_value.zeros(300, dtype="float32")):
 #                         continue
 #                     similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
 #
@@ -421,12 +562,12 @@ class MappingService:
 #             # 1つのスキルの単語で回す
 #             for skill_word in skill_text:
 #                 skill_vec = self.char_service.word_2_vec(skill_word)
-#                 if np.allclose(skill_vec, np.zeros(300, dtype="float32")):
+#                 if numerical_value.allclose(skill_vec, numerical_value.zeros(300, dtype="float32")):
 #                     continue
 #                 # 1つのスライドの全ての単語で回す
 #                 for word_with_tfidf in words_with_tfidf:
 #                     prs_vec = self.char_service.word_2_vec(word_with_tfidf[0])
-#                     if np.allclose(prs_vec, np.zeros(300, dtype="float32")):
+#                     if numerical_value.allclose(prs_vec, numerical_value.zeros(300, dtype="float32")):
 #                         continue
 #                     similarity = 1 - spatial.distance.cosine(skill_vec, prs_vec)
 #
