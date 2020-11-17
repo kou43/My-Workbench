@@ -4,7 +4,7 @@ from .models import Material, MaterialWord, ITSS, Mapping, Dictionary, CorrectMa
 
 
 class MaterialAdmin(admin.ModelAdmin):
-    list_display = ('id', 'department', 'type', 'title', 'subtitle', 'number')
+    list_display = ('id', 'department', 'type', 'title', 'subtitle', 'number', 'reference', 'note')
 
 
 class MaterialWordAdmin(admin.ModelAdmin):

@@ -1,9 +1,30 @@
 {% extends "base.html" %}
+{% load lookup %}
 
 {% block title %}dictionaryの一覧{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">dictionaryの一覧</h4>
+<h4 class="mt-4 border-bottom">ファイルの一覧</h4>
+
+<h6>辞書</h6>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr class="d-flex">
+        <th scope="col" class="col-6">name</th>
+        <th scope="col" class="col-6">date</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for key in dictionary.keys %}
+    <tr class="d-flex">
+        <td class="col-6">{{ key }}</td>
+        <td class="col-6">{{ dictionary|lookup:key }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<hr>
 
 <h5 class="mt-5 border-bottom">辞書の作成の参照元が間違っている、指定できるようにしたほうが無難</h5>
 
@@ -76,29 +97,5 @@
         </span>
     </nav>
 </div>
-
-<hr>
-
-<h5>機械学習に関するファイルの確認</h5>
-<table class="table table-striped table-bordered">
-    <thead>
-    <tr>
-        <th scope="col">np</th>
-        <th scope="col">embedding_model</th>
-        <th scope="col">machine_learning_model</th>
-        <th scope="col">dictionary</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% if static_data %}
-    <tr>
-        <td>{{ static_data.np }}</td>
-        <td>{{ static_data.embedding_model }}</td>
-        <td>{{ static_data.machine_learning_model }}</td>
-        <td>{{ static_data.dictionary }}</td>
-    </tr>
-    {% endif %}
-    </tbody>
-</table>
 
 {% endblock content %}

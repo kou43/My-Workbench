@@ -1,9 +1,13 @@
 # @login_required
 import openpyxl
-from django.shortcuts import render, redirect
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.shortcuts import redirect
+from django.shortcuts import render
 from openpyxl import load_workbook
 
-from research.models import Material, MaterialPage, MaterialSentence, MaterialWord, ITSS, CorrectMap
+from research.models import MaterialPage, MaterialSentence, MaterialWord
+from ..models import CorrectMap
+from ..models import Material, ITSS
 
 
 def home(request):
@@ -16,7 +20,7 @@ def home(request):
     Returns:
         render
     """
-    return render(request, 'research/home.html')
+    return render(request, 'home.html')
 
 
 def make_sub_category_correct_data(request):
@@ -191,3 +195,27 @@ def delete_hitachi_correct_map(request):
         correct_map.delete()
 
     return redirect('research:home')
+
+
+# ページネーションのメソッド
+def paginate_query(request, queryset, count):
+    """
+    ページネーションを行うための処理
+
+    Args:
+        request: リクエストオブジェクト
+        queryset: 対象のリスト
+        count: ページネーションのサイズ
+
+    Returns:
+        ページネーションされたオブジェクト
+    """
+    paginator = Paginator(queryset, count)
+    page = request.GET.get('page')
+    try:
+        page_obj = paginator.page(page)
+    except PageNotAnInteger:
+        page_obj = paginator.page(1)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages)
+    return page_obj

@@ -14,8 +14,9 @@ class Material(models.Model):
     file_type = models.CharField('ファイル形式', max_length=255)
     title = models.CharField('講座名', max_length=255)
     subtitle = models.CharField('表題', max_length=255, null=True, blank=True)
+    reference = models.CharField('参照', max_length=255, null=True, blank=True)
     number = models.IntegerField('授業回数', null=True, blank=True)
-    notes = models.CharField('備考', max_length=255, null=True, blank=True)
+    note = models.CharField('備考', max_length=255, null=True, blank=True)
 
     def __str__(self):
         return self.subtitle
@@ -97,6 +98,7 @@ class Evaluation(models.Model):
     precision = models.FloatField('精度')
     recall = models.FloatField('再現率')
     f_measure = models.FloatField('F値')
+    last_update_date = models.DateTimeField(blank=True, null=True)
 
 
 class Method(models.Model):
@@ -113,6 +115,8 @@ class Method(models.Model):
     weighting = models.CharField('重み付け', max_length=255)
     similarity_threshold = models.FloatField('コサイン類似度の閾値', null=True, blank=True)
     similar_word_threshold = models.FloatField('類似単語数の閾値', null=True, blank=True)
+    last_update_date = models.DateTimeField(blank=True, null=True)
+    evaluation_id = models.IntegerField('評価のID', blank=True, null=True)
 
 
 class CorrectMap(models.Model):

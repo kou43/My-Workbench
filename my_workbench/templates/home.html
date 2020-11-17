@@ -3,8 +3,15 @@
 {% block title %}Research: Home{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">Research: Home</h4>
+<h4 class="mt-4 border-bottom">Home</h4>
 
+<h5>Instruction</h5>
+<p>(Action)前処理の確認→機械学習モデル作成→マッピングの実行→結果の評価</p>
+<p>(Result)作成したモデル等、実行した手法、マッピング結果、結果のまとめ</p>
+<p>(Database)扱っているデータベースの表示</p>
+<hr>
+
+<h5>Methods</h5>
 <form action="{% url 'research:delete_material'　%}" method="post">
     {% csrf_token %}
     <label>materialのid

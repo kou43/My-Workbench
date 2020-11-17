@@ -1,3 +1,4 @@
+import datetime
 import pickle
 
 from sklearn.metrics import confusion_matrix
@@ -109,6 +110,7 @@ class EvaluationService:
         evaluation.precision = precision
         evaluation.recall = recall
         evaluation.f_measure = f_measure
+        evaluation.last_update_date = datetime.datetime.now()
         evaluation.save()
         return evaluation
 

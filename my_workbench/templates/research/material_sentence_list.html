@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load lookup %}
 
 {% block title %}Material Sentence{% endblock title %}
 
@@ -17,7 +18,7 @@
     </thead>
     <tbody>
     {% if material_sentence_list %}
-    {% for s in material_sentence_list %}
+    {% for s in page_obj %}
     <tr>
         <td>{{ s.id }}</td>
         <td>{{ s.material_id }}</td>
@@ -28,4 +29,30 @@
     {% endif %}
     </tbody>
 </table>
+
+<div>
+    <nav aria-label="Page navigation example">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.previous_page_number }}">前</a>
+            </li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">前</div>
+            </li>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.next_page_number }}">次</a></li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">次</div>
+            </li>
+            {% endif %}
+        </ul>
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+    </nav>
+</div>
 {% endblock content %}

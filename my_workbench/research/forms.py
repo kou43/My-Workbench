@@ -9,16 +9,6 @@ class MappingForm(forms.Form):
     """
     マッピングを行う際のフォーム
     """
-    material_format = forms.ChoiceField(
-        label='対象の種類',
-        widget=forms.Select,
-        initial='slide',
-        choices=(
-            ('slide', '授業スライド'),
-            ('syllabus', 'シラバス')
-        ),
-    )
-
     material_type = forms.ChoiceField(
         label='マッピング対象',
         widget=forms.Select,
@@ -26,68 +16,71 @@ class MappingForm(forms.Form):
         choices=(
             ('smart_se', 'Smart SE'),
             ('hitachi', '日立研修'),
-            ('select', '教材を指定')
+        ),
+    )
+    material_format = forms.ChoiceField(
+        label='形式',
+        widget=forms.RadioSelect,
+        initial='slide',
+        choices=(
+            ('slide', '授業スライド'),
+            ('syllabus', 'シラバス')
         ),
     )
 
-    selected_material = forms.FileField(
-        label='対象教材(Power Point or PDF)',
-        widget=forms.FileInput,
-        required=False,
-    )
+    # selected_material = forms.FileField(
+    #     label='対象教材(Power Point or PDF)',
+    #     widget=forms.FileInput,
+    #     required=False,
+    # )
 
     learning_standard_type = forms.ChoiceField(
         label='学習基準',
         widget=forms.Select,
         initial='itss',
         choices=(
-            ('itss', 'ITSS+(IoTソリューション領域(要確認))(大分類)'),
+            ('itss', 'ITSS+(大分類)'),
             ('icd', 'iCD'),
-            ('select', '学習基準を指定'),
         ),
     )
 
-    selected_learning_standard = forms.FileField(
-        label='対象学習基準(Excel)',
-        widget=forms.FileInput,
-        required=False,
+    # selected_learning_standard = forms.FileField(
+    #     label='対象学習基準(Excel)',
+    #     widget=forms.FileInput,
+    #     required=False,
+    # )
+
+    characterization_method = forms.ChoiceField(
+        label='特徴化手法',
+        widget=forms.RadioSelect,
+        initial='embedding_learned',
+        choices=(
+            ('bow', 'BoW'),
+            # ('tf_idf', 'TF-IDF'),
+            ('embedding_learned', '分散表現(学習済み)'),
+            # ('embedding_make', '分散表現(その場で作成)'),
+            # ('embedding_append', '分散表現(学習済みに追加)')
+        )
     )
 
     mapping_method = forms.ChoiceField(
         label='マッピング手法',
-        widget=forms.Select,
+        widget=forms.RadioSelect,
         initial='cosine_average',
         choices=(
-            ('word_matching', '単語の一致'),
+            # ('word_matching', '単語の一致'),
             ('cosine_word', 'コサイン類似度(全ての単語で比較)(機械学習以外)'),
             ('cosine_average', 'コサイン類似度(ベクトルの平均)'),
             ('random_forest', '機械学習(ランダムフォレスト)'),
-            ('cnn', '機械学習(CNN)'),
-            ('threshold', '(閾値の確認)')
+            # ('cnn', '機械学習(CNN)'),
+            # ('threshold', '(閾値の確認)')
         )
     )
 
-    characterization_method = forms.ChoiceField(
-        label='特徴化手法',
-        widget=forms.Select,
-        initial='embedding_learned',
-        choices=(
-            ('bow', 'BoW'),
-            ('tf_idf', 'TF-IDF'),
-            ('embedding_learned', '分散表現(学習済み)'),
-            ('embedding_make', '分散表現(その場で作成)'),
-            ('embedding_append', '分散表現(学習済みに追加)')
-        )
-    )
-
-    weighting = forms.ChoiceField(
+    weighting = forms.BooleanField(
         label='重み付け',
-        widget=forms.Select,
-        initial='none',
-        choices={
-            ('none', 'なし'),
-            ('bold', '太字を強調(現在pptxのみ)')
-        }
+        widget=forms.CheckboxInput(attrs={'Bold': 'Bold'}),
+        initial=False,
     )
 
 
@@ -131,21 +124,17 @@ class MachineLearningForm(forms.Form):
         initial='bow',
         choices={
             ('bow', 'BoW'),
-            ('tf_idf', 'TF-IDF'),
+            # ('tf_idf', 'TF-IDF'),
             ('embedding_learned', '分散表現(学習済み)'),
-            ('embedding_make', '分散表現(その場で作成)'),
-            ('embedding_append', '分散表現(学習済みに追加)')
+            # ('embedding_make', '分散表現(その場で作成)'),
+            # ('embedding_append', '分散表現(学習済みに追加)')
         }
     )
 
-    weighting = forms.ChoiceField(
+    weighting = forms.BooleanField(
         label='重み付け',
-        widget=forms.Select,
-        initial='none',
-        choices={
-            ('none', 'なし'),
-            ('bold', '太字を強調(現在pptxのみ)')
-        }
+        widget=forms.CheckboxInput(attrs={'Bold': 'Bold'}),
+        initial=False,
     )
 
 

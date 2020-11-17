@@ -23,7 +23,7 @@
     </thead>
     <tbody>
     {% if material_list %}
-    {% for m in material_list %}
+    {% for m in page_obj %}
     <tr>
         <th scope="row">{{ m.id }}</th>
         <td>{{ m.department }}</td>

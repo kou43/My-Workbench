@@ -1,3 +1,6 @@
+import datetime
+import os
+
 from django.shortcuts import render
 from django.views import View
 
@@ -10,8 +13,22 @@ ml_service = machine_learning_service.MachineLearningService()
 class MachineLearningView(View):
     def get(self, request):
         machine_learning_form = MachineLearningForm()
+
+        class StaticData:
+            numerical_value = {}
+            machine_learning_model = {}
+
+        static_data = StaticData()
+        for name in os.listdir('research/static/data/numerical_value'):
+            stat_result = os.stat('research/static/data/numerical_value/{}'.format(name))
+            static_data.numerical_value[name] = datetime.datetime.fromtimestamp(stat_result.st_mtime)
+        for name in os.listdir('research/static/data/model/machine_learning_model'):
+            stat_result = os.stat('research/static/data/model/machine_learning_model/{}'.format(name))
+            static_data.machine_learning_model[name] = datetime.datetime.fromtimestamp(stat_result.st_mtime)
+
         d = {
-            'machine_learning_form': machine_learning_form
+            'machine_learning_form': machine_learning_form,
+            'static_data': static_data,
         }
         return render(request, 'research/machine_learning.html', d)
 
@@ -23,8 +40,22 @@ class MachineLearningView(View):
             learned_material_id_embedding_list = ml_service.make_embedding_itss_model()
             print(learned_material_id_embedding_list)
         machine_learning_form = MachineLearningForm()
+
+        class StaticData:
+            numerical_value = {}
+            machine_learning_model = {}
+
+        static_data = StaticData()
+        for name in os.listdir('research/static/data/numerical_value'):
+            stat_result = os.stat('research/static/data/numerical_value/{}'.format(name))
+            static_data.numerical_value[name] = datetime.datetime.fromtimestamp(stat_result.st_mtime)
+        for name in os.listdir('research/static/data/model/machine_learning_model'):
+            stat_result = os.stat('research/static/data/model/machine_learning_model/{}'.format(name))
+            static_data.machine_learning_model[name] = datetime.datetime.fromtimestamp(stat_result.st_mtime)
+
         d = {
-            'machine_learning_form': machine_learning_form
+            'machine_learning_form': machine_learning_form,
+            'static_data': static_data,
         }
         return render(request, 'research/machine_learning.html', d)
 
