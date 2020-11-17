@@ -81,7 +81,7 @@ class ScrapingView(View):
             'soup': soup,
             'select': select,
             'news_list': news_list,
-            'news_list_text': news_list.text,
+            # 'news_list_text': news_list.text,
         }
         return render(request, 'study/scraping.html', d)
 

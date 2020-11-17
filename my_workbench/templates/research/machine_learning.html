@@ -1,40 +1,56 @@
 {% extends "base.html" %}
+{% load lookup %}
 
-{% block title %}機械学習に関する処理{% endblock title %}
+{% block title %}機械学習モデル作成{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">機械学習に関する処理(モデルの作成)</h4>
+<h4 class="mt-4 border-bottom">機械学習モデル作成</h4>
 
 <form method="post">
     {% csrf_token %}
     <label>{{ machine_learning_form.model_kind.label }}</label>
     {{ machine_learning_form.model_kind }}
     <label>{{ machine_learning_form.weighting.label }}</label>
+    {{ machine_learning_form.weighting.field.widget.attrs|lookup:'Bold' }}
     {{ machine_learning_form.weighting }}
     <button type="submit" class="btn btn-outline-primary">送信</button>
 </form>
 
-{% if ml_kind %}
-<div class="table-responsive">
-    <table class="table table-borderd">
-        <thead>
-        <tr>
-            <th>種類</th>
-            <th>precision</th>
-            <th>recall</th>
-            <th>f_measure</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>{{ ml_kind }}</td>
-            <td>{{ precision }}</td>
-            <td>{{ recall }}</td>
-            <td>{{ f_measure }}</td>
-        </tr>
-        </tbody>
-    </table>
-</div>
+{% if static_data %}
+<h6>数値データ</h6>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr class="d-flex">
+        <th scope="col" class="col-6">name</th>
+        <th scope="col" class="col-6">date</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for key in static_data.numerical_value.keys %}
+    <tr class="d-flex">
+        <td class="col-6">{{ key }}</td>
+        <td class="col-6">{{ static_data.numerical_value|lookup:key }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<h6>機械学習モデル</h6>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr class="d-flex">
+        <th scope="col" class="col-6">name</th>
+        <th scope="col" class="col-6">date</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for key in static_data.machine_learning_model.keys %}
+    <tr class="d-flex">
+        <td class="col-6">{{ key }}</td>
+        <td class="col-6">{{ static_data.machine_learning_model|lookup:key }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
 {% endif %}
 
 {% endblock content %}

@@ -1,42 +1,55 @@
 {% extends "base.html" %}
+{% load lookup %}
 
 {% block title %}マッピングの実行{% endblock title %}
 
 {% block content %}
 <h4 class="mt-4 border-bottom">マッピングの実行</h4>
 
-<h6 class="mt-6">【マッピングフォーム】</h6>
-<form method="POST" action="" enctype="multipart/form-data">
+<form method="post" action="">
     {% csrf_token %}
+    {% for item in form %}
+    <div class="form-group">
+        <label for="{{item.id_for_label}}"><b>{{item.label}}</b></label>
 
-    <label>{{ form.material_format.label }}</label>
-    {{ form.material_format }}
+        {% if item.field.widget.input_type == "select" %}
+        <div class="form-group col-md-2">
+        <select class="form-control" id="{{item.id_for_label}}" name="{{item.id_for_label}}" required>
+            {% for choice in item.field.choices %}
+            <option value="{{choice.0}}">{{ choice.1 }}</option>
+            {% endfor %}
+        </select>
+        </div>
+        {% endif %}
 
-    <label>{{ form.material_type.label }}</label>
-    {{ form.material_type }}
+        {% if item.field.widget.input_type == "radio" %}
+        {% for choice in item.field.choices %}
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="{{item.id_for_label}}" id="{{choice.0}}"
+                   value="{{choice.0}}" required>
+            <label class="form-check-label" for="{{choice.0}}">
+                {{choice.1}}
+            </label>
+        </div>
+        {% endfor %}
+        {% endif %}
 
-    {{ form.errors.selected_material }}
-    {{ form.selected_material }}<br>
-
-    <label>{{ form.learning_standard_type.label }}</label>
-    {{ form.learning_standard_type }}
-
-    {{ form.selected_learning_standard }}<br>
-
-    <label>{{ form.characterization_method.label }}</label>
-    {{ form.characterization_method }}
-
-    <label>{{ form.mapping_method.label }}</label>
-    {{ form.mapping_method }}
-
-    <label>{{ form.weighting.label }}</label>
-    {{ form.weighting }}<br>
-
-    <input type="submit" value="送信">
+        {% if item.field.widget.input_type == "checkbox" %}
+        {% for attr in item.field.widget.attrs %}
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="{{attr}}" id="{{attr}}">
+            <label class="form-check-label" for="{{attr}}">
+                {{ attr }}
+            </label>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="submit btn btn-primary">実行</button>
 </form>
 
 <br>
-
 {% if material_type %}
 <table class="table table-bordered">
     <thead>
@@ -44,16 +57,11 @@
         <th>手法のID</th>
         <th>対象の種類</th>
         <th>マッピング対象</th>
-        {% if selected_material %}
-        <th>選択された教材</th>
-        {% endif %}
         <th>学習基準</th>
-        {% if selected_learning_standard %}
-        <th>選択された学習基準</th>
-        {% endif %}
         <th>特徴化手法</th>
         <th>マッピング手法</th>
         <th>重み付け</th>
+        <th>作成日時</th>
     </tr>
     </thead>
     <tbody>
@@ -61,16 +69,11 @@
         <td>{{ method_id }}</td>
         <td>{{ material_format }}</td>
         <td>{{ material_type }}</td>
-        {% if selected_material %}
-        <td>{{ selected_material }}</td>
-        {% endif %}
         <td>{{ learning_standard_type }}</td>
-        {% if selected_learning_standard %}
-        <td>{{ selected_learning_standard }}</td>
-        {% endif %}
         <td>{{ characterization_method }}</td>
         <td>{{ mapping_method }}</td>
         <td>{{ weighting }}</td>
+        <td>{{ last_update_date }}</td>
     </tr>
     </tbody>
 </table>
@@ -127,6 +130,40 @@
 </div>
 {% endif %}
 
+{% if evaluation %}
+<h5>評価テーブル</h5>
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">手法のID</th>
+        <th scope="col">TN</th>
+        <th scope="col">FP</th>
+        <th scope="col">FN</th>
+        <th scope="col">TP</th>
+        <th scope="col">精度</th>
+        <th scope="col">再現率</th>
+        <th scope="col">F値</th>
+        <th scope="col">作成日時</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <th scope="row">{{ evaluation.id }}</th>
+        <td>{{ evaluation.method_id }}</td>
+        <td>{{ evaluation.tn }}</td>
+        <td>{{ evaluation.fp }}</td>
+        <td>{{ evaluation.fn }}</td>
+        <td>{{ evaluation.tp }}</td>
+        <td>{{ evaluation.precision }}</td>
+        <td>{{ evaluation.recall }}</td>
+        <td>{{ evaluation.f_measure }}</td>
+        <td>{{ evaluation.last_update_date }}</td>
+    </tr>
+    {% endif %}
+    </tbody>
+</table>
+
 {% if evaluation_dictionary %}
 {% for key, list in evaluation_dictionary.items %}
 <h6 class="my-3 ml-3">マーキング基準: {{ key }}</h6>
@@ -162,5 +199,86 @@
 </div>
 {% endfor %}
 {% endif %}
+
+<h4 class="mt-4 border-bottom">Conditions</h4>
+
+<a href="{% url 'research:method_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">マッピング対象</th>
+        <th scope="col">教材の形式</th>
+        <th scope="col">学習基準</th>
+        <th scope="col">特徴化手法</th>
+        <th scope="col">マッピング手法</th>
+        <th scope="col">コサイン類似度の閾値</th>
+        <th scope="col">類似単語数の閾値</th>
+        <th scope="col">作成日時</th>
+        <th scope="col">操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if page_obj %}
+    {% for m in page_obj %}
+    <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.material_type }}</td>
+        <td>{{ m.material_format }}</td>
+        <td>{{ m.learning_standard_type }}</td>
+        <td>{{ m.characterization_method }}</td>
+        <td>{{ m.mapping_method }}</td>
+        <td>{{ m.similarity_threshold }}</td>
+        <td>{{ m.similar_word_threshold }}</td>
+        <td>{{ m.last_update_date }}</td>
+        <td>
+            <a href="{% url 'research:method_del' method_id=m.id %}"
+               class="btn btn-outline-danger btn-sm">削除</a>
+        </td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+
+<div>
+    <nav aria-label="Page navigation example">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.previous_page_number }}">前</a>
+            </li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">前</div>
+            </li>
+            {% endif %}
+
+            <!--            {% for link_page in page_obj.paginator.page_range %}-->
+            <!--                {% if link_page %}-->
+            <!--                    {% if link_page == page_obj.number %}-->
+            <!--                        <li class="disabled"><div class="page-link text-secondary d-inline-block disabled" href="#">{{ link_page }}</div></li>-->
+            <!--                    {% else %}-->
+            <!--                        <li><a class="page-link text-primary d-inline-block" href="?page={{ link_page }}">{{ link_page }}</a></li>-->
+            <!--                    {% endif %}-->
+            <!--                {% else %}-->
+            <!--                    <li class="disabled"><a class="page-link text-secondary d-inline-block text-muted" href="#">・・・</a></li>-->
+            <!--                {% endif %}-->
+            <!--            {% endfor %}-->
+
+            {% if page_obj.has_next %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.next_page_number }}">次</a></li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">次</div>
+            </li>
+            {% endif %}
+        </ul>
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+    </nav>
+</div>
+
 
 {% endblock content %}

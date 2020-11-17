@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}ITSS{% endblock title %}
+{% block title %}Learning Standard{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">ITSS</h4>
+<h4 class="mt-4 border-bottom">Learning Standard</h4>
 <a href="{% url 'research:itss_make'　%}" class="btn btn-outline-primary btn-sm my-3">ITSSのテーブルを作成(大分類)</a>
 <a href="{% url 'research:itss_sub_category_make'　%}" class="btn btn-outline-primary btn-sm my-3">ITSSのテーブルを作成(中分類)</a>
 <a href="{% url 'research:make_hitachi_itss'　%}" class="btn btn-outline-primary btn-sm my-3">日立のITSSテーブルを作成(大・中分類)</a>

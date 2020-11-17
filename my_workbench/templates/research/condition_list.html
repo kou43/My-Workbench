@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}実験条件の一覧{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">実験条件の一覧</h4>
+
+<a href="{% url 'research:method_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">ID</th>
+        <th scope="col">マッピング対象</th>
+        <th scope="col">教材の形式</th>
+        <th scope="col">学習基準</th>
+        <th scope="col">特徴化手法</th>
+        <th scope="col">マッピング手法</th>
+        <th scope="col">コサイン類似度の閾値</th>
+        <th scope="col">類似単語数の閾値</th>
+        <th scope="col">作成日時</th>
+        <th scope="col">操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if method_list %}
+    {% for m in page_obj %}
+    <tr>
+        <th scope="row">{{ m.id }}</th>
+        <td>{{ m.material_type }}</td>
+        <td>{{ m.material_format }}</td>
+        <td>{{ m.learning_standard_type }}</td>
+        <td>{{ m.characterization_method }}</td>
+        <td>{{ m.mapping_method }}</td>
+        <td>{{ m.similarity_threshold }}</td>
+        <td>{{ m.similar_word_threshold }}</td>
+        <td>{{ m.last_update_date }}</td>
+        <td>
+            <a href="{% url 'research:method_del' method_id=m.id %}"
+               class="btn btn-outline-danger btn-sm">削除</a>
+        </td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+
+<div>
+    <nav aria-label="Page navigation example">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.previous_page_number }}">前</a>
+            </li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">前</div>
+            </li>
+            {% endif %}
+
+            <!--            {% for link_page in page_obj.paginator.page_range %}-->
+            <!--                {% if link_page %}-->
+            <!--                    {% if link_page == page_obj.number %}-->
+            <!--                        <li class="disabled"><div class="page-link text-secondary d-inline-block disabled" href="#">{{ link_page }}</div></li>-->
+            <!--                    {% else %}-->
+            <!--                        <li><a class="page-link text-primary d-inline-block" href="?page={{ link_page }}">{{ link_page }}</a></li>-->
+            <!--                    {% endif %}-->
+            <!--                {% else %}-->
+            <!--                    <li class="disabled"><a class="page-link text-secondary d-inline-block text-muted" href="#">・・・</a></li>-->
+            <!--                {% endif %}-->
+            <!--            {% endfor %}-->
+
+            {% if page_obj.has_next %}
+            <li><a class="page-link text-primary d-inline-block" href="?page={{ page_obj.next_page_number }}">次</a></li>
+            {% else %}
+            <li class="disabled">
+                <div class="page-link text-secondary d-inline-block disabled" href="#">次</div>
+            </li>
+            {% endif %}
+        </ul>
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+    </nav>
+</div>
+
+{% endblock content %}
