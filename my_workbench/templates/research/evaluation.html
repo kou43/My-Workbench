@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}マッピングの評価{% endblock title %}
+{% block title %}Evaluation{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">マッピングの評価</h4>
+<h4 class="mt-4 border-bottom">Evaluation</h4>
 
+<h5>評価の実行</h5>
 <form method="post">
     {% csrf_token %}
     {{ evaluation_form }}
-    <button type="submit" class="btn btn-outline-primary btn-sm my-3">評価の実行</button>
+    <button type="submit" class="btn btn-outline-primary btn-sm my-3">実行</button>
 </form>
 
 <form method="post">
@@ -22,6 +23,7 @@
     <thead>
     <tr>
         <th scope="col">ID</th>
+        <th scope="col">日時</th>
         <th scope="col">手法のID</th>
         <th scope="col">TN</th>
         <th scope="col">FP</th>
@@ -37,6 +39,7 @@
     {% for e in evaluation_list %}
     <tr>
         <th scope="row">{{ e.id }}</th>
+        <td>{{ e.date }}</td>
         <td>{{ e.method_id }}</td>
         <td>{{ e.tn }}</td>
         <td>{{ e.fp }}</td>

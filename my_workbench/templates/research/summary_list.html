@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Summary{% endblock title %}
+
+{% block content %}
+<h4 class="mt-4 border-bottom">Summary</h4>
+
+<table class="table table-striped table-bordered">
+    <thead>
+    <tr>
+        <th scope="col">日時</th>
+        <th scope="col">評価のID</th>
+        <th scope="col">手法のID</th>
+        <th scope="col">精度</th>
+        <th scope="col">再現性</th>
+        <th scope="col">F値</th>
+        <th scope="col">教材</th>
+        <th scope="col">学習基準</th>
+        <th scope="col">マッピング手法</th>
+        <th scope="col">特徴化手法</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if summary_list %}
+    {% for s in summary_list %}
+    <tr>
+        <td>{{ s.date }}</td>
+        <td>{{ s.evaluation_id }}</td>
+        <td>{{ s.method_id }}</td>
+        <td>{{ s.precision }}</td>
+        <td>{{ s.recall }}</td>
+        <td>{{ s.f_measure }}</td>
+        <td>{{ s.material_type }}</td>
+        <td>{{ s.learning_standard_type }}</td>
+        <td>{{ s.mapping_method }}</td>
+        <td>{{ s.characterization_method }}</td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+
+{% endblock content %}

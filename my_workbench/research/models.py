@@ -89,6 +89,7 @@ class Evaluation(models.Model):
     """
     結果を評価する際のモデル
     """
+    date = models.DateTimeField()
     method_id = models.IntegerField('手法のID')
     tn = models.IntegerField('True Negative')
     fp = models.IntegerField('False Positive')
@@ -103,11 +104,9 @@ class Method(models.Model):
     """
     マッピングする際の方法に関するモデル
     """
-    material_format = models.CharField('教材の形式', max_length=255)
+    date = models.DateTimeField()
     material_type = models.CharField('マッピング対象', max_length=255)
-    selected_material = models.CharField('対象教材(Power Point or PDF)', max_length=255, null=True, blank=True)
     learning_standard_type = models.CharField('学習基準', max_length=255)
-    selected_learning_standard = models.CharField('対象学習基準(Excel)', max_length=255, null=True, blank=True)
     mapping_method = models.CharField('マッピング手法', max_length=255)
     characterization_method = models.CharField('特徴化手法', max_length=255)
     weighting = models.CharField('重み付け', max_length=255)

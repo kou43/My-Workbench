@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}簡単な言語処理{% endblock title %}
+{% block title %}Preprocessing{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">前処理の確認</h4>
+<h4 class="mt-4 border-bottom">Preprocessing</h4>
 
+<h5>前処理の実行</h5>
 <form name="upload_form" onsubmit="myFetch()" method="POST" enctype="multipart/form-data">
     {% csrf_token %}
     <input id="upload_file" type="file" name="file">
-    <input type="submit" value="送信">
+    <input type="submit" value="実行">
 </form>
 
 {% if error %}

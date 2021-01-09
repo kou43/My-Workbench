@@ -274,6 +274,8 @@ class MappingService:
         processing_time = end_time - start_time
         print('processing_time: {}'.format(processing_time))
 
+        self.evalu_service.evaluate(method.id)
+
         return result_dictionary
 
     def check_embedding_threshold(self, material_list, learning_standard_list, method):

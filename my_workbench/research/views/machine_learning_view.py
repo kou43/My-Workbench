@@ -1,3 +1,5 @@
+import os
+
 from django.shortcuts import render
 from django.views import View
 
@@ -10,8 +12,22 @@ ml_service = machine_learning_service.MachineLearningService()
 class MachineLearningView(View):
     def get(self, request):
         machine_learning_form = MachineLearningForm()
+
+        class StaticData:
+            np = []
+            embedding_model = []
+            machine_learning_model = []
+            dictionary = []
+
+        static_data = StaticData()
+        static_data.np = os.listdir('research/static/data/numerical_value')
+        static_data.embedding_model = os.listdir('research/static/data/model/embedding_model')
+        static_data.machine_learning_model = os.listdir('research/static/data/model/machine_learning_model')
+        static_data.dictionary = os.listdir('research/static/data/dictionary')
+
         d = {
-            'machine_learning_form': machine_learning_form
+            'machine_learning_form': machine_learning_form,
+            'static_data': static_data,
         }
         return render(request, 'research/machine_learning.html', d)
 

@@ -694,7 +694,7 @@ def method_list(request):
     Returns:
         render
     """
-    method_list = Method.objects.all().order_by('id')
+    method_list = Method.objects.all().order_by('id').reverse()
     d = {
         'method_list': method_list
     }

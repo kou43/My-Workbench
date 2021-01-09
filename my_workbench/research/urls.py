@@ -5,6 +5,7 @@ from .views.evaluation_view import EvaluationView
 from .views.machine_learning_view import MachineLearningView
 from .views.mapping_view import MappingView
 from .views.preprocessing_view import PreprocessingView
+from .views.summary_view import SummaryView
 
 urlpatterns = [
     # ここからviews
@@ -78,4 +79,5 @@ urlpatterns = [
     path('preprocessing/', PreprocessingView.as_view(), name='preprocessing'),
     path('evaluation/', EvaluationView.as_view(), name='evaluation'),
     path('machine_learning/', MachineLearningView.as_view(), name='machine_learning'),
+    path('summary/', SummaryView.as_view(), name='summary'),
 ]

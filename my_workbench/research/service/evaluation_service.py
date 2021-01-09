@@ -1,4 +1,5 @@
 import pickle
+from django.utils import timezone
 
 from sklearn.metrics import confusion_matrix
 
@@ -100,6 +101,7 @@ class EvaluationService:
         # tn = len(itss_list) * len(material_id_set) - tp - fp - fn
 
         evaluation = Evaluation()
+        evaluation.date = timezone.now()
         evaluation.method_id = method_id
         precision, recall, f_measure = self.calculate_evaluation(tn_all, fp_all, fn_all, tp_all)
         evaluation.tn = tn_all
