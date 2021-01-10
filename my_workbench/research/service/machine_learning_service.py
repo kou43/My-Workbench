@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split
 
 from research.service import characterization_service
 from research.service import preprocessing_service
-from ..models import CorrectMap, ITSS, Material, MaterialWord, Mapping
+from ..models import CorrectMap, LearningStandard, Material, MaterialWord, Mapping
 
 
 class MachineLearningService:
@@ -39,7 +39,7 @@ class MachineLearningService:
         """
         if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
             material_list = Material.objects.filter(department='smart_se').order_by('id')
-            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
             material_texts = []
             for material in material_list:
                 material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
@@ -72,7 +72,7 @@ class MachineLearningService:
 
         if not os.path.exists(
                 'research/static/data/numerical_value/objective_variable_embedding_label_itss_smart_se.npy'):
-            itss_list = ITSS.objects.filter(classification='大分類').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='大分類').order_by('id')
             material_list = Material.objects.filter(department='smart_se').order_by('id')
             objective_variable = []
             for material in material_list:
@@ -266,7 +266,7 @@ class MachineLearningService:
             loaded_estimator = pickle.load(open(filename, 'rb'))
             if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
                 material_list = Material.objects.filter(department='smart_se').order_by('id')
-                itss_list = ITSS.objects.filter(classification='category').order_by('id')
+                itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
                 material_texts = []
                 for material in material_list:
                     material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
@@ -282,7 +282,7 @@ class MachineLearningService:
                     'research/static/data/dictionary/smart_se_itss_dictionary.txt')
 
             for material in material_list:
-                learning_standard_list = ITSS.objects.filter(classification='category').order_by('id')
+                learning_standard_list = LearningStandard.objects.filter(classification='category').order_by('id')
                 material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
                 material_words = [material_word.word for material_word in material_word_queryset]
                 explanatory_variable = []
@@ -306,7 +306,7 @@ class MachineLearningService:
             loaded_estimator = pickle.load(open(filename, 'rb'))
 
             for material in material_list:
-                learning_standard_list = ITSS.objects.filter(classification='category').order_by('id')
+                learning_standard_list = LearningStandard.objects.filter(classification='category').order_by('id')
                 material_word_queryset = MaterialWord.objects.filter(material_id=material.id).order_by('id')
                 material_words = [material_word.word for material_word in material_word_queryset]
                 explanatory_variable = []
@@ -346,7 +346,7 @@ class MachineLearningService:
 
         if not os.path.exists(
                 'research/static/data/numerical_value/objective_variable_embedding_label_itss_smart_se.npy'):
-            itss_list = ITSS.objects.filter(classification='大分類').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='大分類').order_by('id')
             objective_variable = []
             for material in material_list:
                 correct_map_list = CorrectMap.objects.filter(material_id=material.id).order_by('id')

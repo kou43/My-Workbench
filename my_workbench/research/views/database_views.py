@@ -9,7 +9,7 @@
 # from ..forms import DictionaryForm, MappingEditForm
 # from ..models import CorrectMap, Method, LearningStandard
 # from ..models import Dictionary
-# from ..models import Material, ITSS, Mapping
+# from ..models import Material, LearningStandard, Mapping
 #
 #
 # # # 学習基準に関するもの
@@ -28,7 +28,7 @@
 #     d = {
 #         'itss_list': itss_list,
 #     }
-#     return render(request, 'research/itss_list.html', d)
+#     return render(request, 'research/learning_standard_list.html', d)
 #
 #
 # def itss_make(request):

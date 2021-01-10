@@ -10,7 +10,7 @@ from .characterization_service import CharacterizationService
 from .evaluation_service import EvaluationService
 from .machine_learning_service import MachineLearningService
 from .preprocessing_service import PreprocessingService
-from ..models import Mapping, MaterialWord, Method, Material, ITSS
+from ..models import Mapping, MaterialWord, Method, Material, LearningStandard
 
 
 class MappingService:
@@ -131,7 +131,7 @@ class MappingService:
             elif characterization_method == 'bow' and material_list[0].department == 'smart_se':
                 if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
                     smart_se_material_list = Material.objects.filter(department='smart_se').order_by('id')
-                    itss_list = ITSS.objects.filter(classification='category').order_by('id')
+                    itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
                     material_texts = []
                     for smart_se_material in smart_se_material_list:
                         material_word_queryset = MaterialWord.objects.filter(material_id=smart_se_material.id).order_by(
@@ -358,7 +358,7 @@ class MappingService:
 
         if not os.path.exists('research/static/data/dictionary/smart_se_itss_dictionary.txt'):
             smart_se_material_list = Material.objects.filter(department='smart_se').order_by('id')
-            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
             material_texts = []
             for smart_se_material in smart_se_material_list:
                 material_word_queryset = MaterialWord.objects.filter(material_id=smart_se_material.id).order_by(

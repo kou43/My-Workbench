@@ -3,7 +3,7 @@ import pickle
 from django.utils import timezone
 from sklearn.metrics import confusion_matrix
 
-from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, ITSS, \
+from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, LearningStandard, \
     Method, Material
 
 
@@ -35,7 +35,7 @@ class EvaluationService:
             material_list = Material.objects.all().order_by('id')
             material_list = [material for material in material_list if
                              material.id not in learned_material_id_bow_list]
-            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
             # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
             # このループ1回で13のカウントを行う必要がある
             for smart_se in material_list:
@@ -61,7 +61,7 @@ class EvaluationService:
 
         elif method[0].material_type.startswith('smart_se') and method[0].learning_standard_type == 'itss_category':
             smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
-            itss_list = ITSS.objects.filter(classification='category').order_by('id')
+            itss_list = LearningStandard.objects.filter(classification='category').order_by('id')
             # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。
             # このループ1回で13のカウントを行う必要がある
             for smart_se in smart_se_list:

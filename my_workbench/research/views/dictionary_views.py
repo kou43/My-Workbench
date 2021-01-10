@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from ..forms import DictionaryForm, MappingEditForm
 from ..models import CorrectMap, Method, LearningStandard
 from ..models import Dictionary
-from ..models import Material, ITSS, Mapping
+from ..models import Material, LearningStandard, Mapping
 
 
 # # 学習基準に関するもの
@@ -24,11 +24,11 @@ def itss_list(request):
     Returns:
         render
     """
-    itss_list = ITSS.objects.all().order_by('id')
+    itss_list = LearningStandard.objects.all().order_by('id')
     d = {
         'itss_list': itss_list,
     }
-    return render(request, 'research/itss_list.html', d)
+    return render(request, 'research/learning_standard_list.html', d)
 
 
 def itss_make(request):
@@ -44,7 +44,7 @@ def itss_make(request):
     wb = load_workbook('research/static/data/learning_standard/itss/ITSS+_skill.xlsx')
     ws = wb['大分類(13)']
     for row_num in range(1, ws.max_row + 1):
-        itss = ITSS()
+        itss = LearningStandard()
         itss.classification = 'category'
         itss.item = ws.cell(row=row_num, column=1).value
         itss.save()
@@ -62,7 +62,7 @@ def itss_del_all(request):
     Returns:
         redirect
     """
-    itss_list = ITSS.objects.all().order_by('id')
+    itss_list = LearningStandard.objects.all().order_by('id')
     for itss in itss_list:
         itss.delete()
     return redirect('research:itss_list')
@@ -81,7 +81,7 @@ def itss_sub_category_make(request):
     wb = load_workbook('research/static/data/learning_standard/itss/ITSS+_skill.xlsx')
     ws = wb['中分類(31)']
     for row_num in range(1, ws.max_row + 1):
-        itss = ITSS()
+        itss = LearningStandard()
         itss.classification = 'sub_category'
         itss.item = ws.cell(row=row_num, column=1).value
         itss.save()
@@ -392,7 +392,7 @@ def make_category_correct_map(request):
     print('len(smart_se_list): {}'.format(len(smart_se_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
-    itss_category_list = ITSS.objects.filter(classification='category').order_by('id')
+    itss_category_list = LearningStandard.objects.filter(classification='category').order_by('id')
     learning_standard_base_id = itss_category_list[0].id
     for smart_se_index, smart_se in enumerate(smart_se_list):
         for flg_index, flg in enumerate(label_list[smart_se_index]):
@@ -441,7 +441,7 @@ def make_sub_category_correct_map(request):
     print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
-    itss_sub_category_list = ITSS.objects.filter(classification='sub_category').order_by('id')
+    itss_sub_category_list = LearningStandard.objects.filter(classification='sub_category').order_by('id')
     learning_standard_base_id = itss_sub_category_list[0].id
     for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
         for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):
@@ -489,7 +489,7 @@ def make_category_correct_map_syllabus(request):
     print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
-    itss_category_list = ITSS.objects.filter(classification='category').order_by('id')
+    itss_category_list = LearningStandard.objects.filter(classification='category').order_by('id')
     learning_standard_base_id = itss_category_list[0].id
     for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
         for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):
@@ -537,7 +537,7 @@ def make_sub_category_correct_map_syllabus(request):
     print('len(smart_se_syllabus_list): {}'.format(len(smart_se_syllabus_list)))
     print('len(label_list): {}'.format(len(label_list)))
     print('idを手動で合わせている処理です、注意してください。')
-    itss_sub_category_list = ITSS.objects.filter(classification='sub_category').order_by('id')
+    itss_sub_category_list = LearningStandard.objects.filter(classification='sub_category').order_by('id')
     learning_standard_base_id = itss_sub_category_list[0].id
     for smart_se_syllabus_index, smart_se_syllabus in enumerate(smart_se_syllabus_list):
         for flg_index, flg in enumerate(label_list[smart_se_syllabus_index]):

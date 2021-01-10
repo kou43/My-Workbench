@@ -1,7 +1,7 @@
 from django.urls import path
 
 from .views import home_views, material_views, learning_standard_views, map_views, correct_map_views, dictionary_views, \
-    hitachi_views, method_views
+    method_views
 from .views.evaluation_view import EvaluationView
 from .views.machine_learning_view import MachineLearningView
 from .views.mapping_view import MappingView
@@ -13,11 +13,6 @@ urlpatterns = [
     # home
     path('', home_views.home, name="home"),
     path('research/', home_views.home),
-
-    path('hitachi_list', hitachi_views.hitachi_material_list, name='hitachi_material_list'),
-    path('hitachi/make_material', hitachi_views.make_hitachi_table, name='make_hitachi_table'),
-    path('hitachi/make_itss', hitachi_views.make_hitachi_itss, name='make_hitachi_itss'),
-    path('hitachi/make_correct_map', hitachi_views.make_hitachi_correct_map, name='make_hitachi_correct_map'),
 
     # material
     path('material_list/', material_views.material_list, name='material_list'),
@@ -39,13 +34,16 @@ urlpatterns = [
          name='make_smart_se_syllabus_table'),
     path('delete_material', material_views.delete_material, name='delete_material'),
     path('delete_hitachi_material', material_views.delete_hitachi_material, name='delete_hitachi_material'),
+    path('hitachi_list', material_views.hitachi_material_list, name='hitachi_material_list'),
+    path('hitachi/make_material', material_views.make_hitachi_table, name='make_hitachi_table'),
+    path('hitachi/make_correct_map', material_views.make_hitachi_correct_map, name='make_hitachi_correct_map'),
 
     # learning standard
     path('learning_standard_list', learning_standard_views.learning_standard_list, name='learning_standard_list'),
-    path('itss_list/', learning_standard_views.itss_list, name='itss_list'),
-    path('itss/make/', learning_standard_views.itss_make, name='itss_make'),
-    path('itss/del/all', learning_standard_views.itss_del_all, name='itss_del_all'),
+    path('itss/make/', learning_standard_views.itss_category_make, name='itss_make'),
+    path('itss/del/all', learning_standard_views.learning_standard_del_all, name='itss_del_all'),
     path('itss/make/sub_category', learning_standard_views.itss_sub_category_make, name='itss_sub_category_make'),
+    path('hitachi/make_itss', learning_standard_views.icd_category_and_sub_category_make, name='make_hitachi_itss'),
 
     # map
     path('mapping_list/', map_views.mapping_list, name='mapping_list'),

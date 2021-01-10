@@ -7,7 +7,7 @@ from django.views import View
 from research.service import characterization_service
 from research.service import preprocessing_service, mapping_service
 from ..forms import MappingForm
-from ..models import Material, ITSS, Method
+from ..models import Material, LearningStandard, Method
 
 
 class MappingView(View):
@@ -63,11 +63,11 @@ class MappingView(View):
             # 学習基準の呼び出し
             learning_standard_list = []
             if learning_standard_type == 'itss_category':
-                learning_standard_list = ITSS.objects.filter(classification='category').order_by('id')
+                learning_standard_list = LearningStandard.objects.filter(classification='category').order_by('id')
             elif learning_standard_type == 'itss_sub_category':
-                learning_standard_list = ITSS.objects.filter(classification='sub_category').order_by('id')
+                learning_standard_list = LearningStandard.objects.filter(classification='sub_category').order_by('id')
             elif learning_standard_type == 'icd':
-                learning_standard_list = ITSS.objects.filter(department="hitachi").order_by('id')
+                learning_standard_list = LearningStandard.objects.filter(department="hitachi").order_by('id')
 
             # 手法の保存
             method = Method()
