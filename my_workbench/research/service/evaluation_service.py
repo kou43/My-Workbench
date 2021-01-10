@@ -1,6 +1,6 @@
 import pickle
-from django.utils import timezone
 
+from django.utils import timezone
 from sklearn.metrics import confusion_matrix
 
 from research.models import ITSSCategoryLectureByML, ITSSCategoryLectureByNLP, CorrectMap, Evaluation, Mapping, ITSS, \
@@ -29,7 +29,7 @@ class EvaluationService:
 
         tn_all, fp_all, fn_all, tp_all = 0, 0, 0, 0
 
-        if method[0].material_type == 'smart_se' and method[0].mapping_method == 'random_forest':
+        if method[0].material_type.startswith('smart_se') and method[0].mapping_method == 'random_forest':
             f = open('research/static/data/numerical_value/learned_material_id_bow_list.txt', 'rb')
             learned_material_id_bow_list = pickle.load(f)
             material_list = Material.objects.all().order_by('id')
@@ -59,7 +59,7 @@ class EvaluationService:
                 fn_all += fn
                 tp_all += tp
 
-        elif method[0].material_type == 'smart_se' and method[0].learning_standard_type == 'itss':
+        elif method[0].material_type.startswith('smart_se') and method[0].learning_standard_type == 'itss_category':
             smart_se_list = Material.objects.filter(department='smart_se').order_by('id')
             itss_list = ITSS.objects.filter(classification='category').order_by('id')
             # マッピング対象の教材で全て回す。その度に正解のリストも作成する。そして１つ１つの教材について、自動マッピング結果が存在するか確認する。

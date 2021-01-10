@@ -76,6 +76,22 @@ class ITSS(models.Model):
         return self.item
 
 
+class LearningStandard(models.Model):
+    """
+    学習基準のモデル
+    """
+
+    class Meta:
+        ordering = ['id']
+
+    department = models.CharField('所属', max_length=255)
+    classification = models.CharField('分類', max_length=255)
+    item = models.CharField('項目', max_length=255)
+
+    def __str__(self):
+        return self.item
+
+
 class Mapping(models.Model):
     """
     マッピング結果のモデル

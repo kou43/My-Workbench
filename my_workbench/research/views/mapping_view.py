@@ -1,12 +1,13 @@
+import time
+
 from django.shortcuts import render
-from django.views import View
-from openpyxl import load_workbook
 from django.utils import timezone
+from django.views import View
 
 from research.service import characterization_service
 from research.service import preprocessing_service, mapping_service
 from ..forms import MappingForm
-from ..models import Material, ITSS, MaterialWord, Method
+from ..models import Material, ITSS, Method
 
 
 class MappingView(View):
@@ -33,7 +34,7 @@ class MappingView(View):
 
     def post(self, request):
         """
-        マッピングフォームを受け取った際の処理、主にデータベースとサービスを扱う
+        マッピングフォームにしたがって、指定のファイルを呼び出し、マッピングを実行する
 
         Args:
             request: リクエストオブジェクト
@@ -43,6 +44,7 @@ class MappingView(View):
         """
         mapping_form = MappingForm(request.POST, request.FILES or None)
         if mapping_form.is_valid():
+            # フォームからの読み取り
             material_type = mapping_form.cleaned_data['material_type']
             learning_standard_type = mapping_form.cleaned_data['learning_standard_type']
             characterization_method = mapping_form.cleaned_data['characterization_method']
@@ -51,18 +53,21 @@ class MappingView(View):
 
             # 教材の呼び出し
             material_list = []
-            if material_type == 'smart_se_slide' or material_type == 'smart_se_syllabus':
-                material_list = Material.objects.filter(department='smart_se').order_by('id')
+            if material_type == 'smart_se_slide':
+                material_list = Material.objects.filter(department='smart_se', type="slide").order_by('id')
+            elif material_type == 'smart_se_syllabus':
+                material_list = Material.objects.filter(department='smart_se', type="syllabus").order_by('id')
             elif material_type == 'hitachi':
-                pass
+                material_list = Material.objects.filter(department="hitachi").order_by('id')
 
-            # 現在は縦に一行のエクセルファイルのactiveなwsしか対応していない
+            # 学習基準の呼び出し
+            learning_standard_list = []
             if learning_standard_type == 'itss_category':
-                learning_standard_list = ITSS.objects.filter(classification='大分類').order_by('id')
+                learning_standard_list = ITSS.objects.filter(classification='category').order_by('id')
             elif learning_standard_type == 'itss_sub_category':
-                learning_standard_list = ITSS.objects.filter(classification='中分類').order_by('id')
+                learning_standard_list = ITSS.objects.filter(classification='sub_category').order_by('id')
             elif learning_standard_type == 'icd':
-                pass
+                learning_standard_list = ITSS.objects.filter(department="hitachi").order_by('id')
 
             # 手法の保存
             method = Method()
@@ -74,23 +79,24 @@ class MappingView(View):
             method.weighting = weighting
             method.save()
 
+            print(material_list, learning_standard_list)
+
             # マッピングの実行
             print('start mapping')
+            start_time = time.time()
 
-            result_dictionary = self.map_service.map(material_list, learning_standard_list, method)
+            result_dictionary, evaluation = self.map_service.map(material_list, learning_standard_list, method)
 
             print('mapping done')
-            print('result_dictionary: ', result_dictionary)
+            end_time = time.time()
+            processing_time = end_time - start_time
 
             mapping_dictionary = {
                 'form': mapping_form,
-                'material_type': material_type,
-                'learning_standard_type': learning_standard_type,
-                'characterization_method': characterization_method,
-                'mapping_method': mapping_method,
-                'weighting': weighting,
+                'processing_time': processing_time,
+                'method': method,
                 'result_dictionary': result_dictionary,
-                'method_id': method.id,
+                'evaluation': evaluation,
             }
 
             return render(request, 'research/mapping.html', mapping_dictionary)

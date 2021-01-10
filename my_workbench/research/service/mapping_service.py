@@ -18,8 +18,10 @@ class MappingService:
     マッピングに関する操作を行う
 
     Attributes:
-        prepro_service: 前処理のサービス
-        char_service: 特徴化のサービス
+        prepro_service
+        char_service
+        evalu_service
+        ml_service
     """
 
     def __init__(self):
@@ -45,17 +47,14 @@ class MappingService:
         mapping_method = method.mapping_method
         weighting = method.weighting
 
-        # マッピングの処理時間計測用
-        start_time = time.time()
-
         # 最終的に返すdictionary
         result_dictionary = {}
 
-        # これは手動で閾値を確認するための処理
+        # これは手動で閾値を確認するための処理(embedding)
         if method.mapping_method == 'threshold' and method.characterization_method == 'embedding_learned':
             self.check_embedding_threshold(material_list, learning_standard_list, method)
-        # これは手動で閾値を確認するための処理
-        if method.mapping_method == 'threshold' and method.characterization_method == 'bow':
+        # これは手動で閾値を確認するための処理(bow)
+        elif method.mapping_method == 'threshold' and method.characterization_method == 'bow':
             self.check_bow_threshold(material_list, learning_standard_list, method)
         # mapping_methodのifの中に特徴化手法のifを用意している。条件分岐はもっと汎用的にするべき。
         elif mapping_method == 'cosine_word':
@@ -269,14 +268,9 @@ class MappingService:
         # with open('tmp/txt/error_word.txt', encoding='utf-8') as file:
         #     error_word_list = file.readlines()
 
-        # 処理時間の計算
-        end_time = time.time()
-        processing_time = end_time - start_time
-        print('processing_time: {}'.format(processing_time))
+        evaluation = self.evalu_service.evaluate(method.id)
 
-        self.evalu_service.evaluate(method.id)
-
-        return result_dictionary
+        return result_dictionary, evaluation
 
     def check_embedding_threshold(self, material_list, learning_standard_list, method):
         characterization_method = method.characterization_method

@@ -8,18 +8,12 @@
 <form method="get">
     {% csrf_token %}
     {{ material_word_search_form }}
-    <button type="submit" class="btn btn-outline-primary">送信</button>
+    <button type="submit" class="btn btn-outline-primary">検索</button>
 </form>
 
-<h5 class="mt-5">先頭100件を表示</h5>
 <a href="{% url 'research:material_word_add' %}" class="btn btn-primary btn-sm my-3">追加</a>
 <a href="{% url 'research:material_word_del_all' %}" class="btn btn-danger btn-sm my-3">全削除</a>
-<a href="{% url 'research:smart_se_word_make' %}" class="btn btn-outline-primary btn-sm my-3 disabled">Smart SE
-    Wordのテーブルを作成</a>
-<a href="{% url 'research:make_smart_se_slide_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
-    全体のテーブルを作成(slide)</a>
-<a href="{% url 'research:make_smart_se_syllabus_table' %}" class="btn btn-outline-primary btn-sm my-3">Smart SE
-    全体のテーブルを作成(syllabus)</a>
+
 <table class="table table-striped table-bordered">
     <thead>
     <tr>
@@ -89,7 +83,7 @@
             {% endif %}
         </ul>
         <span class="current">
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+            先頭の100件について Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
         </span>
     </nav>
 </div>

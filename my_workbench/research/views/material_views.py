@@ -22,16 +22,18 @@ from ..service.preprocessing_service import PreprocessingService
 def material_list(request):
     """
     教材のリストを表示する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         render
     """
     material_list = Material.objects.all().order_by('id')
+
+    page_obj = paginate_query(request, material_list, 10)
+
     d = {
         'material_list': material_list,
+        'page_obj': page_obj,
     }
     return render(request, 'research/material_list.html', d)
 
@@ -39,16 +41,17 @@ def material_list(request):
 def material_page_list(request):
     """
     教材のページのリストを表示する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         render
     """
     material_page_list = MaterialPage.objects.all().order_by('id')
+
+    page_obj = paginate_query(request, material_page_list, 10)
     d = {
         'material_page_list': material_page_list,
+        'page_obj': page_obj,
     }
     return render(request, 'research/material_page_list.html', d)
 
@@ -56,16 +59,17 @@ def material_page_list(request):
 def material_sentence_list(request):
     """
     教材の文章のリストを表示する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         render
     """
     material_sentence_list = MaterialSentence.objects.all().order_by('id')[0:100]
+
+    page_obj = paginate_query(request, material_sentence_list, 10)
     d = {
         'material_sentence_list': material_sentence_list,
+        'page_obj': page_obj,
     }
     return render(request, 'research/material_sentence_list.html', d)
 
@@ -73,10 +77,8 @@ def material_sentence_list(request):
 def material_word_list(request):
     """
     教材に含まれる単語のリストを表示する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         render
     """
@@ -106,7 +108,7 @@ def material_word_list(request):
         material_word_dto.word_style = material_word.word_style
         material_word_dto_list.append(material_word_dto)
 
-    page_obj = paginate_query(request, material_word_dto_list, 15)
+    page_obj = paginate_query(request, material_word_dto_list, 10)
     material_word_search_form = MaterialWordSearchForm()
     d = {
         'material_word_dto_list': material_word_dto_list,
@@ -119,10 +121,8 @@ def material_word_list(request):
 def material_del_all(request):
     """
     教材を全て削除する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -135,11 +135,9 @@ def material_del_all(request):
 def material_word_edit(request, material_word_id=None):
     """
     教材に含まれる単語を編集する
-
     Args:
         request: リクエストオブジェクト
         material_word_id: 単語のID
-
     Returns:
         render
     """
@@ -163,11 +161,9 @@ def material_word_edit(request, material_word_id=None):
 def material_word_del(request, material_word_id):
     """
     教材に含まれる単語を削除する
-
     Args:
         request: リクエストオブジェクト
         material_word_id: 単語のiD
-
     Returns:
         redirect
     """
@@ -179,10 +175,8 @@ def material_word_del(request, material_word_id):
 def material_word_del_all(request):
     """
     教材に含まれる単語を全て削除する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -195,10 +189,8 @@ def material_word_del_all(request):
 def material_page_del_all(request):
     """
     教材のページを全て削除する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -211,10 +203,8 @@ def material_page_del_all(request):
 def material_sentence_del_all(request):
     """
     教材の文章を全て削除する
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -228,10 +218,8 @@ def material_sentence_del_all(request):
 def smart_se_make(request):
     """
     Smart SEの教材をテーブルに保存
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -256,10 +244,8 @@ def smart_se_make(request):
 def smart_se_word_make(request):
     """
     Smart SEに含まれる単語をテーブルに保存
-
     Args:
         request: リクエストオブジェクト
-
     Returns:
         redirect
     """
@@ -295,7 +281,6 @@ def smart_se_word_make(request):
 def make_smart_se_slide_table(request):
     """
     Smart SEのスライドをデータベースに格納する処理のまとめ
-
     Args:
         request: リクエストオブジェクト
     """
@@ -438,7 +423,6 @@ def make_smart_se_slide_table(request):
 def make_smart_se_syllabus_table(request):
     """
     Smart SEのシラバスをデータベースに格納する処理のまとめ
-
     Args:
         request: リクエストオブジェクト
     """
@@ -520,16 +504,69 @@ def make_smart_se_syllabus_table(request):
     return redirect('research:material_word_list')
 
 
+def delete_material(request):
+    """
+    materialとそれに関するwordまで削除
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+    material_id = int(request.POST.get('material_id'))
+
+    material_list = Material.objects.filter(id=material_id)
+    material_list.delete()
+
+    material_page_list = MaterialPage.objects.filter(material_id=material_id)
+    material_page_list.delete()
+
+    material_sentence_list = MaterialSentence.objects.filter(material_id=material_id)
+    material_sentence_list.delete()
+
+    material_word_list = MaterialWord.objects.filter(material_id=material_id)
+    material_word_list.delete()
+
+    return redirect('research:home')
+
+
+def delete_hitachi_material(request):
+    """
+    日立に関するmaterial全般を削除
+
+    Args:
+        request: リクエストオブジェクト
+
+    Returns:
+        redirect
+    """
+
+    material_list = Material.objects.filter(department='hitachi')
+    for material in material_list:
+        material_id = material.id
+
+        material_page_list = MaterialPage.objects.filter(material_id=material_id)
+        material_page_list.delete()
+
+        material_sentence_list = MaterialSentence.objects.filter(material_id=material_id)
+        material_sentence_list.delete()
+
+        material_word_list = MaterialWord.objects.filter(material_id=material_id)
+        material_word_list.delete()
+        material.delete()
+
+    return redirect('research:home')
+
+
 # ページネーションのメソッド
 def paginate_query(request, queryset, count):
     """
     ページネーションを行うための処理
-
     Args:
         request: リクエストオブジェクト
         queryset: 対象のリスト
         count: ページネーションのサイズ
-
     Returns:
         ページネーションされたオブジェクト
     """

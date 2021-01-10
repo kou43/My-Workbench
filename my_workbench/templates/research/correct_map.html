@@ -1,15 +1,32 @@
 {% extends "base.html" %}
 
-{% block title %}正解のマップ{% endblock title %}
+{% block title %}Correct Map{% endblock title %}
 
 {% block content %}
-<h4 class="mt-4 border-bottom">正解のマップ</h4>
+<h4 class="mt-4 border-bottom">Correct Map</h4>
 <a href="{% url 'research:make_category_correct_map'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する(大分類)(slide)</a>
 <a href="{% url 'research:make_sub_category_correct_map'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する(中分類)(slide)</a>
 <a href="{% url 'research:make_category_correct_map_syllabus'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する(大分類)(syllabus)</a>
 <a href="{% url 'research:make_sub_category_correct_map_syllabus'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する(中分類)(syllabus)</a>
 <a href="{% url 'research:make_hitachi_correct_map'　%}" class="btn btn-outline-primary btn-sm my-3">正解マップを作成する(hitachi)(大・中分類)</a>
 <a href="{% url 'research:correct_map_del'　%}" class="btn btn-danger btn-sm my-3">全削除</a>
+
+<form action="{% url 'research:make_sub_category_correct_data' %}" method="post">
+    {% csrf_token %}
+    <label>itssの番号
+        <input type="number" name="excel_index">
+    </label>
+    <label>columnの数
+        <input type="number" name="number_of_column_item">
+    </label>
+    <button type="submit" class="btn btn-outline-primary btn-sm my-3">重根さんが作ったものから使いやすいエクセルを作成(tmp)</button>
+</form>
+
+<a href="{% url 'research:make_syllabus_correct_data'　%}"
+   class="btn btn-outline-primary btn-sm my-3">正解データをシラバス用にまとめる</a>
+
+<a href="{% url 'research:delete_hitachi_correct_map' %}" class="btn btn-outline-primary btn-sm my-3">日立の正解マップを削除</a>
+
 
 <table class="table table-striped table-bordered">
     <thead>

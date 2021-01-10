@@ -58,7 +58,8 @@ class MappingForm(forms.Form):
     weighting = forms.ChoiceField(
         label='重み付け',
         widget=forms.Select,
-        initial='none',
+        required=False,
+        initial='',
         choices={
             ('', 'なし'),
             ('bold', '太字'),

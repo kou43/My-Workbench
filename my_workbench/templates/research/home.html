@@ -5,32 +5,4 @@
 {% block content %}
 <h4 class="mt-4 border-bottom">Research: Home</h4>
 
-<form action="{% url 'research:delete_material'　%}" method="post">
-    {% csrf_token %}
-    <label>materialのid
-        <input type="number" name="material_id">
-    </label>
-    <button type="submit" class="btn btn-outline-primary btn-sm my-3">materialからそれに関するwordまで削除</button>
-</form>
-
-<form action="{% url 'research:make_sub_category_correct_data' %}" method="post">
-    {% csrf_token %}
-    <label>itssの番号
-        <input type="number" name="excel_index">
-    </label>
-    <label>columnの数
-        <input type="number" name="number_of_column_item">
-    </label>
-    <button type="submit" class="btn btn-outline-primary btn-sm my-3">重根さんが作ったものから使いやすいエクセルを作成(tmp)</button>
-</form>
-
-<a href="{% url 'research:make_syllabus_correct_data'　%}"
-   class="btn btn-outline-primary btn-sm my-3">正解データをシラバス用にまとめる</a>
-<br>
-
-<a href="{% url 'research:delete_hitachi_material' %}" class="btn btn-outline-primary btn-sm my-3">日立の教材に関するデータを削除</a>
-<br>
-
-<a href="{% url 'research:delete_hitachi_correct_map' %}" class="btn btn-outline-primary btn-sm my-3">日立の正解マップを削除</a>
-
 {% endblock content%}

@@ -1,24 +1,17 @@
 import os
+import pickle
 
 import gensim
-import pickle
 import numpy as np
-from django.shortcuts import render
 from gensim import corpora
 from gensim import matutils
-from gensim import models
-from gensim.models import word2vec
-from openpyxl import load_workbook
-from scipy import spatial
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import train_test_split
 
 from research.service import characterization_service
 from research.service import preprocessing_service
-from ..forms import MappingForm
 from ..models import CorrectMap, ITSS, Material, MaterialWord, Mapping
-from ..models import ITSSCategoryLectureByML
 
 
 class MachineLearningService:
